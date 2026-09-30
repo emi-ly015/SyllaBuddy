@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  event_name: MyString
+  string: MyString
+  event_time: 2026-09-30 10:16:57
+  location: MyString
+  string: MyString
+  notification_type: MyString
+
+two:
+  event_name: MyString
+  string: MyString
+  event_time: 2026-09-30 10:16:57
+  location: MyString
+  string: MyString
+  notification_type: MyString
