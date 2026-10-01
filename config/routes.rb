@@ -1,4 +1,15 @@
 Rails.application.routes.draw do
+  resources :posts do
+    resources :comments
+  end
+
+  resources :chat_messages do
+    member do
+      post :regenerate
+    end
+  end
+
+  resources :syllabi
   resources :events
   resources :friends
   resources :courses
