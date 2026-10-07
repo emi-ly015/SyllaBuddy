@@ -12,9 +12,9 @@ CourseFlow uses a 3-tier hierarchical role-based authorization strategy (enforce
 
 | Role | Hierarchy Level | Capabilities & Access Permissions | Restrictions |
 | :--- | :--- | :--- | :--- |
-| **Platform Admin** | Level 3 (Highest) | Full system access. Can modify global platform settings, manage institutional accounts, view system-wide audit logs, reassign user roles, and manage billing tiers. | None. |
-| **Instructor / TA** | Level 2 | Can create, edit, and archive courses; manage assignments, quizzes, and gradebooks; invite students; trigger automated AI grading tools; and export course usage reports. | Cannot alter system configurations, view platform audit logs outside their assigned courses, or modify user roles. |
-| **Student** | Level 1 | Can view enrolled course content, submit coursework, participate in discussion forums, access AI tutoring endpoints, and view personal grades. | Cannot view unpublished course content, access gradebooks of other students, or create/edit course materials. |
+| **Admin** | Level 3 (Highest) | Full system access. Can modify global platform settings, manage all accounts, reassign user roles, delete an account, and manage billing tiers. | None. |
+| **Moderator** | Level 2 | Can delete comments and posts from other students, view all student's schedules and events, create/view/edit all courses, and view student's account information. | Cannot modify user roles, or manage billing tiers.  |
+| **Student** | Level 1 | Can view enrolled course content, view events, create/edit a post, view other student's posts, participate in discussion forums and update their comments, send friend requests to other users, access the AI messaging assistant, upload/delete course syllabi and view personal schedules. | Cannot view unpublished course content, access personal account information of other students, edit/delete other student's posts and comments, or create/edit system-wide course information. |
 
 ### 2.3 Non-Trivial External API Integration
 CourseFlow integrates directly with the **OpenAI API (GPT-4o)** to provide complex, two-way data processing for automated assignment assessment and interactive feedback:
