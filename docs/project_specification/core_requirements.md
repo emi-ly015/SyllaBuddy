@@ -24,8 +24,15 @@ CourseFlow integrates directly with the **OpenAI API (GPT-4o)** to provide compl
 3. **Data Parsing & Actions:** Upon receiving the JSON response, Rails parses the feedback score and breakdown, persists the generated suggestions into the `assignment_submissions` record, alerts the instructor via webhooks/notifications for review, and updates the student's learning analytics.
 
 ### 2.4 Persistent Data Storage & Migrations
-* **Database Engine:** PostgreSQL 15+ is used as the relational database engine.
-* **Schema Design:** Key entities include `Users`, `Roles`, `Courses`, `Enrollments`, `Modules`, `Assignments`, `Submissions`, `Subscriptions`, and `AuditLogs`.
+* **Database Engine:** PostgreSQL, hosted on the Supabase platform, is the relational database, accessed through ActiveRecord.
+* **Schema Design:** The schema includes these tables:
+  * `users` (first_name, last_name, email, role, created_at, last_sign_in_at)
+  * `courses` (course_name, course_code, semester, timings), linked to users through an `enrollments` join table (many-to-many). This supports "find classmates in the same course."
+  * `events` (user_id, course_id, event_name, event_type, start/end time, location, notification_type, notifications_enabled boolean).
+  * `friends` (user_id, friend_id, status: pending/active), a many to many relation on `users`.
+  * `posts` (user_id, type, title, content) and `comments` (post_id, user_id, body), for classmate discussion and moderation.
+  * `chat_messages` (user_id, sender, content, created_at), for AI assistant history.
+  * `syllabi` (user_id, course_id, uploaded file via Active Storage), for AI analysis.
 * **Migration Strategy:** All database structure modifications are controlled through versioned Rails database migrations (`db/migrate/`). Structural consistency across development, staging, and production environments is enforced via `db/schema.rb` and validated in the continuous integration (CI) pipeline using `bin/rails db:migrate:status`.
 
 ### 2.5 Modern Authentication & Security
