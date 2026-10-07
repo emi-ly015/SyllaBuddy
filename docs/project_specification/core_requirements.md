@@ -29,11 +29,12 @@ CourseFlow integrates directly with the **OpenAI API (GPT-4o)** to provide compl
 * **Migration Strategy:** All database structure modifications are controlled through versioned Rails database migrations (`db/migrate/`). Structural consistency across development, staging, and production environments is enforced via `db/schema.rb` and validated in the continuous integration (CI) pipeline using `bin/rails db:migrate:status`.
 
 ### 2.5 Modern Authentication & Security
-* **Authentication Mechanics:**
+* **Authentication Mechanics:** Users will securely sign in using either OAuth2.0 through a supported provider such as Google Workspace and GitHub or a local account. 
   * **OAuth 2.0 (SSO):** Supports Single Sign-On via Google Workspace and GitHub OAuth providers using the `omniauth` gem.
-  * **JWT Authentication:** Native API client access uses JSON Web Tokens signed with HMAC-SHA256 (`jwt` gem), stored securely in `HttpOnly`, `SameSite=Lax`, `Secure` cookies to mitigate Cross-Site Scripting (XSS) and Cross-Site Request Forgery (CSRF).
-* **Password Hashing:** Local user accounts use `bcrypt` (via Rails `has_secure_password`) with a configurable work factor (cost factor = 12 in production).
-* **Security Safeguards:** API endpoint rate-limiting via `rack-attack`, strong parameter filtering, and automatic SQL-injection prevention using Rails' Active Record ORM.
+  * **Local Account Authentication:** Users can also create an account directly using their email and password. Passwords will be securely hashed, and plain text passwords will never be stored in the databases.
+  * **Session Security:**[https://guides.rubyonrails.org/security.html] Rails sessions and secure cookies will be used to maintain authenticated user sessions. 
+* **Password Hashing:** Passwords for local accounts will be securely hashed using `bcrypt` through Rails' `has_secure_password`.
+* **Security Safeguards:** Rails' build-in security features will be used to help protect users' data and prevent common web attacks. 
 
 ### 2.6 Documented RESTful API
 * **Architecture:** Formally adheres to REST principles using proper HTTP verbs (`GET`, `POST`, `PUT`/`PATCH`, `DELETE`), predictable resource-oriented URLs (e.g., `POST /api/v1/courses/:course_id/assignments`), and standardized HTTP status codes (`200 OK`, `201 Created`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `422 Unprocessable Entity`).
