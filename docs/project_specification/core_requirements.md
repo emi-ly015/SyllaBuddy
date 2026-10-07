@@ -2,10 +2,10 @@
 **File: [`docs/project_specification/core_requirements.md`]**
 
 ### 2.1 Language / Framework
-* **Backend:** Built using **Ruby on Rails 7.1+** operating in API-centric mode, serving JSON endpoints for all core application workflows while providing Hotwire-enabled (Turbo/Stimulus) HTML views for standard web access.
+* **Backend:** Built with **Ruby 3.3.8 on Rails 8.1**. Rails handles all business logic, including role-based access control and subscription tier management, and exposes it through both server-rendered HTML pages for the web client and JSON endpoints for API clients. Core resources (`users`, `courses`, `events`, `friends`, `posts`, `comments`, `chat_messages`, `syllabi`) are modeled as RESTful Rails resources.
 * **Frontend Interfaces:**
-  * **Web Client:** Server-rendered HTML templates dynamicized with Tailwind CSS and Hotwire to allow reactive UI updates without full page reloads.
-  * **Mobile / External Clients:** A decoupled native mobile client (iOS/Android) or single-page app (SPA) interacts exclusively with the backend via secure REST API endpoints exposed under `/api/v1/`.
+  * **Web Client:** A server-rendered HTML web app built with Rails views and Hotwire, so pages update without full reloads. Planned pages include a weekly schedule view, course and syllabus management, friend chat, a discussion board with posts and comments, and an AI chatbot widget at the bottom left corner.
+  * **Mobile Client (Stretch Goal):** A native mobile app built with Hotwire Native to reuse the Rails web pages. Native-only features, such as push notifications, interact with the backend through the REST API endpoints exposed under `/api/v1/`, authenticating with a JWT.
 
 ### 2.2 Role-Based Access Control (RBAC)
 CourseFlow uses a 3-tier hierarchical role-based authorization strategy (enforced server-side via the `pundit` gem):
