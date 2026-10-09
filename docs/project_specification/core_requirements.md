@@ -17,11 +17,11 @@ CourseFlow uses a 3-tier hierarchical role-based authorization strategy (enforce
 | **Student** | Level 1 | Can view enrolled course content, view events, create/edit a post, view other student's posts, participate in discussion forums and update their comments, send friend requests to other users, access the AI messaging assistant, upload/delete course syllabi and view personal schedules. | Cannot view unpublished course content, access personal account information of other students, edit/delete other student's posts and comments, or create/edit system-wide course information. |
 
 ### 2.3 Non-Trivial External API Integration
-CourseFlow integrates directly with the **OpenAI API (GPT-4o)** to provide complex, two-way data processing for automated assignment assessment and interactive feedback:
+Our application integrates with the **Google Gemini API (Gemini 3.8 Flash)** and the **Google Calendar API** to provide complex, two-way data processing that turns uploaded syllabi into calendar events, with the AI chatbot assistant helping the student review them:
 
-1. **Submission Processing Pipeline:** When a student submits a text-based essay or coding assignment, an asynchronous background job (`ActiveJob` via `Sidekiq`) constructs a structured prompt combining the assignment rubric, student response, and historical context.
-2. **Two-Way Processing:** The job dispatches an asynchronous API call to OpenAI's structured outputs endpoint.
-3. **Data Parsing & Actions:** Upon receiving the JSON response, Rails parses the feedback score and breakdown, persists the generated suggestions into the `assignment_submissions` record, alerts the instructor via webhooks/notifications for review, and updates the student's learning analytics.
+1. **Syllabus Processing Pipeline:** When a student uploads a syllabus PDF, an asynchronous background job (`ActiveJob` via `Solid Queue`) constructs a structured prompt combining the file, the course information, and a JSON schema for the expected output, and sends it to Gemini's structured output endpoint.
+2. **Data Parsing & Actions:** Upon receiving the JSON response, Rails validates the extracted exam dates, deadlines, and recitation times, and saves them as `events` records for the student to confirm. The chatbot then asks the student whether the key events were extracted correctly, and its replies are stored as `chat_messages`. Token usage is logged to enforce tier limits and to present clear usage tracking for admins.
+3. **Two-Way Processing:** After the student approves the events, they can choose to sync them with the Google Calendar API. The app also subscribes to Google Calendar change notifications, so if the student changes an event in Google Calendar, the change is also reflected on our platform.
 
 ### 2.4 Persistent Data Storage & Migrations
 * **Database Engine:** PostgreSQL, hosted on the Supabase platform, is the relational database, accessed through ActiveRecord.
