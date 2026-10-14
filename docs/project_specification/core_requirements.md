@@ -29,12 +29,12 @@ CourseFlow integrates directly with the **OpenAI API (GPT-4o)** to provide compl
 * **Migration Strategy:** All database structure modifications are controlled through versioned Rails database migrations (`db/migrate/`). Structural consistency across development, staging, and production environments is enforced via `db/schema.rb` and validated in the continuous integration (CI) pipeline using `bin/rails db:migrate:status`.
 
 ### 2.5 Modern Authentication & Security
-* **Authentication Mechanics:** Users will securely sign in using either OAuth2.0 through a supported provider such as Google Workspace and GitHub or a local account. 
+* **Authentication Mechanics:** Users will be able to sign in securely through OAuth 2.0 providers such as Google and GitHub, or through a local account using their email and password. 
   * **OAuth 2.0 (SSO):** Supports Single Sign-On via Google Workspace and GitHub OAuth providers using the `omniauth` gem.
   * **Local Account Authentication:** Users can also create an account directly using their email and password. Passwords will be securely hashed, and plain text passwords will never be stored in the databases.
-  * **Session Security:**[https://guides.rubyonrails.org/security.html] Rails sessions and secure cookies will be used to maintain authenticated user sessions. 
+  * **[Session Security:](https://guides.rubyonrails.org/security.html)** Rails sessions will be maintained using cookies configured with the `HttpOnly`, `Secure`, and appropriately configured `SameSite` attributes. These settings will help protect session cookies from JavaScript access, insecure transmission, and certain cross-site request attacks. JWTs will be used for API authentication where appropriate, with token expiration and signature validation enforced by the backend.
 * **Password Hashing:** Passwords for local accounts will be securely hashed using `bcrypt` through Rails' `has_secure_password`.
-* **Security Safeguards:** Rails' build-in security features will be used to help protect users' data and prevent common web attacks. 
+* **Security Safeguards:** Our app will enforce HTTPS, validate user input, and use Rails' built-in protections against SQL injection, along with protection against cross-site request forgery (CSRF) for cookie authenticated requests. We will also use Pundit to enforce authorization rules and prevent unauthorized access to user data and restricted features.
 
 ### 2.6 Documented RESTful API
 * **Architecture:** Our app will use Ruby on Rails as an API-only backend, with React for the frontend user interface. The frontend and backend will communicate through RESTful API endpoints using JSON. 
