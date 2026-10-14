@@ -36,15 +36,15 @@ Our application integrates with the **Google Gemini API (Gemini 3.8 Flash)** and
 * **Migration Strategy:** All database structure modifications are controlled through versioned Rails database migrations (`db/migrate/`). Structural consistency across development, staging, and production environments is enforced via `db/schema.rb` and validated in the continuous integration (CI) pipeline using `bin/rails db:migrate:status`.
 
 ### 2.5 Modern Authentication & Security
-* **Authentication Mechanics:** Users will be able to sign in securely through OAuth 2.0 providers such as Google and GitHub, or through a local account using their email and password. 
+* **Authentication Mechanics:** Users will securely sign in using either OAuth2.0 through a supported provider such as Google Workspace and GitHub or a local account. 
   * **OAuth 2.0 (SSO):** Supports Single Sign-On via Google Workspace and GitHub OAuth providers using the `omniauth` gem.
   * **Local Account Authentication:** Users can also create an account directly using their email and password. Passwords will be securely hashed, and plain text passwords will never be stored in the databases.
-  * **[Session Security:](https://guides.rubyonrails.org/security.html)** Rails sessions will be maintained using cookies configured with the `HttpOnly`, `Secure`, and appropriately configured `SameSite` attributes. These settings will help protect session cookies from JavaScript access, insecure transmission, and certain cross-site request attacks. JWTs will be used for API authentication where appropriate, with token expiration and signature validation enforced by the backend.
+  * **Session Security:**[https://guides.rubyonrails.org/security.html] Rails sessions and secure cookies will be used to maintain authenticated user sessions. 
 * **Password Hashing:** Passwords for local accounts will be securely hashed using `bcrypt` through Rails' `has_secure_password`.
-* **Security Safeguards:** Our app will enforce HTTPS, validate user input, and use Rails' built-in protections against SQL injection, along with protection against cross-site request forgery (CSRF) for cookie authenticated requests. We will also use Pundit to enforce authorization rules and prevent unauthorized access to user data and restricted features.
+* **Security Safeguards:** Rails' build-in security features will be used to help protect users' data and prevent common web attacks. 
 
 ### 2.6 Documented RESTful API
-* **Architecture:** Our app will use Ruby on Rails as an API-only backend, with React for the frontend user interface. The frontend and backend will communicate through RESTful API endpoints using JSON. 
+* **Architecture:** Our app will use Ruby on Rails with Hotwire (Turbo and Stimulus) to handle the frontend user interface. Rails will render HTML pages, while Hotwire will enable dynamic updates without requiring a separate frontend framework. The application will also provide RESTful API endpoints using JSON for external integrations and programmatic access. 
 * **HTTP Methods and Resource Routing:** The API will use standard HTTP methods (`GET`, `POST`, `PATCH`, `DELETE`) to retrieve, create, update, and delete resources. Endpoints will follow consistent, resource-oriented URL patterns, such as:
   * `GET /api/v1/users/42`: Retrieve user 42's profile information
   * `POST /api/v1/courses`: Create a new course record
