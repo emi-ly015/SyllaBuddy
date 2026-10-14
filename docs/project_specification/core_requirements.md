@@ -44,8 +44,13 @@ Our application integrates with the **Google Gemini API (Gemini 3.8 Flash)** and
 * **Security Safeguards:** Our app will enforce HTTPS, validate user input, and use Rails' built-in protections against SQL injection, along with protection against cross-site request forgery (CSRF) for cookie authenticated requests. We will also use Pundit to enforce authorization rules and prevent unauthorized access to user data and restricted features.
 
 ### 2.6 Documented RESTful API
-* **Architecture:** Formally adheres to REST principles using proper HTTP verbs (`GET`, `POST`, `PUT`/`PATCH`, `DELETE`), predictable resource-oriented URLs (e.g., `POST /api/v1/courses/:course_id/assignments`), and standardized HTTP status codes (`200 OK`, `201 Created`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `422 Unprocessable Entity`).
-* **Automated Documentation:** The API is documented using OpenAPI 3.0 via the `rswag` gem. Request/response specs are defined alongside integration tests, automatically generating interactive Swagger UI documentation hosted live at `/api-docs`.
+* **Architecture:** Our app will use Ruby on Rails with Hotwire (Turbo and Stimulus) to handle the frontend user interface. Rails will render HTML pages, while Hotwire will enable dynamic updates without requiring a separate frontend framework. The application will also provide RESTful API endpoints using JSON for external integrations and programmatic access. 
+* **HTTP Methods and Resource Routing:** The API will use standard HTTP methods (`GET`, `POST`, `PATCH`, `DELETE`) to retrieve, create, update, and delete resources. Endpoints will follow consistent, resource-oriented URL patterns, such as:
+  * `GET /api/v1/users/42`: Retrieve user 42's profile information
+  * `POST /api/v1/courses`: Create a new course record
+  * `PATCH /api/v1/users/42/events/12`: Update event 12
+* **HTTP Responses and Security:** The API will return appropriate HTTP status codes, including 200 OK, 201 Created, 401 Unauthorized, 403 Forbidden, 404 Not Found, and 422 Unprocessable Entity. Authentication and authorization will be enforced by the backend to protect user data and restricted features.
+* **Automated Documentation:** Our app will use the `rswag` gem to generate API documentation following the OpenAPI 3.0 specification. We will define API endpoints and expected behavior in `RSpec` request specifications. The documentation will describe HTTP methods, required parameters, quthentication requirements, and expected responses. We will be able to view and test the documented endpoints through Swagger UI at `/api-docs`.
 
 ### 2.7 Subscription Tiers & Feature Toggling
 
