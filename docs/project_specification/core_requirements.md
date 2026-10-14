@@ -87,7 +87,7 @@ Payments are handled by Stripe, a payment service. When a student pays for Pro, 
 | User authentication events | Logins, failed attempts, password resets |
 | RBAC modifications | Changing user roles or administrative permissions, updating tier status, modifying permissions |
 | Course & grade updates | Creating/deleting course catalog items, changes to schedules, or platform admin overrides |
-| External API consumption | Log prompt_tokens and candidates_tokens, and the total token count based on student requests such as AI project suggestions, cold email drafts, tokens are restricted based on tier availability (Free, Pro, Enterprise) |
+| External API consumption | Log prompt_tokens and candidates_tokens, and the total token count based on student requests such as AI project suggestions, cold email drafts, tokens are restricted based on tier availability (Free, Pro) |
 | Platform Moderatation | Flag, review, and remove posts, comments, or chat messages which are content violations, issue warnings to users, ban repeat offenders |
 
 Log data structure: Each log entry captures `user_id`, `action`, `auditable_type`, `auditable_id`, `changes_json`, `ip_address`, and `timestamp`.
