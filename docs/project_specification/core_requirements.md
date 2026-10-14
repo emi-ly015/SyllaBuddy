@@ -8,7 +8,7 @@
   * **Mobile Client (Stretch Goal):** A native mobile app built with Hotwire Native to reuse the Rails web pages. Native-only features, such as push notifications, interact with the backend through the REST API endpoints exposed under `/api/v1/`, authenticating with a JWT.
 
 ### 2.2 Role-Based Access Control (RBAC)
-CourseFlow uses a 3-tier hierarchical role-based authorization strategy (enforced server-side via the `pundit` gem):
+SyllaBuddy uses a 3-tier hierarchical role-based authorization strategy (enforced server-side via the `pundit` gem):
 
 | Role | Hierarchy Level | Capabilities & Access Permissions | Restrictions |
 | :--- | :--- | :--- | :--- |
