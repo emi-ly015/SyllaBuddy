@@ -88,7 +88,7 @@ Feature: AI Academic & Career Assistant
       | from  | to           |
       | Rails | Linked Lists |
     And I am on the mind map page
-    When I press the "Build Mind Map" button
+    When I build the mind map
     Then the mind map should show "CS-UY 4513" with the concepts "Agile, Testing, Rails"
     And the mind map should show "CS-UY 2214" with the concepts "Linked Lists, Trees, Testing"
     And the mind map should link "Rails" and "Linked Lists"
@@ -109,7 +109,7 @@ Feature: AI Academic & Career Assistant
       | course     | concepts              |
       | CS-UY 4513 | Agile, Testing, Rails |
     And I am on the mind map page
-    When I press the "Build Mind Map" button
+    When I build the mind map
     Then the mind map should show "CS-UY 4513" with the concepts "Agile, Testing, Rails"
     And the mind map should show "CS-UY 2214"
     And I should see "Upload a syllabus for CS-UY 2214 to see more detailed concepts"
@@ -125,7 +125,7 @@ Feature: AI Academic & Career Assistant
       | CS-UY 4513 | Agile, Testing, Rails        |
       | CS-UY 2214 | Linked Lists, Trees, Testing |
     And I am on the mind map page
-    When I press the "Regenerate Mind Map" button
+    When I regenerate the mind map
     Then the mind map should show "CS-UY 2214" with the concepts "Linked Lists, Trees, Testing"
 
   # User Story 3: Draft a Networking Cold Email
