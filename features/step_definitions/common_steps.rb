@@ -21,10 +21,6 @@ Given("I have uploaded {string} for {string}") do |filename, course_code|
   create_syllabus(filename, course_code, status: "processing")
 end
 
-Then("I should see {string}") do |text|
-  expect(page).to have_content(text)
-end
-
 Then("I should not see {string}") do |text|
   expect(page).to have_no_content(text)
 end
