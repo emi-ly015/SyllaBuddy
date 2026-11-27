@@ -7,8 +7,8 @@ class FakeGoogleCalendarClient
   end
 
   def create_event(summary:, start_time:, location:)
-    event = {id: "fake_google_event_#{@next_id}", summary: summary,
-        start_time: start_time, location: location}
+    event = { id: "fake_google_event_#{@next_id}", summary: summary,
+        start_time: start_time, location: location }
     @events << event
     @next_id += 1
     event
