@@ -40,8 +40,8 @@ so that I can manage the information other users see.
 ### Acceptance Criteria
 1. Happy Path: My profile settings include an option to show or hide mutual friends.
 2. Happy Path: When visibility is enabled, another user viewing my profile sees only friends we have in common.
-3. Happly Path: When visibility is disabled, visitors do not see the mutual friends list.
-4. Sad Path: If another user attemps to change my mutual friends visibility setting, the system denies the request and my existing preference is preserved.
+3. Happy Path: When visibility is disabled, visitors do not see the mutual friends list.
+4. Sad Path: If another user attempts to change my mutual friends visibility setting, the system denies the request and my existing preference is preserved.
 5. Edge Case: When visibility is enabled but we have no mutual friends, the profile displays "No mutual friends."
 
 # MVC Components
