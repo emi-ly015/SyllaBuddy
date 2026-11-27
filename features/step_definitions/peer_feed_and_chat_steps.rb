@@ -48,10 +48,6 @@ When('I visit my feed') do
     visit feed_path
 end
 
-# Then('I should not see {string}') do |string|
-#   expect(page).not_to have_content(string)
-# end 
-
 # story 3
 When('I send a private message {string} to {string}') do |string, string2|
     user = student(string2)
