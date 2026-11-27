@@ -85,5 +85,5 @@ Scenario: Display existing friendship status
     And "Alice Smith" is currently enrolled in "CS4513"
     And "Steven Li" is currently enrolled in "CS4513"
     When I search for the course "CS4513"
-    Then I should see "Friends" next to "Bob Jones"
+    Then I should see "Friends" next to "Steven Li"
     And I should not see "Add Friend" next to "Steven Li"
