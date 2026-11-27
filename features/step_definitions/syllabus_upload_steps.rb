@@ -84,10 +84,6 @@ ensure
   large_pdf&.close!
 end
 
-When("I press the {string} button") do |button|
-  click_button button
-end
-
 Then("I should be on the status page for my latest syllabus") do
   expect(page).to have_current_path(syllabus_path(latest_syllabus))
 end
