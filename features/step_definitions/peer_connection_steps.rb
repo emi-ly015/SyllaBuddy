@@ -9,14 +9,14 @@ Given('a course {string} exists') do |string|
 end
 
 Given('{string} is currently enrolled in {string}') do |string, string2|
-  # pending # Write code here that turns the phrase above into concrete actions
+    # pending # Write code here that turns the phrase above into concrete actions
     user = student(string)
     course = Course.find_by(code: string2)
     Enrollment.create!(user: user, course: course, status: "current")
 end
 
 Given('{string} previously took {string}') do |string, string2|
-  # pending # Write code here that turns the phrase above into concrete actions
+    # pending # Write code here that turns the phrase above into concrete actions
     user = student(string)
     course = Course.find_by(code: string2)
     Enrollment.create!(user: user, course: course, status: "completed")
@@ -37,7 +37,7 @@ end
 # user story 2
 Given('{string} has visited the profile of {string}') do |string, string2|
     ProfileVisit.create!(
-        visitor: student(string), 
+        visitor: student(string),
         visited: student(string2),
         visited_at: Time.current)
 end
@@ -55,13 +55,13 @@ end
 # user story 3
 
 When('I follow the profile link of {string}') do |string|
-    within("#peer_search_results") do 
+    within("#peer_search_results") do
         click_link string
     end
 end
 
 Then('I should not see {string} in the peer search results') do |string|
-    within("#peer_search_results") do 
+    within("#peer_search_results") do
         expect(page).not_to have_content(string)
     end
 end
