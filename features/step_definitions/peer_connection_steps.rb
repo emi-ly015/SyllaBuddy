@@ -5,20 +5,20 @@
 
 # Create a course
 Given('a course {string} exists') do |string|
-    Course.create!(code: string, name: string)
+    Course.create!(course_code: string, course_name: string)
 end
 
 Given('{string} is currently enrolled in {string}') do |string, string2|
     # pending # Write code here that turns the phrase above into concrete actions
     user = student(string)
-    course = Course.find_by(code: string2)
+    course = Course.find_by!(course_code: string2)
     Enrollment.create!(user: user, course: course, status: "current")
 end
 
 Given('{string} previously took {string}') do |string, string2|
     # pending # Write code here that turns the phrase above into concrete actions
     user = student(string)
-    course = Course.find_by(code: string2)
+    course = Course.find_by!(course_code: string2)
     Enrollment.create!(user: user, course: course, status: "completed")
 end
 
