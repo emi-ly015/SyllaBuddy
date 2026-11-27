@@ -1,7 +1,7 @@
 # Peer Feed and chat step definitions
 # Charlotte Shi
 
-# User story 1 
+# User story 1
 
 # create a post
 When('I create a post {string} with {string} visibility') do |string, string2|
