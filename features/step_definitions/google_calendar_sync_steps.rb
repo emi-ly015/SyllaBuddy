@@ -134,7 +134,3 @@ Then('no duplicate Google Calendar connection should be created') do
   expect(connections.count).to eq(1)
   expect(connections.first.id).to eq(@calendar_connection.id)
 end
-
-When('I click the {string} button') do |label|
-  click_button label
-end

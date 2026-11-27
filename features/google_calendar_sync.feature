@@ -101,6 +101,6 @@ Scenario: User attempts to connect an already connected Google Calendar account
     Given I am a signed-in user
     And I have already connected my Google Calendar account to SyllaBuddy
     When I visit the Google Calendar connection page
-    And I click the 'Sync with Google Calendar' button
+    And I click the 'Connect Google Calendar' button
     Then I should see the message 'Your Google Calendar account is already connected.'
     And no duplicate Google Calendar connection should be created
