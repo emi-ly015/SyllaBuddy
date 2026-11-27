@@ -48,9 +48,10 @@ When('I visit my feed') do
     visit feed_path
 end
 
-Then('I should not see {string}') do |string|
-  expect(page).not_to have_content(string)
-end
+# Then('I should not see {string}') do |string|
+#   expect(page).not_to have_content(string)
+# end 
+#in common_steps.rb
 
 
 # story 3
