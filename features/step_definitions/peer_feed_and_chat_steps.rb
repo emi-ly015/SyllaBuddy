@@ -51,8 +51,6 @@ end
 # Then('I should not see {string}') do |string|
 #   expect(page).not_to have_content(string)
 # end 
-# in common_steps.rb
-
 
 # story 3
 When('I send a private message {string} to {string}') do |string, string2|
