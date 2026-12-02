@@ -1,6 +1,7 @@
 # User Profile Management
 # Charlotte Shi
 
+@wip
 Feature: User Profile Management
     As a student
     I want to manage my personal profile

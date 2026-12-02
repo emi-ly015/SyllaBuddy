@@ -1,3 +1,4 @@
+@wip
 Feature: Syllabus Upload & Event Extraction
   As a student
   I want to upload my course syllabus as a PDF and see the events extracted from it

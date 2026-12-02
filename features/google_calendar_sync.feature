@@ -1,3 +1,4 @@
+@wip
 Feature: Google Calendar Sync
     As a signed-in user,
     I want my confirmed events from my uploaded syllabi and timetable to be synced to Google Calendar

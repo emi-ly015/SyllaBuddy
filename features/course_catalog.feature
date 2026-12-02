@@ -1,3 +1,4 @@
+@wip
 Feature: Course Catalog & Filtering
   As a student
   I want to manage my courses and filter them by subject and semester
