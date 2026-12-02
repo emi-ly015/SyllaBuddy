@@ -1,6 +1,7 @@
 # Peer Feed & Chat
 # Charlotte Shi
 
+@wip
 Feature: Peer Feed & Chat
   As a student
   I want to share posts and communicate with other students

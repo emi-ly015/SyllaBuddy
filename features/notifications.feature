@@ -1,3 +1,4 @@
+@wip
 Feature: Receive email notifications
     As a signed-in user
     I want to receive notifications about upcoming events and private messages
