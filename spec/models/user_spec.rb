@@ -50,6 +50,52 @@ RSpec.describe User, type: :model do
                 end
             end
         end
+
+        describe 'password' do
+            describe 'presence' do
+                it 'is invalid without a password' do
+                    user = User.new(email: valid_email, password: nil)
+
+                    expect(user).not_to be_valid
+                    expect(user.errors[:password]).to include("can't be blank")
+                end
+
+                it 'is invalid with an empty password' do
+                    user = User.new(email: valid_email, password: '')
+
+                    expect(user).not_to be_valid
+                    expect(user.errors[:password]).to include("can't be blank")
+                end
+            end
+
+            describe 'length' do
+                it 'is invalid with a one-character password' do
+                    user = User.new(email: valid_email, password: '1')
+
+                    expect(user).not_to be_valid
+                    expect(user.errors[:password]).to include('is too short (minimum is 8 characters)')
+                end
+
+                it 'is invalid with a password shorter than eight characters' do
+                    user = User.new(email: valid_email, password: 'pass123')
+
+                    expect(user).not_to be_valid
+                    expect(user.errors[:password]).to include('is too short (minimum is 8 characters)')
+                end
+
+                it 'is valid with a password of exactly eight characters' do
+                    user = User.new(email: valid_email, password: 'pass1234')
+
+                    expect(user).to be_valid
+                end
+
+                it 'is valid with a password longer than eight characters' do
+                    user = User.new(email: valid_email, password: valid_password)
+
+                    expect(user).to be_valid
+                end
+            end
+        end
     end
 
     describe 'password authentication' do
