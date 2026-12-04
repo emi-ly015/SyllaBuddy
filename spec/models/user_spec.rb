@@ -48,4 +48,30 @@ RSpec.describe User, type: :model do
             end
         end
     end
+
+    describe 'password authentication' do
+        let(:password) { 'password123' }
+
+        let(:user) do
+            User.create!(
+                email: 'studentemail@nyu.edu',
+                password: password
+            )
+        end
+
+        it 'stores a hashed password instead of plaintext' do
+            user.reload
+
+            expect(user.password_digest).to be_present
+            expect(user.password_digest).not_to eq(password)
+        end
+
+        it 'authenticates a user with the correct password' do
+            expect(user.reload.authenticate(password)).to eq(user)
+        end
+
+        it 'rejects authentication with an incorrect password' do
+            expect(user.reload.authenticate('incorrectpassword')).to be false
+        end
+    end
 end
