@@ -1,12 +1,13 @@
 class User < ApplicationRecord
-    has_secure_password
+    devise :database_authenticatable, :validatable
 
-    validates :email,
-        presence: true,
-        uniqueness: { case_sensitive: false },
-        format: { with: URI::MailTo::EMAIL_REGEXP }
+    validate :password_byte_length
 
-    validates :password,
-        length: { minimum: 8, allow_blank: true },
-        presence: { allow_nil: true }
+    private
+
+    def password_byte_length
+        if password.present? && password.bytesize > 72
+            errors.add(:password, "is too long (maximum is 72 bytes)")
+        end
+    end
 end
