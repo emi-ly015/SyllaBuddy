@@ -12,19 +12,19 @@ RSpec.describe 'User Registration', type: :request do
         it 'displays an email input field' do
             get new_user_registration_path
 
-            expect(response.body).to have_field('Email', type: 'email')
+            expect(Capybara.string(response.body)).to have_field('Email', type: 'email')
         end
 
         it 'displays a password input field' do
             get new_user_registration_path
 
-            expect(response.body).to have_field('Password', type: 'password')
+            expect(Capybara.string(response.body)).to have_field('Password', type: 'password')
         end
 
         it 'displays a Create Account button' do
             get new_user_registration_path
 
-            expect(response.body).to have_button('Create Account')
+            expect(Capybara.string(response.body)).to have_button('Create Account')
         end
 
         it 'does not create an account when displaying the registration page' do
