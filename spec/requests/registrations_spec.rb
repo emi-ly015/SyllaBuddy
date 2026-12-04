@@ -66,7 +66,7 @@ RSpec.describe 'User Registration', type: :request do
                 it 'creates an account that authenticates with the submitted password' do
                     user = User.find_by!(email: valid_email)
 
-                    expect(user.authenticate(valid_password)).to eq(user)
+                    expect(user.valid_password?(valid_password)).to be true
                 end
 
                 it 'redirects to the application homepage' do

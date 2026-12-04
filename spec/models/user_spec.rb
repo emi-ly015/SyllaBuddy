@@ -4,6 +4,16 @@ RSpec.describe User, type: :model do
     let(:valid_email) { 'studentemail@nyu.edu' }
     let(:valid_password) { 'password123' }
 
+    describe 'Devise integration' do
+        it 'uses Devise for database authentication' do
+            expect(User.devise_modules).to include(:database_authenticatable)
+        end
+
+        it 'uses Devise for email and password validations' do
+            expect(User.devise_modules).to include(:validatable)
+        end
+    end
+
     describe 'validations' do
         describe 'email' do
             describe 'presence' do
@@ -126,25 +136,22 @@ RSpec.describe User, type: :model do
 
     describe 'password authentication' do
         let(:user) do
-            User.create!(
-                email: valid_email,
-                password: valid_password
-            )
+            User.create!(email: valid_email, password: valid_password)
         end
 
-        it 'stores a hashed password instead of plaintext' do
+        it 'stores a hashed password instead of plaintext' do 
             user.reload
-
-            expect(user.password_digest).to be_present
-            expect(user.password_digest).not_to eq(valid_password)
+            
+            expect(user.encrypted_password).to be_present
+            expect(user.encrypted_password).not_to eq(valid_password)
         end
 
         it 'authenticates a user with the correct password' do
-            expect(user.reload.authenticate(valid_password)).to eq(user)
+            expect(user.reload.valid_password?(valid_password)).to be true
         end
 
         it 'rejects authentication with an incorrect password' do
-            expect(user.reload.authenticate('incorrectpassword')).to be false
+            expect(user.reload.valid_password?('incorrectpassword')).to be false
         end
     end
 end
