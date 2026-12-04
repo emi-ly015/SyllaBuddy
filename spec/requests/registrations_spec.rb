@@ -50,47 +50,47 @@ RSpec.describe 'User Registration', type: :request do
 
             it 'creates a new user account' do
                 expect {
-                    post new_user_registration_path, params: valid_params
+                    post user_registration_path, params: valid_params
                 }.to change(User, :count).by(1)
             end
 
-            it 'saves the submitted email address' do
-                post new_user_registration_path, params: valid_params
+            context 'after submitting the registration form' do
+                before do
+                    post user_registration_path, params: valid_params
+                end
 
-                expect(User.find_by(email: valid_email)).to be_present
-            end
+                it 'saves the submitted email address' do
+                    expect(User.find_by(email: valid_email)).to be_present
+                end
 
-            it 'creates an account that authenticates with the submitted password' do
-                post new_user_registration_path, params: valid_params
+                it 'creates an account that authenticates with the submitted password' do
+                    user = User.find_by!(email: valid_email)
 
-                user = User.find_by!(email: valid_email)
+                    expect(user.authenticate(valid_password)).to eq(user)
+                end
 
-                expect(user.authenticate(valid_password)).to eq(user)
-            end
+                it 'redirects to the application homepage' do
+                    expect(response).to redirect_to(root_path)
+                end
 
-            it 'redirects to the application homepage' do
-                post new_user_registration_path, params: valid_params
+                context 'after following the redirect' do
+                    let(:homepage) { Capybara.string(response.body) }
 
-                expect(response).to redirect_to(root_path)
-            end
+                    before do
+                        follow_redirect!
+                    end
 
-            it 'displays a successful registration message' do
-                post new_user_registration_path, params: valid_params
-                follow_redirect!
+                    it 'displays a successful registration message' do
+                        expect(homepage).to have_content(
+                            'Account was successfully created'
+                        )
+                    end
 
-                expect(Capybara.string(response.body)).to have_content(
-                    'Account was successfully created'
-                )
-            end
-
-            it 'does not display validation errors after successful registration' do
-                post new_user_registration_path, params: valid_params
-                follow_redirect!
-
-                registration_page = Capybara.string(response.body)
-
-                expect(registration_page).not_to have_content("can't be blank")
-                expect(registration_page).not_to have_content('is too short')
+                    it 'does not display validation errors after successful registration' do
+                        expect(homepage).not_to have_content("can't be blank")
+                        expect(homepage).not_to have_content('is too short')
+                    end
+                end
             end
         end
     end
