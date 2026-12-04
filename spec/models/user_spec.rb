@@ -1,11 +1,14 @@
 require 'rails_helper'
 
 RSpec.describe User, type: :model do
+    let(:valid_email) { 'studentemail@nyu.edu' }
+    let(:valid_password) { 'password123' }
+
     describe 'validations' do
         describe 'email' do
             describe 'presence' do
                 it 'is invalid without an email' do
-                    user = User.new(email: nil, password: 'password123')
+                    user = User.new(email: nil, password: valid_password)
 
                     expect(user).not_to be_valid
                     expect(user.errors[:email]).to include("can't be blank")
@@ -14,14 +17,14 @@ RSpec.describe User, type: :model do
 
             describe 'format' do
                 it 'is invalid with an incorrectly formatted email' do
-                    user = User.new(email: 'studentemail', password: 'password123')
+                    user = User.new(email: 'studentemail', password: valid_password)
 
                     expect(user).not_to be_valid
                     expect(user.errors[:email]).to include('is invalid')
                 end
 
                 it 'is valid with a correctly formatted and unique email' do
-                    user = User.new(email: 'studentemail@nyu.edu', password: 'password123')
+                    user = User.new(email: valid_email, password: valid_password)
 
                     expect(user).to be_valid
                 end
@@ -29,18 +32,18 @@ RSpec.describe User, type: :model do
 
             describe 'uniqueness' do
                 before do
-                    User.create!(email: 'studentemail@nyu.edu', password: 'password123')
+                    User.create!(email: valid_email, password: valid_password)
                 end
 
                 it 'is invalid with a duplicate email' do
-                    user = User.new(email: 'studentemail@nyu.edu', password: 'password123')
+                    user = User.new(email: valid_email, password: valid_password)
 
                     expect(user).not_to be_valid
                     expect(user.errors[:email]).to include('has already been taken')
                 end
 
                 it 'is invalid with a duplicate email using different capitalization' do
-                    user = User.new(email: 'STUDENTEMAIL@nyu.edu', password: 'password123')
+                    user = User.new(email: 'STUDENTEMAIL@nyu.edu', password: valid_password)
 
                     expect(user).not_to be_valid
                     expect(user.errors[:email]).to include('has already been taken')
@@ -50,12 +53,10 @@ RSpec.describe User, type: :model do
     end
 
     describe 'password authentication' do
-        let(:password) { 'password123' }
-
         let(:user) do
             User.create!(
-                email: 'studentemail@nyu.edu',
-                password: password
+                email: valid_email,
+                password: valid_password
             )
         end
 
@@ -63,11 +64,11 @@ RSpec.describe User, type: :model do
             user.reload
 
             expect(user.password_digest).to be_present
-            expect(user.password_digest).not_to eq(password)
+            expect(user.password_digest).not_to eq(valid_password)
         end
 
         it 'authenticates a user with the correct password' do
-            expect(user.reload.authenticate(password)).to eq(user)
+            expect(user.reload.authenticate(valid_password)).to eq(user)
         end
 
         it 'rejects authentication with an incorrect password' do
