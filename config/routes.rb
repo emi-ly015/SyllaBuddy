@@ -15,7 +15,7 @@ Rails.application.routes.draw do
   resources :courses
   resources :users
 
- get "register", to: "registrations#new", as: :new_user_registration
+  get "register", to: "registrations#new", as: :new_user_registration
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

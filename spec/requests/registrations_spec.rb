@@ -3,28 +3,28 @@ require 'capybara/rspec'
 
 RSpec.describe 'User Registration', type: :request do
     describe 'GET /register' do
-        it 'successfully displays the registration page' do
-            get new_user_registration_path
+        context 'when displaying the registration page' do
+            let(:registration_page) { Capybara.string(response.body) }
 
-            expect(response).to have_http_status(:ok)
-        end
+            before do
+                get new_user_registration_path
+            end
 
-        it 'displays an email input field' do
-            get new_user_registration_path
+            it 'successfully displays the registration page' do
+                expect(response).to have_http_status(:ok)
+            end
 
-            expect(Capybara.string(response.body)).to have_field('Email', type: 'email')
-        end
+            it 'displays an email input field' do
+                expect(registration_page).to have_field('Email', type: 'email')
+            end
 
-        it 'displays a password input field' do
-            get new_user_registration_path
+            it 'displays a password input field' do
+                expect(registration_page).to have_field('Password', type: 'password')
+            end
 
-            expect(Capybara.string(response.body)).to have_field('Password', type: 'password')
-        end
-
-        it 'displays a Create Account button' do
-            get new_user_registration_path
-
-            expect(Capybara.string(response.body)).to have_button('Create Account')
+            it 'displays a Create Account button' do
+                expect(registration_page).to have_button('Create Account')
+            end
         end
 
         it 'does not create an account when displaying the registration page' do
