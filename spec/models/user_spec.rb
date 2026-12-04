@@ -52,16 +52,20 @@ RSpec.describe User, type: :model do
         end
 
         describe 'password' do
+            def build_user_with_password(password)
+                User.new(email: valid_email, password: password)
+            end
+
             describe 'presence' do
                 it 'is invalid without a password' do
-                    user = User.new(email: valid_email, password: nil)
+                    user = build_user_with_password(nil)
 
                     expect(user).not_to be_valid
                     expect(user.errors[:password]).to include("can't be blank")
                 end
 
                 it 'is invalid with an empty password' do
-                    user = User.new(email: valid_email, password: '')
+                    user = build_user_with_password('')
 
                     expect(user).not_to be_valid
                     expect(user.errors[:password]).to include("can't be blank")
@@ -69,28 +73,30 @@ RSpec.describe User, type: :model do
             end
 
             describe 'length' do
+                let(:minimum_length_error) { 'is too short (minimum is 8 characters)' }
+
                 it 'is invalid with a one-character password' do
-                    user = User.new(email: valid_email, password: '1')
+                    user = build_user_with_password('1')
 
                     expect(user).not_to be_valid
-                    expect(user.errors[:password]).to include('is too short (minimum is 8 characters)')
+                    expect(user.errors[:password]).to include(minimum_length_error)
                 end
 
                 it 'is invalid with a password shorter than eight characters' do
-                    user = User.new(email: valid_email, password: 'pass123')
+                    user = build_user_with_password('pass123')
 
                     expect(user).not_to be_valid
-                    expect(user.errors[:password]).to include('is too short (minimum is 8 characters)')
+                    expect(user.errors[:password]).to include(minimum_length_error)
                 end
 
                 it 'is valid with a password of exactly eight characters' do
-                    user = User.new(email: valid_email, password: 'pass1234')
+                    user = build_user_with_password('pass1234')
 
                     expect(user).to be_valid
                 end
 
                 it 'is valid with a password longer than eight characters' do
-                    user = User.new(email: valid_email, password: valid_password)
+                    user = build_user_with_password(valid_password)
 
                     expect(user).to be_valid
                 end
