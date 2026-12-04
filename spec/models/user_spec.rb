@@ -12,6 +12,10 @@ RSpec.describe User, type: :model do
         it 'uses Devise for email and password validations' do
             expect(User.devise_modules).to include(:validatable)
         end
+
+        it 'uses Devise for account registration' do
+            expect(User.devise_modules).to include(:registerable)
+        end
     end
 
     describe 'validations' do
