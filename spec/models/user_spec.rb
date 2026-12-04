@@ -138,10 +138,11 @@ RSpec.describe User, type: :model do
         let(:user) do
             User.create!(email: valid_email, password: valid_password)
         end
+        before do
+            user.reload
+        end
 
         it 'stores a hashed password instead of plaintext' do 
-            user.reload
-            
             expect(user.encrypted_password).to be_present
             expect(user.encrypted_password).not_to eq(valid_password)
         end
