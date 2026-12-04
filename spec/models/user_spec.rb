@@ -2,28 +2,32 @@ require 'rails_helper'
 
 RSpec.describe User, type: :model do
     describe 'validations' do
-        context 'email' do
-            it 'is invalid without an email' do
-                user = User.new(email: nil)
+        describe 'email' do
+            describe 'presence' do
+                it 'is invalid without an email' do
+                    user = User.new(email: nil)
 
-                expect(user).not_to be_valid
-                expect(user.errors[:email]).to include("can't be blank")
+                    expect(user).not_to be_valid
+                    expect(user.errors[:email]).to include("can't be blank")
+                end
             end
 
-            it 'is invalid with an incorrectly formatted email' do
-                user = User.new(email: 'studentemail')
+            describe 'format' do
+                it 'is invalid with an incorrectly formatted email' do
+                    user = User.new(email: 'studentemail')
 
-                expect(user).not_to be_valid
-                expect(user.errors[:email]).to include('is invalid')
+                    expect(user).not_to be_valid
+                    expect(user.errors[:email]).to include('is invalid')
+                end
+
+                it 'is valid with a correctly formatted and unique email' do
+                    user = User.new(email: 'studentemail@nyu.edu')
+
+                    expect(user).to be_valid
+                end
             end
 
-            it 'is valid with a correctly formatted and unique email' do
-                user = User.new(email: 'studentemail@nyu.edu')
-
-                expect(user).to be_valid
-            end
-
-            context 'when an account with the email already exists' do
+            describe 'uniqueness' do
                 before do
                     User.create!(email: 'studentemail@nyu.edu')
                 end
