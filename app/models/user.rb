@@ -7,4 +7,6 @@ class User < ApplicationRecord
         format: { with: URI::MailTo::EMAIL_REGEXP }
     
     validates :password, length: { minimum: 8 }, allow_blank: true
+
+    validates :password, presence: true, unless: -> { password.nil? }
 end
