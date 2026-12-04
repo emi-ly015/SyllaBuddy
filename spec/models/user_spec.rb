@@ -70,6 +70,26 @@ RSpec.describe User, type: :model do
                     expect(user).not_to be_valid
                     expect(user.errors[:password]).to include("can't be blank")
                 end
+
+                it 'is invalid with a password consisting of a single space' do
+                    user = build_user_with_password(' ')
+
+                    expect(user).not_to be_valid
+                    expect(user.errors[:password]).to include("can't be blank")
+                end
+
+                it 'is invalid with a whitespace-only password that meets the minimum length' do
+                    user = build_user_with_password(' ' * 8)
+
+                    expect(user).not_to be_valid
+                    expect(user.errors[:password]).to include("can't be blank")
+                end
+
+                it 'is valid with a sufficiently long password containing spaces' do
+                    user = build_user_with_password('pass word')
+
+                    expect(user).to be_valid
+                end
             end
 
             describe 'length' do
