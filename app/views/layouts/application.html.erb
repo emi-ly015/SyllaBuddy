@@ -24,6 +24,10 @@
   </head>
 
   <body>
-    <%= yield %>
+    <% if notice.present? %>
+      <p role="status"><%= notice %></p>
+    <% end %>
+
+     <%= yield %>
   </body>
 </html>
