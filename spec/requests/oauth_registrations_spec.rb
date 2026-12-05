@@ -2,50 +2,52 @@ require 'rails_helper'
 require 'capybara/rspec'
 
 RSpec.describe 'OAuth Registration', type: :request do
-    shared_examples 'successful OAuth registration' do
-        around do |example|
-            previous_test_mode = OmniAuth.config.test_mode
-            previous_mock = OmniAuth.config.mock_auth[provider]
+    around do |example|
+        previous_test_mode = OmniAuth.config.test_mode
+        previous_mock = OmniAuth.config.mock_auth[provider]
 
-            begin
-                OmniAuth.config.test_mode = true
+        begin
+            OmniAuth.config.test_mode = true
+            OmniAuth.config.mock_auth[provider] = oauth_response
 
-                OmniAuth.config.mock_auth[provider] =
-                    OmniAuth::AuthHash.new(
-                        provider: provider.to_s,
-                        uid: oauth_uid,
-                        info: {
-                            email: oauth_email,
-                            name: oauth_name
-                        }
-                    )
-
-                example.run
-            ensure
-                OmniAuth.config.test_mode = previous_test_mode
-                OmniAuth.config.mock_auth[provider] = previous_mock
-            end
+            example.run
+        ensure
+            OmniAuth.config.test_mode = previous_test_mode
+            OmniAuth.config.mock_auth[provider] = previous_mock
         end
+    end
 
-        def register_with_oauth
-            post authorization_path
-            follow_redirect!
+    def attempt_oauth_registration
+        post authorization_path
+        follow_redirect!
+    end
+
+    shared_examples 'successful OAuth registration' do
+        let(:oauth_response) do
+            OmniAuth::AuthHash.new(
+                provider: provider.to_s,
+                uid: oauth_uid,
+                info: {
+                    email: oauth_email,
+                    name: oauth_name
+                }
+            )
         end
 
         it 'creates a new user account' do
             expect {
-                register_with_oauth
+                attempt_oauth_registration
             }.to change(User, :count).by(1)
         end
 
         it 'stores the email returned by the provider' do
-            register_with_oauth
+            attempt_oauth_registration
 
             expect(User.find_by(email: oauth_email)).to be_present
         end
 
         it 'stores the provider and external identifier' do
-            register_with_oauth
+            attempt_oauth_registration
 
             user = User.find_by!(email: oauth_email)
 
@@ -54,7 +56,7 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
 
         it 'authenticates the newly registered user' do
-            register_with_oauth
+            attempt_oauth_registration
 
             user = User.find_by!(email: oauth_email)
 
@@ -62,13 +64,13 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
 
         it 'redirects to the application homepage' do
-            register_with_oauth
+            attempt_oauth_registration
 
             expect(response).to redirect_to(root_path)
         end
 
         it 'displays a successful registration message' do
-            register_with_oauth
+            attempt_oauth_registration
             follow_redirect!
 
             expect(Capybara.string(response.body)).to have_content(
@@ -77,28 +79,7 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
     end
 
-    
     shared_examples 'unsuccessful OAuth registration' do
-        around do |example|
-            previous_test_mode = OmniAuth.config.test_mode
-            previous_mock = OmniAuth.config.mock_auth[provider]
-
-            begin
-                OmniAuth.config.test_mode = true
-                OmniAuth.config.mock_auth[provider] = oauth_failure
-
-                example.run
-            ensure
-                OmniAuth.config.test_mode = previous_test_mode
-                OmniAuth.config.mock_auth[provider] = previous_mock
-            end
-        end
-
-        def attempt_oauth_registration
-            post authorization_path
-            follow_redirect!
-        end
-
         it 'does not create a new user account' do
             expect {
                 attempt_oauth_registration
@@ -115,7 +96,9 @@ RSpec.describe 'OAuth Registration', type: :request do
             attempt_oauth_registration
             follow_redirect!
 
-            expect(Capybara.string(response.body)).to have_content(failure_message)
+            expect(Capybara.string(response.body)).to have_content(
+                failure_message
+            )
         end
 
         it 'does not authenticate the user' do
@@ -126,6 +109,19 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
     end
 
+    shared_examples 'OAuth authentication failures' do
+        context 'when the user cancels authorization' do
+            let(:oauth_response) { :access_denied }
+
+            include_examples 'unsuccessful OAuth registration'
+        end
+
+        context 'when the provider rejects authentication' do
+            let(:oauth_response) { :invalid_credentials }
+
+            include_examples 'unsuccessful OAuth registration'
+        end
+    end
 
     describe 'Google registration' do
         let(:provider) { :google_oauth2 }
@@ -145,21 +141,13 @@ RSpec.describe 'OAuth Registration', type: :request do
             'Account registration with Google failed'
         end
 
-        include_examples 'successful OAuth registration'
-
-        context 'when the user cancels authorization' do
-            let(:oauth_failure) { :access_denied }
-
-            include_examples 'unsuccessful OAuth registration'
+        context 'when authentication succeeds' do
+            include_examples 'successful OAuth registration'
         end
 
-        context 'when the provider rejects authentication' do
-            let(:oauth_failure) { :invalid_credentials }
-
-            include_examples 'unsuccessful OAuth registration'
-        end
+        include_examples 'OAuth authentication failures'
     end
-    
+
     describe 'GitHub registration' do
         let(:provider) { :github }
         let(:oauth_email) { 'github.student@nyu.edu' }
@@ -178,18 +166,10 @@ RSpec.describe 'OAuth Registration', type: :request do
             'Account registration with GitHub failed'
         end
 
-        include_examples 'successful OAuth registration'
-
-        context 'when the user cancels authorization' do
-            let(:oauth_failure) { :access_denied }
-
-            include_examples 'unsuccessful OAuth registration'
+        context 'when authentication succeeds' do
+            include_examples 'successful OAuth registration'
         end
 
-        context 'when the provider rejects authentication' do
-            let(:oauth_failure) { :invalid_credentials }
-
-            include_examples 'unsuccessful OAuth registration'
-        end
+        include_examples 'OAuth authentication failures'
     end
 end
