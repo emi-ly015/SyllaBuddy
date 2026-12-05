@@ -7,6 +7,21 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
         register_with_oauth("GitHub")
     end
 
+        def failure
+            strategy = request.env["omniauth.error.strategy"]
+
+            provider_name = case strategy&.name.to_s
+                            when "google_oauth2"
+                                "Google"
+                            when "github"
+                                "GitHub"
+                            else
+                                "OAuth"
+                            end
+
+            redirect_to new_user_registration_path,
+                alert: "Account registration with #{provider_name} failed"
+        end
     private
 
     def register_with_oauth(provider_name)
