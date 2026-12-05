@@ -1,10 +1,10 @@
 class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     def google_oauth2
-        authenticate_with_oauth("Google")
+        authenticate_with_oauth("Google", "google_oauth2")
     end
 
     def github
-        authenticate_with_oauth("GitHub")
+        authenticate_with_oauth("GitHub", "github")
     end
 
     def failure
@@ -13,7 +13,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
     private
 
-    def authenticate_with_oauth(provider_name)
+    def authenticate_with_oauth(provider_name, expected_provider)
         auth = request.env["omniauth.auth"]
 
         unless Rails.env.test?
@@ -22,6 +22,10 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
             return
         end
 
+        unless auth&.provider == expected_provider
+            raise ArgumentError, "Invalid OAuth identity"
+        end
+        
         user = User.find_or_create_from_omniauth(auth)
         success_message = oauth_success_message(user, provider_name)
 
