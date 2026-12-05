@@ -5,15 +5,7 @@
     <div role="alert">
         <ul>
             <% @user.errors.each do |error| %>
-                <li>
-                    <% if error.attribute == :email && error.type == :taken %>
-                        An account with this email already exists
-                    <% elsif error.attribute == :password && error.type == :too_short %>
-                        Password is too short. Minimum length is <%= error.options[:count] %> characters.
-                    <% else %>
-                        <%= error.full_message %>
-                    <% end %>
-                </li>
+                <li><%= registration_error_message(error) %></li>
             <% end %>
         </ul>
     </div>

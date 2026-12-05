@@ -59,19 +59,22 @@ RSpec.describe 'User Registration', type: :request do
             request.env['warden']
         end
 
-        context 'with valid registration information' do
-            let(:valid_params) do
-                {
-                    user: {
-                        email: valid_email,
-                        password: valid_password
-                    }
+        def submit_registration(email:, password:)
+            post user_registration_path, params: {
+                user: {
+                    email: email,
+                    password: password
                 }
-            end
+            }
+        end
 
+        context 'with valid registration information' do
             it 'creates a new user account' do
                 expect {
-                    post user_registration_path, params: valid_params
+                    submit_registration(
+                        email: valid_email,
+                        password: valid_password
+                    )
                 }.to change(User, :count).by(1)
             end
 
@@ -79,7 +82,10 @@ RSpec.describe 'User Registration', type: :request do
                 let(:registered_user) { User.find_by!(email: valid_email) }
 
                 before do
-                    post user_registration_path, params: valid_params
+                    submit_registration(
+                        email: valid_email,
+                        password: valid_password
+                    )
                 end
 
                 it 'saves the submitted email address' do
@@ -133,65 +139,21 @@ RSpec.describe 'User Registration', type: :request do
 
         context 'with invalid registration information' do
             let(:registration_page) { Capybara.string(response.body) }
+            let(:submitted_email) { valid_email }
 
-            context 'when the email already exists' do
-                before do
-                    User.create!(
-                        email: valid_email,
-                        password: valid_password
-                    )
-                end
-
-                it 'does not create a duplicate account' do
-                    expect {
-                        post user_registration_path, params: {
-                            user: {
-                                email: valid_email,
-                                password: valid_password
-                            }
-                        }
-                    }.not_to change(User, :count)
-                end
-
-                it 'returns an unsuccessful registration response' do
-                    post user_registration_path, params: {
-                        user: {
-                            email: valid_email,
-                            password: valid_password
-                        }
-                    }
-
-                    expect(response).to have_http_status(422)
-                end
-
-                it 'displays a duplicate email error message' do
-                    post user_registration_path, params: {
-                        user: {
-                            email: valid_email,
-                            password: valid_password
-                        }
-                    }
-
-                    expect(registration_page).to have_content(
-                        'An account with this email already exists'
-                    )
-                end
-
-                it 'allows the user to enter a different email address' do
-                    post user_registration_path, params: {
-                        user: {
-                            email: valid_email,
-                            password: valid_password
-                        }
-                    }
-
-                    expect(registration_page).to have_field(
-                        'Email', disabled: false, readonly: false
-                    )
-                end
+            def submit_invalid_registration
+                submit_registration(
+                    email: submitted_email,
+                    password: submitted_password
+                )
             end
 
-            context 'when the email matches an existing email with different capitalization' do
+            context 'when an account with the email already exists' do
+                let(:submitted_password) { valid_password }
+                let(:duplicate_email_error) do
+                    'An account with this email already exists'
+                end
+
                 before do
                     User.create!(
                         email: valid_email,
@@ -199,61 +161,72 @@ RSpec.describe 'User Registration', type: :request do
                     )
                 end
 
-                it 'does not create a duplicate account' do
-                    expect {
-                        post user_registration_path, params: {
-                            user: {
-                                email: valid_email.upcase,
-                                password: valid_password
-                            }
-                        }
-                    }.not_to change(User, :count)
+                context 'when the submitted email matches exactly' do
+                    it 'does not create a duplicate account' do
+                        expect {
+                            submit_invalid_registration
+                        }.not_to change(User, :count)
+                    end
+
+                    it 'returns an unsuccessful registration response' do
+                        submit_invalid_registration
+
+                        expect(response).to have_http_status(422)
+                    end
+
+                    it 'displays a duplicate email error message' do
+                        submit_invalid_registration
+
+                        expect(registration_page).to have_content(
+                            duplicate_email_error
+                        )
+                    end
+
+                    it 'allows the user to enter a different email address' do
+                        submit_invalid_registration
+
+                        expect(registration_page).to have_field(
+                            'Email', disabled: false, readonly: false
+                        )
+                    end
                 end
 
-                it 'displays a duplicate email error message' do
-                    post user_registration_path, params: {
-                        user: {
-                            email: valid_email.upcase,
-                            password: valid_password
-                        }
-                    }
+                context 'when the submitted email uses different capitalization' do
+                    let(:submitted_email) { valid_email.upcase }
 
-                    expect(registration_page).to have_content(
-                        'An account with this email already exists'
-                    )
+                    it 'does not create a duplicate account' do
+                        expect {
+                            submit_invalid_registration
+                        }.not_to change(User, :count)
+                    end
+
+                    it 'displays a duplicate email error message' do
+                        submit_invalid_registration
+
+                        expect(registration_page).to have_content(
+                            duplicate_email_error
+                        )
+                    end
                 end
             end
 
             context 'when the password is missing' do
+                let(:submitted_password) { '' }
+
                 it 'does not create a new account' do
                     expect {
-                        post user_registration_path, params: {
-                            user: {
-                                email: valid_email,
-                                password: ''
-                            }
-                        }
+                        submit_invalid_registration
                     }.not_to change(User, :count)
                 end
 
                 it 'returns an unsuccessful registration response' do
-                    post user_registration_path, params: {
-                        user: {
-                            email: valid_email,
-                            password: ''
-                        }
-                    }
+                    submit_invalid_registration
 
                     expect(response).to have_http_status(422)
                 end
 
                 it 'displays a missing password error message' do
-                    post user_registration_path, params: {
-                        user: {
-                            email: valid_email,
-                            password: ''
-                        }
-                    }
+                    submit_invalid_registration
 
                     expect(registration_page).to have_content(
                         "Password can't be blank"
@@ -261,36 +234,23 @@ RSpec.describe 'User Registration', type: :request do
                 end
 
                 it 'does not authenticate a user after unsuccessful registration' do
-                    post user_registration_path, params: {
-                        user: {
-                            email: valid_email,
-                            password: ''
-                        }
-                    }
+                    submit_invalid_registration
 
                     expect(warden.authenticated?(:user)).to be false
                 end
             end
 
             context 'when the password is too short' do
+                let(:submitted_password) { '1' }
+
                 it 'does not create a new account' do
                     expect {
-                        post user_registration_path, params: {
-                            user: {
-                                email: valid_email,
-                                password: '1'
-                            }
-                        }
+                        submit_invalid_registration
                     }.not_to change(User, :count)
                 end
 
                 it 'displays a minimum password length error message' do
-                    post user_registration_path, params: {
-                        user: {
-                            email: valid_email,
-                            password: '1'
-                        }
-                    }
+                    submit_invalid_registration
 
                     expect(registration_page).to have_content(
                         'Password is too short.'
@@ -298,12 +258,7 @@ RSpec.describe 'User Registration', type: :request do
                 end
 
                 it 'preserves the submitted email address' do
-                    post user_registration_path, params: {
-                        user: {
-                            email: valid_email,
-                            password: '1'
-                        }
-                    }
+                    submit_invalid_registration
 
                     expect(registration_page).to have_field(
                         'Email', with: valid_email
@@ -311,12 +266,7 @@ RSpec.describe 'User Registration', type: :request do
                 end
 
                 it 'does not repopulate the submitted password' do
-                    post user_registration_path, params: {
-                        user: {
-                            email: valid_email,
-                            password: '1'
-                        }
-                    }
+                    submit_invalid_registration
 
                     password_field = registration_page.find_field(
                         'Password', type: 'password'
