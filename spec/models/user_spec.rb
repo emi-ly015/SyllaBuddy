@@ -4,6 +4,94 @@ RSpec.describe User, type: :model do
     let(:valid_email) { 'studentemail@nyu.edu' }
     let(:valid_password) { 'password123' }
 
+    describe 'OAuth identity storage' do
+        it 'supports an authentication provider attribute' do
+            expect(User.column_names).to include('provider')
+        end
+
+        it 'supports an external user identifier attribute' do
+            expect(User.column_names).to include('uid')
+        end
+
+        it 'persists a Google OAuth identity' do
+            user = User.create!(
+                email: valid_email,
+                password: valid_password,
+                provider: 'google_oauth2',
+                uid: 'google-test'
+            )
+
+            user.reload
+
+            expect(user.provider).to eq('google_oauth2')
+            expect(user.uid).to eq('google-test')
+        end
+
+        it 'persists a GitHub OAuth identity' do
+            user = User.create!(
+                email: valid_email,
+                password: valid_password,
+                provider: 'github',
+                uid: 'github-test'
+            )
+
+            user.reload
+
+            expect(user.provider).to eq('github')
+            expect(user.uid).to eq('github-test')
+        end
+
+        it 'allows local accounts without an OAuth identity' do
+            user = User.create!(
+                email: valid_email,
+                password: valid_password
+            )
+
+            user.reload
+
+            expect(user.provider).to be_nil
+            expect(user.uid).to be_nil
+        end
+
+        it 'enforces unique provider and UID combinations in the database' do
+            User.create!(
+                email: valid_email,
+                password: valid_password,
+                provider: 'github',
+                uid: 'github-test'
+            )
+
+            duplicate_user = User.new(
+                email: 'anotherstudent@nyu.edu',
+                password: valid_password,
+                provider: 'github',
+                uid: 'github-test'
+            )
+
+            expect {
+                duplicate_user.save!(validate: false)
+        }.to raise_error(ActiveRecord::RecordNotUnique)
+        end
+
+        it 'allows the same UID across different providers' do
+            User.create!(
+                email: valid_email,
+                password: valid_password,
+                provider: 'google_oauth2',
+                uid: 'shared-test-id'
+            )
+
+            user = User.new(
+                email: 'anotherstudent@nyu.edu',
+                password: valid_password,
+                provider: 'github',
+                uid: 'shared-test-id'
+            )
+
+            expect(user.save).to be true
+        end
+    end
+
     describe 'Devise integration' do
         it 'uses Devise for database authentication' do
             expect(User.devise_modules).to include(:database_authenticatable)
