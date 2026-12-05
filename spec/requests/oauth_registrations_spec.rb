@@ -79,6 +79,121 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
     end
 
+    shared_examples 'existing OAuth account authentication' do
+        let!(:existing_user) do
+            User.create!(
+                email: oauth_email,
+                password: 'password123',
+                provider: provider.to_s,
+                uid: oauth_uid
+            )
+        end
+
+        let(:oauth_response) do
+            OmniAuth::AuthHash.new(
+                provider: provider.to_s,
+                uid: oauth_uid,
+                info: {
+                    email: oauth_email,
+                    name: oauth_name
+                }
+            )
+        end
+
+        it 'does not create a duplicate user account' do
+            expect {
+                attempt_oauth_registration
+            }.not_to change(User, :count)
+        end
+
+        it 'authenticates the existing user account' do
+            attempt_oauth_registration
+
+            expect(request.env['warden'].user(:user)).to eq(
+                existing_user
+            )
+        end
+
+        it 'redirects to the application homepage' do
+            attempt_oauth_registration
+
+            expect(response).to redirect_to(root_path)
+        end
+
+        it 'maintains authentication after redirecting to the homepage' do
+            attempt_oauth_registration
+            follow_redirect!
+
+            expect(request.env['warden'].user(:user)).to eq(
+                existing_user
+            )
+        end
+
+        it 'displays a successful authentication message' do
+            attempt_oauth_registration
+            follow_redirect!
+
+            expect(Capybara.string(response.body)).to have_content(
+                sign_in_message
+            )
+        end
+    end
+
+    shared_examples 'OAuth email collision' do
+        let!(:local_user) do
+            User.create!(
+                email: oauth_email,
+                password: 'password123'
+            )
+        end
+
+        let(:oauth_response) do
+            OmniAuth::AuthHash.new(
+                provider: provider.to_s,
+                uid: oauth_uid,
+                info: {
+                    email: oauth_email,
+                    name: oauth_name
+                }
+            )
+        end
+
+        it 'does not create a duplicate account' do
+            expect {
+                attempt_oauth_registration
+            }.not_to change(User, :count)
+        end
+
+        it 'does not authenticate the unrelated local account' do
+            attempt_oauth_registration
+            follow_redirect!
+
+            expect(request.env['warden'].user(:user)).to be_nil
+        end
+
+        it 'does not automatically link the OAuth identity' do
+            attempt_oauth_registration
+
+            expect(local_user.reload.provider).to be_nil
+            expect(local_user.uid).to be_nil
+        end
+
+        it 'redirects back to the registration page' do
+            attempt_oauth_registration
+
+            expect(response).to redirect_to(new_user_registration_path)
+        end
+
+        it 'displays an appropriate registration error message' do
+            attempt_oauth_registration
+            follow_redirect!
+
+            expect(Capybara.string(response.body)).to have_content(
+                failure_message
+            )
+        end
+    end
+
     shared_examples 'unsuccessful OAuth registration' do
         it 'does not create a new user account' do
             expect {
@@ -141,8 +256,20 @@ RSpec.describe 'OAuth Registration', type: :request do
             'Account registration with Google failed'
         end
 
+        let(:sign_in_message) do
+            'Signed in successfully with Google'
+        end
+
         context 'when authentication succeeds' do
             include_examples 'successful OAuth registration'
+        end
+
+        context 'when the OAuth account is already linked' do
+            include_examples 'existing OAuth account authentication'
+        end
+
+        context 'when the email belongs to a local account' do
+            include_examples 'OAuth email collision'
         end
 
         include_examples 'OAuth authentication failures'
@@ -166,8 +293,20 @@ RSpec.describe 'OAuth Registration', type: :request do
             'Account registration with GitHub failed'
         end
 
+        let(:sign_in_message) do
+            'Signed in successfully with GitHub'
+        end
+
         context 'when authentication succeeds' do
             include_examples 'successful OAuth registration'
+        end
+
+        context 'when the OAuth account is already linked' do
+            include_examples 'existing OAuth account authentication'
+        end
+
+        context 'when the email belongs to a local account' do
+            include_examples 'OAuth email collision'
         end
 
         include_examples 'OAuth authentication failures'

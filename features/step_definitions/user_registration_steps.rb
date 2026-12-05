@@ -59,7 +59,6 @@ Then('I should be redirected back to the registration page') do
   expect(page).to have_current_path(new_user_registration_path)
 end
 
-# provider and uid are currently not in the schema. this is a proposed implementation for OAuth-linked accounts.
 Given('an account linked to GitHub already exists') do
   @existing_user = User.create!(email: 'student@nyu.edu', password: 'password123',
     provider: 'github', uid: 'github-test')
@@ -75,7 +74,11 @@ When('I successfully authenticate with the linked GitHub account') do
 end
 
 Then('I should be signed into my existing account') do
-  expect(page).to have_content(@existing_user.email)
+  expect(page).to have_current_path(root_path)
+
+  authenticated_user = page.driver.request.env['warden'].user(:user)
+
+  expect(authenticated_user).to eq(@existing_user)
 end
 
 Then('a duplicate account should not be created') do

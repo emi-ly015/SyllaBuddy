@@ -270,4 +270,137 @@ RSpec.describe User, type: :model do
             expect(user.reload.valid_password?('incorrectpassword')).to be false
         end
     end
+
+    describe '.find_or_create_from_omniauth' do
+        let(:oauth_provider) { 'github' }
+        let(:oauth_uid) { 'linked-account-123' }
+        let(:oauth_email) { 'oauth.student@nyu.edu' }
+        let(:oauth_auth) do
+            OmniAuth::AuthHash.new(
+                provider: oauth_provider,
+                uid: oauth_uid,
+                info: {
+                    email: oauth_email,
+                    name: 'OAuth Student'
+                }
+            )
+        end
+
+        context 'when the OAuth identity is already linked' do
+            let!(:existing_user) do
+                User.create!(
+                    email: oauth_email,
+                    password: 'password123',
+                    provider: oauth_provider,
+                    uid: oauth_uid
+                )
+            end
+
+            it 'returns the existing user account' do
+                expect(
+                    User.find_or_create_from_omniauth(oauth_auth)
+                ).to eq(existing_user)
+            end
+
+            it 'does not create a duplicate account' do
+                expect {
+                    User.find_or_create_from_omniauth(oauth_auth)
+                }.not_to change(User, :count)
+            end
+
+            it 'identifies the exisiting account even if the provider email changes' do
+                oauth_auth.info.email = 'updated.student@nyu.edu'
+
+                expect (
+                    User.find_or_create_from_omniauth(oauth_auth)
+                ).to eq(existing_user)
+            end
+
+            it 'does not overwrite the existing account email' do
+                oauth_auth.info.email = 'updated.student@nyu.edu'
+                
+                User.find_or_create_from_omniauth(oauth_auth)
+
+                expect(existing_user.reload.email).to eq(oauth_email)
+            end
+        end
+
+        context 'when the OAuth identity is not linked' do
+            it 'creates a new user account' do
+                expect {
+                    User.find_or_create_from_omniauth(oauth_auth)
+                }.to change(User, :count).by(1)
+            end
+
+            it 'stores the provider and external identifier' do
+                user = User.find_or_create_from_omniauth(oauth_auth)
+
+                expect(user.provider).to eq(oauth_provider)
+                expect(user.uid).to eq(oauth_uid)
+            end
+
+            it 'distinguishes identical UIDs from different providers' do
+                other_user = User.create!(
+                    email: 'google.student@nyu.edu',
+                    password: 'password123',
+                    provider: 'google_oauth2',
+                    uid: oauth_uid
+                )
+
+                user = User.find_or_create_from_omniauth(oauth_auth)
+
+                expect(user).not_to eq(other_user)
+                expect(user.provider).to eq(oauth_provider)
+                expect(user.uid).to eq(oauth_uid)
+            end
+        end
+
+        context 'when the email belongs to an unlinked local account' do
+            let!(:local_user) do
+                User.create!(
+                    email: oauth_email,
+                    password: 'password123'
+                )
+            end
+
+            it 'rejects automatic account linking by email' do
+                expect {
+                    User.find_or_create_from_omniauth(oauth_auth)
+                }.to raise_error(ActiveRecord::RecordInvalid)
+            end
+
+            it 'does not modify the existing local account identity' do
+                expect {
+                    User.find_or_create_from_omniauth(oauth_auth)
+                }.to raise_error(ActiveRecord::RecordInvalid)
+
+                expect(local_user.reload.provider).to be_nil
+                expect(local_user.uid).to be_nil
+            end
+        end
+
+        context 'when the OAuth identity is invalid' do
+            it 'rejects a missing authentication response' do
+                expect {
+                    User.find_or_create_from_omniauth(nil)
+                }.to raise_error(ArgumentError, 'Invalid OAuth identity')
+            end
+
+            it 'rejects a missing external identifier' do
+                oauth_auth.uid = nil
+
+                expect {
+                    User.find_or_create_from_omniauth(oauth_auth)
+                }.to raise_error(ArgumentError, 'Invalid OAuth identity')
+            end
+
+            it 'rejects an unsupported provider' do
+                oauth_auth.provider = 'unsupported_provider'
+
+                expect {
+                    User.find_or_create_from_omniauth(oauth_auth)
+                }.to raise_error(ArgumentError, 'Invalid OAuth identity')
+            end
+        end
+    end
 end
