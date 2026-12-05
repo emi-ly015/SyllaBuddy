@@ -4,91 +4,102 @@ RSpec.describe User, type: :model do
     let(:valid_email) { 'studentemail@nyu.edu' }
     let(:valid_password) { 'password123' }
 
+    
     describe 'OAuth identity storage' do
-        it 'supports an authentication provider attribute' do
-            expect(User.column_names).to include('provider')
+        let(:alternate_email) { 'anotherstudent@nyu.edu' }
+
+        def build_user_with_identity(provider: nil, uid: nil, email: valid_email)
+            User.new(
+                email: email,
+                password: valid_password,
+                provider: provider,
+                uid: uid
+            )
         end
 
-        it 'supports an external user identifier attribute' do
-            expect(User.column_names).to include('uid')
+        def create_user_with_identity(**attributes)
+            user = build_user_with_identity(**attributes)
+            user.save!
+            user
         end
 
-        it 'persists a Google OAuth identity' do
-            user = User.create!(
-                email: valid_email,
-                password: valid_password,
-                provider: 'google_oauth2',
-                uid: 'google-test'
-            )
+        describe 'attributes' do
+            it 'supports an authentication provider attribute' do
+                expect(User.column_names).to include('provider')
+            end
 
-            user.reload
-
-            expect(user.provider).to eq('google_oauth2')
-            expect(user.uid).to eq('google-test')
+            it 'supports an external user identifier attribute' do
+                expect(User.column_names).to include('uid')
+            end
         end
 
-        it 'persists a GitHub OAuth identity' do
-            user = User.create!(
-                email: valid_email,
-                password: valid_password,
-                provider: 'github',
-                uid: 'github-test'
-            )
+        describe 'persistence' do
+            it 'persists a Google OAuth identity' do
+                user = create_user_with_identity(
+                    provider: 'google_oauth2',
+                    uid: 'google-test'
+                )
 
-            user.reload
+                user.reload
 
-            expect(user.provider).to eq('github')
-            expect(user.uid).to eq('github-test')
+                expect(user.provider).to eq('google_oauth2')
+                expect(user.uid).to eq('google-test')
+            end
+
+            it 'persists a GitHub OAuth identity' do
+                user = create_user_with_identity(
+                    provider: 'github',
+                    uid: 'github-test'
+                )
+
+                user.reload
+
+                expect(user.provider).to eq('github')
+                expect(user.uid).to eq('github-test')
+            end
+
+            it 'allows local accounts without an OAuth identity' do
+                user = create_user_with_identity
+
+                user.reload
+
+                expect(user.provider).to be_nil
+                expect(user.uid).to be_nil
+            end
         end
 
-        it 'allows local accounts without an OAuth identity' do
-            user = User.create!(
-                email: valid_email,
-                password: valid_password
-            )
+        describe 'uniqueness' do
+            it 'enforces unique provider and UID combinations in the database' do
+                create_user_with_identity(
+                    provider: 'github',
+                    uid: 'github-test'
+                )
 
-            user.reload
+                duplicate_user = build_user_with_identity(
+                    email: alternate_email,
+                    provider: 'github',
+                    uid: 'github-test'
+                )
 
-            expect(user.provider).to be_nil
-            expect(user.uid).to be_nil
-        end
+                expect {
+                    duplicate_user.save!(validate: false)
+                }.to raise_error(ActiveRecord::RecordNotUnique)
+            end
 
-        it 'enforces unique provider and UID combinations in the database' do
-            User.create!(
-                email: valid_email,
-                password: valid_password,
-                provider: 'github',
-                uid: 'github-test'
-            )
+            it 'allows the same UID across different providers' do
+                create_user_with_identity(
+                    provider: 'google_oauth2',
+                    uid: 'shared-test-id'
+                )
 
-            duplicate_user = User.new(
-                email: 'anotherstudent@nyu.edu',
-                password: valid_password,
-                provider: 'github',
-                uid: 'github-test'
-            )
+                user = build_user_with_identity(
+                    email: alternate_email,
+                    provider: 'github',
+                    uid: 'shared-test-id'
+                )
 
-            expect {
-                duplicate_user.save!(validate: false)
-        }.to raise_error(ActiveRecord::RecordNotUnique)
-        end
-
-        it 'allows the same UID across different providers' do
-            User.create!(
-                email: valid_email,
-                password: valid_password,
-                provider: 'google_oauth2',
-                uid: 'shared-test-id'
-            )
-
-            user = User.new(
-                email: 'anotherstudent@nyu.edu',
-                password: valid_password,
-                provider: 'github',
-                uid: 'shared-test-id'
-            )
-
-            expect(user.save).to be true
+                expect(user.save).to be true
+            end
         end
     end
 
