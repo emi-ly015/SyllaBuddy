@@ -8,9 +8,7 @@ class User < ApplicationRecord
     validate :password_byte_length
 
     def self.create_from_omniauth(auth)
-        unless auth.present? &&
-               omniauth_providers.map(&:to_s).include?(auth.provider) &&
-               auth.uid.present? && auth.info&.email.present?
+        unless valid_oauth_identity?(auth)
             raise ArgumentError, "Invalid OAuth identity"
         end
 
@@ -22,6 +20,14 @@ class User < ApplicationRecord
         )
     end
 
+    def self.valid_oauth_identity?(auth)
+        auth.present? &&
+            omniauth_providers.map(&:to_s).include?(auth.provider) &&
+            auth.uid.present? && auth.info&.email.present?
+    end
+
+    private_class_method :valid_oauth_identity?
+    
     private
 
     def password_byte_length

@@ -23,7 +23,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
         redirect_to root_path,
             notice: "Account registered successfully with #{provider_name}"
-            
+
     rescue ActiveRecord::RecordInvalid,
            ActiveRecord::RecordNotUnique,
            ArgumentError
