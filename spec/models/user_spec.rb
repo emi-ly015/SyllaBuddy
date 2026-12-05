@@ -407,6 +407,38 @@ RSpec.describe User, type: :model do
                     User.find_or_create_from_omniauth(oauth_auth)
                 }.to raise_error(ArgumentError, 'Invalid OAuth identity')
             end
+
+            it 'rejects a missing email address' do
+                oauth_auth.info.email = nil
+
+                expect {
+                    User.find_or_create_from_omniauth(oauth_auth)
+                }.to raise_error(ArgumentError, 'Invalid OAuth identity')
+            end
+
+            it 'rejects a blank email address' do
+                oauth_auth.info.email = ' '
+
+                expect {
+                    User.find_or_create_from_omniauth(oauth_auth)
+                }.to raise_error(ArgumentError, 'Invalid OAuth identity')
+            end
+
+            it 'rejects a missing information object' do
+                oauth_auth.delete(:info)
+
+                expect {
+                    User.find_or_create_from_omniauth(oauth_auth)
+              }.to raise_error(ArgumentError, 'Invalid OAuth identity')
+            end
+            
+            it 'rejects a blank external identifier' do
+                oauth_auth.uid = ' '
+
+                expect {
+                    User.find_or_create_from_omniauth(oauth_auth)
+                }.to raise_error(ArgumentError, 'Invalid OAuth identity')
+            end
         end
     end
 end

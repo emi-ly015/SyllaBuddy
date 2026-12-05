@@ -101,3 +101,31 @@ end
 Then('the {string} field should still contain {string}') do |string, string2|
   expect(page).to have_field(string, with: string2)
 end
+
+When('the OAuth authentication response identifies a different provider') do
+    @original_user_count = User.count
+
+    OmniAuth.config.test_mode = true
+
+    OmniAuth.config.mock_auth[:google_oauth2] =
+        OmniAuth::AuthHash.new(
+            provider: 'github',
+            uid: 'mismatched-provider-test',
+            info: {
+                email: 'mismatched.student@nyu.edu',
+                name: 'Test Student'
+            }
+        )
+
+    click_button @oauth_button
+end
+
+Then('no new user account should be created') do
+    expect(User.count).to eq(@original_user_count)
+end
+
+Then('I should remain unauthenticated') do
+    authenticated_user = page.driver.request.env['warden'].user(:user)
+
+    expect(authenticated_user).to be_nil
+end

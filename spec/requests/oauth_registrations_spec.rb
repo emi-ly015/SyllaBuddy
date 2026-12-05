@@ -220,6 +220,87 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
     end
 
+    shared_examples 'invalid OAuth identity responses' do
+        context 'when the response identifies a different provider' do
+            let(:oauth_response) do
+                OmniAuth::AuthHash.new(
+                    provider: different_provider.to_s,
+                    uid: oauth_uid,
+                    info: {
+                        email: oauth_email,
+                        name: oauth_name
+                    }
+                )
+            end
+
+            include_examples 'unsuccessful OAuth registration'
+        end
+        
+        context 'when the response has no email address' do
+            let(:oauth_response) do
+                OmniAuth::AuthHash.new(
+                    provider: provider.to_s,
+                    uid: oauth_uid,
+                    info: {
+                        name: oauth_name
+                    }
+                )
+            end
+
+            include_examples 'unsuccessful OAuth registration'
+        end
+
+        context 'when the response has no external identifier' do
+            let(:oauth_response) do
+                OmniAuth::AuthHash.new(
+                    provider: provider.to_s,
+                    info: {
+                        email: oauth_email,
+                        name: oauth_name
+                    }
+                )
+            end
+
+            include_examples 'unsuccessful OAuth registration'
+        end
+    end
+
+    shared_examples 'mismatched linked OAuth identity' do
+        let!(:existing_user) do
+            User.create!(
+                email: oauth_email,
+                password: valid_password,
+                provider: different_provider.to_s,
+                uid: oauth_uid
+            )
+        end
+
+        let(:oauth_response) do
+            OmniAuth::AuthHash.new(
+                provider: different_provider.to_s,
+                uid: oauth_uid,
+                info: {
+                    email: oauth_email,
+                    name: oauth_name
+                }
+            )
+        end
+
+        include_examples 'unsuccessful OAuth registration'
+
+        it 'does not modify the existing account identity' do
+            attempt_oauth_registration
+
+            existing_user.reload
+
+            expect(existing_user.provider).to eq(
+                different_provider.to_s
+            )
+            expect(existing_user.uid).to eq(oauth_uid)
+            expect(existing_user.email).to eq(oauth_email)
+        end
+    end
+
     shared_examples 'OAuth registration scenarios' do
         context 'when authentication succeeds' do
             include_examples 'successful OAuth registration'
@@ -234,10 +315,17 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
 
         include_examples 'OAuth authentication failures'
+
+        include_examples 'invalid OAuth identity responses'
+
+        context 'when a mismatched response matches an existing account' do
+            include_examples 'mismatched linked OAuth identity'
+        end
     end
 
     describe 'Google registration' do
         let(:provider) { :google_oauth2 }
+        let(:different_provider) { :github }
         let(:oauth_email) { 'google.student@nyu.edu' }
         let(:oauth_uid) { 'google-test' }
         let(:oauth_name) { 'Google Student' }
@@ -263,6 +351,7 @@ RSpec.describe 'OAuth Registration', type: :request do
 
     describe 'GitHub registration' do
         let(:provider) { :github }
+        let(:different_provider) { :google_oauth2 }
         let(:oauth_email) { 'github.student@nyu.edu' }
         let(:oauth_uid) { 'github-test' }
         let(:oauth_name) { 'GitHub Student' }
