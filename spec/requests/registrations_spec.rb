@@ -69,6 +69,24 @@ RSpec.describe 'User Registration', type: :request do
                 get new_user_registration_path
             }.not_to change(User, :count)
         end
+
+        it 'disables Turbo on the Google OAuth authorization form' do
+            get new_user_registration_path
+
+            expect(Capybara.string(response.body)).to have_css(
+                "form[action='#{user_google_oauth2_omniauth_authorize_path}']" \
+                "[method='post'][data-turbo='false']"
+            )
+        end
+
+        it 'disables Turbo on the GitHub OAuth authorization form' do
+            get new_user_registration_path
+
+            expect(Capybara.string(response.body)).to have_css(
+                "form[action='#{user_github_omniauth_authorize_path}']" \
+                "[method='post'][data-turbo='false']"
+            )
+        end
     end
 
     describe 'POST /register' do
@@ -295,6 +313,60 @@ RSpec.describe 'User Registration', type: :request do
                     expect(password_field.value.to_s).to be_empty
                 end
             end
+        end
+    end
+
+    describe 'database registration conflicts' do
+        let(:registration_email) { 'conflict.student@nyu.edu' }
+
+        before do
+            allow_any_instance_of(User)
+                .to receive(:save)
+                .and_raise(ActiveRecord::RecordNotUnique)
+        end
+
+        def submit_conflicting_registration
+            post user_registration_path, params: {
+                user: {
+                    email: registration_email,
+                    password: 'password123'
+                }
+            }
+        end
+
+        it 'returns an unprocessable response' do
+            submit_conflicting_registration
+
+            expect(response).to have_http_status(:unprocessable_content)
+        end
+
+        it 'displays the duplicate email error message' do
+            submit_conflicting_registration
+
+            expect(Capybara.string(response.body)).to have_content(
+                'An account with this email already exists'
+            )
+        end
+
+        it 'preserves the submitted email address' do
+            submit_conflicting_registration
+
+            expect(Capybara.string(response.body)).to have_field(
+                'Email',
+                with: registration_email
+            )
+        end
+
+        it 'does not authenticate the rejected user' do
+            submit_conflicting_registration
+
+            expect(request.env['warden'].user(:user)).to be_nil
+        end
+
+        it 'does not create a user account' do
+            expect {
+                submit_conflicting_registration
+            }.not_to change(User, :count)
         end
     end
 end

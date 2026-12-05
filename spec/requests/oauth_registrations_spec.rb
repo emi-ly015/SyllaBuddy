@@ -102,6 +102,16 @@ RSpec.describe 'OAuth Registration', type: :request do
                 success_message
             )
         end
+
+        it 'allows OAuth registration without requiring the test environment' do
+            allow(Rails.env).to receive(:test?).and_return(false)
+
+            expect {
+                attempt_oauth_registration
+            }.to change(User, :count).by(1)
+
+            expect(request.env['warden'].user(:user)).to be_present
+        end
     end
 
     shared_examples 'existing OAuth account authentication' do

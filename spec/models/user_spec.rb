@@ -103,6 +103,48 @@ RSpec.describe User, type: :model do
         end
     end
 
+    describe 'database email uniqueness' do
+        let!(:existing_user) do
+            User.create!(
+                email: valid_email,
+                password: valid_password
+            )
+        end
+
+        it 'rejects duplicate emails when model validations are bypassed' do
+            duplicate_user = User.new(
+                email: valid_email,
+                password: valid_password
+            )
+
+            expect {
+                duplicate_user.save!(validate: false)
+            }.to raise_error(ActiveRecord::RecordNotUnique)
+        end
+
+        it 'rejects duplicate emails with different capitalization at the database level' do
+            expect {
+                User.insert_all!([
+                    {
+                        email: valid_email.upcase,
+                        encrypted_password: existing_user.encrypted_password,
+                        created_at: Time.current,
+                        updated_at: Time.current
+                    }
+                ])
+            }.to raise_error(ActiveRecord::RecordNotUnique)
+        end
+
+        it 'allows different email addresses' do
+            expect {
+                User.create!(
+                    email: 'anotherstudent@nyu.edu',
+                    password: valid_password
+                )
+            }.to change(User, :count).by(1)
+        end
+    end
+
     describe 'Devise integration' do
         it 'uses Devise for database authentication' do
             expect(User.devise_modules).to include(:database_authenticatable)
