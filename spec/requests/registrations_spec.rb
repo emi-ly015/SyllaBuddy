@@ -42,6 +42,26 @@ RSpec.describe 'User Registration', type: :request do
             it 'displays a Create Account button' do
                 expect(registration_page).to have_button('Create Account')
             end
+
+            it 'displays a Google registration button' do
+                expect(registration_page).to have_button('Sign up with Google')
+            end
+
+            it 'displays a GitHub registration button' do
+                expect(registration_page).to have_button('Sign up with GitHub')
+            end
+
+            it 'initiates Google registration through a POST form' do
+                expect(registration_page).to have_css(
+                    "form[action='#{user_google_oauth2_omniauth_authorize_path}'][method='post']"
+                )
+            end
+
+            it 'initiates GitHub registration through a POST form' do
+                expect(registration_page).to have_css(
+                    "form[action='#{user_github_omniauth_authorize_path}'][method='post']"
+                )
+            end
         end
 
         it 'does not create an account when displaying the registration page' do

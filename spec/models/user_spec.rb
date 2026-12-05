@@ -115,6 +115,18 @@ RSpec.describe User, type: :model do
         it 'uses Devise for account registration' do
             expect(User.devise_modules).to include(:registerable)
         end
+
+        it 'uses Devise for OmniAuth authentication' do
+            expect(User.devise_modules).to include(:omniauthable)
+        end
+
+        it 'supports Google as an OAuth provider' do
+            expect(User.omniauth_providers).to include(:google_oauth2)
+        end
+
+        it 'supports GitHub as an OAuth provider' do
+            expect(User.omniauth_providers).to include(:github)
+        end
     end
 
     describe 'validations' do
