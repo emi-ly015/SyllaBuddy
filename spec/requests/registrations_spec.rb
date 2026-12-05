@@ -1,4 +1,3 @@
-
 require 'rails_helper'
 require 'capybara/rspec'
 
@@ -53,8 +52,13 @@ RSpec.describe 'User Registration', type: :request do
     end
 
     describe 'POST /register' do
+        let(:valid_email) { 'studentemail@nyu.edu' }
+
+        def warden
+            request.env['warden']
+        end
+
         context 'with valid registration information' do
-            let(:valid_email) { 'studentemail@nyu.edu' }
             let(:valid_password) { 'password123' }
 
             let(:valid_params) do
@@ -73,6 +77,8 @@ RSpec.describe 'User Registration', type: :request do
             end
 
             context 'after submitting the registration form' do
+                let(:registered_user) { User.find_by!(email: valid_email) }
+
                 before do
                     post user_registration_path, params: valid_params
                 end
@@ -82,9 +88,7 @@ RSpec.describe 'User Registration', type: :request do
                 end
 
                 it 'creates an account that authenticates with the submitted password' do
-                    user = User.find_by!(email: valid_email)
-
-                    expect(user.valid_password?(valid_password)).to be true
+                    expect(registered_user.valid_password?(valid_password)).to be true
                 end
 
                 it 'redirects to the application homepage' do
@@ -92,13 +96,11 @@ RSpec.describe 'User Registration', type: :request do
                 end
 
                 it 'authenticates the user after successful registration' do
-                    expect(request.env['warden'].authenticated?(:user)).to be true
+                    expect(warden.authenticated?(:user)).to be true
                 end
 
                 it 'authenticates the newly created user account' do
-                    user = User.find_by!(email: valid_email)
-
-                    expect(request.env['warden'].user(:user)).to eq(user)
+                    expect(warden.user(:user)).to eq(registered_user)
                 end
 
                 context 'after following the redirect' do
@@ -120,13 +122,11 @@ RSpec.describe 'User Registration', type: :request do
                     end
 
                     it 'maintains the authenticated session across subsequent requests' do
-                        user = User.find_by!(email: valid_email)
-
-                        expect(request.env['warden'].user(:user)).to eq(user)
+                        expect(warden.user(:user)).to eq(registered_user)
 
                         get root_path
 
-                        expect(request.env['warden'].user(:user)).to eq(user)
+                        expect(warden.user(:user)).to eq(registered_user)
                     end
                 end
             end
@@ -136,12 +136,12 @@ RSpec.describe 'User Registration', type: :request do
             it 'does not authenticate a user after unsuccessful registration' do
                 post user_registration_path, params: {
                     user: {
-                        email: 'studentemail@nyu.edu',
+                        email: valid_email,
                         password: ''
                     }
                 }
 
-                expect(request.env['warden'].authenticated?(:user)).to be false
+                expect(warden.authenticated?(:user)).to be false
             end
         end
     end
