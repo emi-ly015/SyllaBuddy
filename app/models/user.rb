@@ -34,27 +34,38 @@ class User < ApplicationRecord
             auth.uid.present? && auth.info&.email.present?
     end
 
+    def self.validate_oauth_email!(auth)
+        unless verified_oauth_email?(auth)
+            raise ArgumentError, "OAuth email is not verified"
+        end
+    end
+
     def self.verified_oauth_email?(auth)
         case auth.provider
         when "google_oauth2"
             auth.info.email_verified == true
         when "github"
-            emails = auth.extra&.all_emails
-            emails.is_a?(Array) && emails.any? do |email_record|
-                email_record.is_a?(Hash) &&
-                    email_record["email"] == auth.info.email &&
-                    email_record["primary"] == true &&
-                    email_record["verified"] == true
-            end
+            verified_github_email?(auth)
         else
             false
         end
     end
 
-    def self.persist_oauth_user!(auth)
-        unless verified_oauth_email?(auth)
-            raise ArgumentError, "OAuth email is not verified"
+    def self.verified_github_email?(auth)
+        emails = auth.extra&.all_emails
+
+        return false unless emails.is_a?(Array)
+
+        emails.any? do |email_record|
+            email_record.is_a?(Hash) &&
+                email_record["email"] == auth.info.email &&
+                email_record["primary"] == true &&
+                email_record["verified"] == true
         end
+    end
+
+    def self.persist_oauth_user!(auth)
+        validate_oauth_email!(auth)
 
         create!(
             email: auth.info.email,
@@ -66,7 +77,9 @@ class User < ApplicationRecord
 
     private_class_method :validate_oauth_identity!,
         :valid_oauth_identity?,
+        :validate_oauth_email!,
         :verified_oauth_email?,
+        :verified_github_email?,
         :persist_oauth_user!
 
     private

@@ -325,6 +325,39 @@ RSpec.describe 'OAuth Registration', type: :request do
             include_examples 'unsuccessful OAuth registration'
         end
     end
+
+    shared_examples 'GitHub email ownership failures' do
+        context 'when GitHub reports an unverified email' do
+            let(:oauth_response) do
+                build_oauth_response.tap do |auth|
+                    auth.extra.all_emails.first['verified'] = false
+                end
+            end
+
+            include_examples 'unsuccessful OAuth registration'
+        end
+
+        context 'when GitHub verification evidence is missing' do
+            let(:oauth_response) do
+                build_oauth_response.tap do |auth|
+                    auth.extra.delete(:all_emails)
+                end
+            end
+
+            include_examples 'unsuccessful OAuth registration'
+        end
+
+        context 'when GitHub verifies a different email address' do
+            let(:oauth_response) do
+                build_oauth_response.tap do |auth|
+                    auth.extra.all_emails.first['email'] =
+                        'different.student@nyu.edu'
+                end
+            end
+
+            include_examples 'unsuccessful OAuth registration'
+        end
+    end
     
     shared_examples 'OAuth registration scenarios' do
         context 'when authentication succeeds' do
@@ -373,39 +406,6 @@ RSpec.describe 'OAuth Registration', type: :request do
 
         include_examples 'OAuth registration scenarios'
         include_examples 'Google email ownership failures'
-    end
-
-    shared_examples 'GitHub email ownership failures' do
-        context 'when GitHub reports an unverified email' do
-            let(:oauth_response) do
-                build_oauth_response.tap do |auth|
-                    auth.extra.all_emails.first['verified'] = false
-                end
-            end
-
-            include_examples 'unsuccessful OAuth registration'
-        end
-
-        context 'when GitHub verification evidence is missing' do
-            let(:oauth_response) do
-                build_oauth_response.tap do |auth|
-                    auth.extra.delete(:all_emails)
-                end
-            end
-
-            include_examples 'unsuccessful OAuth registration'
-        end
-
-        context 'when GitHub verifies a different email address' do
-            let(:oauth_response) do
-                build_oauth_response.tap do |auth|
-                    auth.extra.all_emails.first['email'] =
-                        'different.student@nyu.edu'
-                end
-            end
-
-            include_examples 'unsuccessful OAuth registration'
-        end
     end
 
     describe 'GitHub registration' do

@@ -471,10 +471,23 @@ RSpec.describe User, type: :model do
         let(:oauth_email) { 'verified.student@nyu.edu' }
         let(:oauth_uid) { 'verified-account-test' }
 
+        def register_oauth_user
+            User.public_send(registration_method, oauth_auth)
+        end
+
+        def expect_email_verification_rejection
+            expect {
+                register_oauth_user
+            }.to raise_error(
+                ArgumentError,
+                'OAuth email is not verified'
+            )
+        end
+
         shared_examples 'OAuth email verification' do
             it 'creates an account with verified email ownership' do
                 expect {
-                    User.public_send(registration_method, oauth_auth)
+                    register_oauth_user
                 }.to change(User, :count).by(1)
             end
 
@@ -484,21 +497,12 @@ RSpec.describe User, type: :model do
                 end
 
                 it 'rejects account creation' do
-                    expect {
-                        User.public_send(registration_method, oauth_auth)
-                    }.to raise_error(ArgumentError,'OAuth email is not verified')
+                    expect_email_verification_rejection
                 end
 
                 it 'does not persist a user account' do
                     expect {
-                        begin
-                            User.public_send(
-                                registration_method,
-                                oauth_auth
-                            )
-                        rescue ArgumentError
-                            # expected verification rejection
-                        end
+                        expect_email_verification_rejection
                     }.not_to change(User, :count)
                 end
             end
@@ -509,9 +513,7 @@ RSpec.describe User, type: :model do
                 end
 
                 it 'rejects account creation' do
-                    expect {
-                        User.public_send(registration_method, oauth_auth)
-                    }.to raise_error(ArgumentError,'OAuth email is not verified')
+                    expect_email_verification_rejection
                 end
             end
         end
@@ -542,9 +544,7 @@ RSpec.describe User, type: :model do
             it 'rejects a non-boolean verification value' do
                 oauth_auth.info.email_verified = 'true'
 
-                expect {
-                    User.public_send(registration_method, oauth_auth)
-                }.to raise_error(ArgumentError,'OAuth email is not verified')
+                expect_email_verification_rejection
             end
         end
 
@@ -581,36 +581,28 @@ RSpec.describe User, type: :model do
             it 'rejects an empty email collection' do
                 oauth_auth.extra.all_emails = []
 
-                expect {
-                    User.public_send(registration_method, oauth_auth)
-                }.to raise_error(ArgumentError,'OAuth email is not verified')
+                expect_email_verification_rejection
             end
 
             it 'rejects verification of a different email address' do
                 oauth_auth.extra.all_emails.first['email'] =
                     'different.student@nyu.edu'
 
-                expect {
-                    User.public_send(registration_method, oauth_auth)
-                }.to raise_error(ArgumentError,'OAuth email is not verified'
-                )
+                expect_email_verification_rejection
             end
 
             it 'rejects a non-primary email' do
                 oauth_auth.extra.all_emails.first['primary'] = false
 
-                expect {
-                    User.public_send(registration_method, oauth_auth)
-                }.to raise_error(ArgumentError, 'OAuth email is not verified')
+                expect_email_verification_rejection
             end
 
             it 'rejects a non-boolean verification value' do
                 oauth_auth.extra.all_emails.first['verified'] = 'true'
 
-                expect {
-                    User.public_send(registration_method, oauth_auth)
-                }.to raise_error(ArgumentError, 'OAuth email is not verified')
+                expect_email_verification_rejection
             end
+
         end
 
         describe '.find_or_create_from_omniauth' do
