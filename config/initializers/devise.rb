@@ -275,7 +275,17 @@ Devise.setup do |config|
   # Add a new OmniAuth provider. Check the wiki for more information on setting
   # up on your models and hooks.
   # config.omniauth :github, 'APP_ID', 'APP_SECRET', scope: 'user,public_repo'
+    # Google and GitHub OAuth authentication
+  config.omniauth :google_oauth2,
+    ENV.fetch("GOOGLE_CLIENT_ID", Rails.env.test? ? "test-google-client-id" : nil),
+    ENV.fetch("GOOGLE_CLIENT_SECRET", Rails.env.test? ? "test-google-client-secret" : nil),
+    scope: "email,profile"
 
+  config.omniauth :github,
+    ENV.fetch("GITHUB_CLIENT_ID", Rails.env.test? ? "test-github-client-id" : nil),
+    ENV.fetch("GITHUB_CLIENT_SECRET", Rails.env.test? ? "test-github-client-secret" : nil),
+    scope: "user:email"
+    
   # ==> Warden configuration
   # If you want to use other strategies, that are not supported by Devise, or
   # change the failure app, you can configure them inside the config.warden block.

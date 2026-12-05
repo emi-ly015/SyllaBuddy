@@ -15,9 +15,12 @@ Rails.application.routes.draw do
   resources :courses
   resources :users
 
-  devise_for :users,
-    skip: :all,
-    controllers: { registrations: "registrations" }
+    devise_for :users,
+      only: [:omniauth_callbacks],
+      controllers: {
+        registrations: "registrations",
+        omniauth_callbacks: "omniauth_callbacks"
+      }
 
   devise_scope :user do
     get "register", to: "registrations#new", as: :new_user_registration
