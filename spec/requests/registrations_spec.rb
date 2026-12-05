@@ -1,9 +1,11 @@
+
 require 'rails_helper'
 require 'capybara/rspec'
 
 RSpec.describe 'User Registration', type: :request do
     describe 'Devise registration integration' do
         let(:user_mapping) { Devise.mappings[:user] }
+
         it 'uses the Devise registration controller' do
             expect(RegistrationsController.superclass).to eq(Devise::RegistrationsController)
         end
@@ -14,7 +16,7 @@ RSpec.describe 'User Registration', type: :request do
 
         it 'maps Devise registration to the custom registration controller' do
             expect(user_mapping&.controllers&.fetch(:registrations))
-            .to eq('registrations')
+                .to eq('registrations')
         end
     end
 
@@ -89,6 +91,16 @@ RSpec.describe 'User Registration', type: :request do
                     expect(response).to redirect_to(root_path)
                 end
 
+                it 'authenticates the user after successful registration' do
+                    expect(request.env['warden'].authenticated?(:user)).to be true
+                end
+
+                it 'authenticates the newly created user account' do
+                    user = User.find_by!(email: valid_email)
+
+                    expect(request.env['warden'].user(:user)).to eq(user)
+                end
+
                 context 'after following the redirect' do
                     let(:homepage) { Capybara.string(response.body) }
 
@@ -106,7 +118,30 @@ RSpec.describe 'User Registration', type: :request do
                         expect(homepage).not_to have_content("can't be blank")
                         expect(homepage).not_to have_content('is too short')
                     end
+
+                    it 'maintains the authenticated session across subsequent requests' do
+                        user = User.find_by!(email: valid_email)
+
+                        expect(request.env['warden'].user(:user)).to eq(user)
+
+                        get root_path
+
+                        expect(request.env['warden'].user(:user)).to eq(user)
+                    end
                 end
+            end
+        end
+
+        context 'with invalid registration information' do
+            it 'does not authenticate a user after unsuccessful registration' do
+                post user_registration_path, params: {
+                    user: {
+                        email: 'studentemail@nyu.edu',
+                        password: ''
+                    }
+                }
+
+                expect(request.env['warden'].authenticated?(:user)).to be false
             end
         end
     end
