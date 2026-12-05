@@ -4,16 +4,7 @@ require 'capybara/rspec'
 RSpec.describe 'OAuth Registration', type: :request do
     let(:valid_password) { 'password123' }
 
-    let(:oauth_response) do
-        OmniAuth::AuthHash.new(
-            provider: provider.to_s,
-            uid: oauth_uid,
-            info: {
-                email: oauth_email,
-                name: oauth_name
-            }
-        )
-    end
+    let(:oauth_response) { build_oauth_response }
 
     around do |example|
         previous_test_mode = OmniAuth.config.test_mode
@@ -30,14 +21,27 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
     end
 
+    def build_oauth_response(
+        response_provider: provider.to_s,
+        uid: oauth_uid,
+        email: oauth_email
+    )
+        OmniAuth::AuthHash.new(
+            provider: response_provider,
+            uid: uid,
+            info: {
+                email: email,
+                name: oauth_name
+            }
+        )
+    end
+
     def attempt_oauth_registration
         post authorization_path
         follow_redirect!
     end
 
     shared_examples 'successful OAuth registration' do
-        
-
         it 'creates a new user account' do
             expect {
                 attempt_oauth_registration
@@ -223,28 +227,19 @@ RSpec.describe 'OAuth Registration', type: :request do
     shared_examples 'invalid OAuth identity responses' do
         context 'when the response identifies a different provider' do
             let(:oauth_response) do
-                OmniAuth::AuthHash.new(
-                    provider: different_provider.to_s,
-                    uid: oauth_uid,
-                    info: {
-                        email: oauth_email,
-                        name: oauth_name
-                    }
+                build_oauth_response(
+                    response_provider: different_provider.to_s
                 )
             end
 
             include_examples 'unsuccessful OAuth registration'
         end
-        
+
         context 'when the response has no email address' do
             let(:oauth_response) do
-                OmniAuth::AuthHash.new(
-                    provider: provider.to_s,
-                    uid: oauth_uid,
-                    info: {
-                        name: oauth_name
-                    }
-                )
+                build_oauth_response.tap do |auth|
+                    auth.info.delete(:email)
+                end
             end
 
             include_examples 'unsuccessful OAuth registration'
@@ -252,13 +247,9 @@ RSpec.describe 'OAuth Registration', type: :request do
 
         context 'when the response has no external identifier' do
             let(:oauth_response) do
-                OmniAuth::AuthHash.new(
-                    provider: provider.to_s,
-                    info: {
-                        email: oauth_email,
-                        name: oauth_name
-                    }
-                )
+                build_oauth_response.tap do |auth|
+                    auth.delete(:uid)
+                end
             end
 
             include_examples 'unsuccessful OAuth registration'
@@ -276,13 +267,8 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
 
         let(:oauth_response) do
-            OmniAuth::AuthHash.new(
-                provider: different_provider.to_s,
-                uid: oauth_uid,
-                info: {
-                    email: oauth_email,
-                    name: oauth_name
-                }
+            build_oauth_response(
+                response_provider: different_provider.to_s
             )
         end
 
