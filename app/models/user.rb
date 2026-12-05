@@ -8,31 +8,24 @@ class User < ApplicationRecord
     validate :password_byte_length
 
     def self.find_or_create_from_omniauth(auth)
-        unless valid_oauth_identity?(auth)
-            raise ArgumentError, "Invalid OAuth identity"
-        end
+        validate_oauth_identity!(auth)
 
-        existing_user = find_by(
+        find_by(
             provider: auth.provider,
             uid: auth.uid
-        )
-
-        return existing_user if existing_user
-
-        create_from_omniauth(auth)
+        ) || persist_oauth_user!(auth)
     end
 
     def self.create_from_omniauth(auth)
+        validate_oauth_identity!(auth)
+
+        persist_oauth_user!(auth)
+    end
+
+    def self.validate_oauth_identity!(auth)
         unless valid_oauth_identity?(auth)
             raise ArgumentError, "Invalid OAuth identity"
         end
-
-        create!(
-            email: auth.info.email,
-            provider: auth.provider,
-            uid: auth.uid,
-            password: SecureRandom.hex(32)
-        )
     end
 
     def self.valid_oauth_identity?(auth)
@@ -41,7 +34,18 @@ class User < ApplicationRecord
             auth.uid.present? && auth.info&.email.present?
     end
 
-    private_class_method :valid_oauth_identity?
+    def self.persist_oauth_user!(auth)
+        create!(
+            email: auth.info.email,
+            provider: auth.provider,
+            uid: auth.uid,
+            password: SecureRandom.hex(32)
+        )
+    end
+
+    private_class_method :validate_oauth_identity!,
+        :valid_oauth_identity?,
+        :persist_oauth_user!
 
     private
 

@@ -248,26 +248,30 @@ RSpec.describe User, type: :model do
             end
         end
     end
-
+    
     describe 'password authentication' do
         let(:user) do
-            User.create!(email: valid_email, password: valid_password)
+            User.create!(
+                email: valid_email,
+                password: valid_password
+            )
         end
+
         before do
             user.reload
         end
 
-        it 'stores a hashed password instead of plaintext' do 
+        it 'stores a hashed password instead of plaintext' do
             expect(user.encrypted_password).to be_present
             expect(user.encrypted_password).not_to eq(valid_password)
         end
 
         it 'authenticates a user with the correct password' do
-            expect(user.reload.valid_password?(valid_password)).to be true
+            expect(user.valid_password?(valid_password)).to be true
         end
 
         it 'rejects authentication with an incorrect password' do
-            expect(user.reload.valid_password?('incorrectpassword')).to be false
+            expect(user.valid_password?('incorrectpassword')).to be false
         end
     end
 
@@ -285,12 +289,12 @@ RSpec.describe User, type: :model do
                 }
             )
         end
-
+  
         context 'when the OAuth identity is already linked' do
             let!(:existing_user) do
                 User.create!(
                     email: oauth_email,
-                    password: 'password123',
+                    password: valid_password,
                     provider: oauth_provider,
                     uid: oauth_uid
                 )
@@ -308,20 +312,22 @@ RSpec.describe User, type: :model do
                 }.not_to change(User, :count)
             end
 
-            it 'identifies the exisiting account even if the provider email changes' do
-                oauth_auth.info.email = 'updated.student@nyu.edu'
+            context 'when the provider email changes' do
+                before do
+                    oauth_auth.info.email = 'updated.student@nyu.edu'
+                end
 
-                expect(
+                it 'identifies the existing account' do
+                    expect(
+                        User.find_or_create_from_omniauth(oauth_auth)
+                    ).to eq(existing_user)
+                end
+
+                it 'does not overwrite the existing account email' do
                     User.find_or_create_from_omniauth(oauth_auth)
-                ).to eq(existing_user)
-            end
 
-            it 'does not overwrite the existing account email' do
-                oauth_auth.info.email = 'updated.student@nyu.edu'
-                
-                User.find_or_create_from_omniauth(oauth_auth)
-
-                expect(existing_user.reload.email).to eq(oauth_email)
+                    expect(existing_user.reload.email).to eq(oauth_email)
+                end
             end
         end
 
@@ -342,7 +348,7 @@ RSpec.describe User, type: :model do
             it 'distinguishes identical UIDs from different providers' do
                 other_user = User.create!(
                     email: 'google.student@nyu.edu',
-                    password: 'password123',
+                    password: valid_password,
                     provider: 'google_oauth2',
                     uid: oauth_uid
                 )
@@ -359,7 +365,7 @@ RSpec.describe User, type: :model do
             let!(:local_user) do
                 User.create!(
                     email: oauth_email,
-                    password: 'password123'
+                    password: valid_password
                 )
             end
 

@@ -2,6 +2,19 @@ require 'rails_helper'
 require 'capybara/rspec'
 
 RSpec.describe 'OAuth Registration', type: :request do
+    let(:valid_password) { 'password123' }
+
+    let(:oauth_response) do
+        OmniAuth::AuthHash.new(
+            provider: provider.to_s,
+            uid: oauth_uid,
+            info: {
+                email: oauth_email,
+                name: oauth_name
+            }
+        )
+    end
+
     around do |example|
         previous_test_mode = OmniAuth.config.test_mode
         previous_mock = OmniAuth.config.mock_auth[provider]
@@ -23,16 +36,7 @@ RSpec.describe 'OAuth Registration', type: :request do
     end
 
     shared_examples 'successful OAuth registration' do
-        let(:oauth_response) do
-            OmniAuth::AuthHash.new(
-                provider: provider.to_s,
-                uid: oauth_uid,
-                info: {
-                    email: oauth_email,
-                    name: oauth_name
-                }
-            )
-        end
+        
 
         it 'creates a new user account' do
             expect {
@@ -83,20 +87,9 @@ RSpec.describe 'OAuth Registration', type: :request do
         let!(:existing_user) do
             User.create!(
                 email: oauth_email,
-                password: 'password123',
+                password: valid_password,
                 provider: provider.to_s,
                 uid: oauth_uid
-            )
-        end
-
-        let(:oauth_response) do
-            OmniAuth::AuthHash.new(
-                provider: provider.to_s,
-                uid: oauth_uid,
-                info: {
-                    email: oauth_email,
-                    name: oauth_name
-                }
             )
         end
 
@@ -143,18 +136,7 @@ RSpec.describe 'OAuth Registration', type: :request do
         let!(:local_user) do
             User.create!(
                 email: oauth_email,
-                password: 'password123'
-            )
-        end
-
-        let(:oauth_response) do
-            OmniAuth::AuthHash.new(
-                provider: provider.to_s,
-                uid: oauth_uid,
-                info: {
-                    email: oauth_email,
-                    name: oauth_name
-                }
+                password: valid_password
             )
         end
 
@@ -238,6 +220,22 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
     end
 
+    shared_examples 'OAuth registration scenarios' do
+        context 'when authentication succeeds' do
+            include_examples 'successful OAuth registration'
+        end
+
+        context 'when the OAuth account is already linked' do
+            include_examples 'existing OAuth account authentication'
+        end
+
+        context 'when the email belongs to a local account' do
+            include_examples 'OAuth email collision'
+        end
+
+        include_examples 'OAuth authentication failures'
+    end
+
     describe 'Google registration' do
         let(:provider) { :google_oauth2 }
         let(:oauth_email) { 'google.student@nyu.edu' }
@@ -260,19 +258,7 @@ RSpec.describe 'OAuth Registration', type: :request do
             'Signed in successfully with Google'
         end
 
-        context 'when authentication succeeds' do
-            include_examples 'successful OAuth registration'
-        end
-
-        context 'when the OAuth account is already linked' do
-            include_examples 'existing OAuth account authentication'
-        end
-
-        context 'when the email belongs to a local account' do
-            include_examples 'OAuth email collision'
-        end
-
-        include_examples 'OAuth authentication failures'
+        include_examples 'OAuth registration scenarios'
     end
 
     describe 'GitHub registration' do
@@ -297,18 +283,6 @@ RSpec.describe 'OAuth Registration', type: :request do
             'Signed in successfully with GitHub'
         end
 
-        context 'when authentication succeeds' do
-            include_examples 'successful OAuth registration'
-        end
-
-        context 'when the OAuth account is already linked' do
-            include_examples 'existing OAuth account authentication'
-        end
-
-        context 'when the email belongs to a local account' do
-            include_examples 'OAuth email collision'
-        end
-
-        include_examples 'OAuth authentication failures'
+        include_examples 'OAuth registration scenarios'
     end
 end

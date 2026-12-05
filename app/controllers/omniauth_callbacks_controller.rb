@@ -1,10 +1,10 @@
 class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     def google_oauth2
-        register_with_oauth("Google")
+        authenticate_with_oauth("Google")
     end
 
     def github
-        register_with_oauth("GitHub")
+        authenticate_with_oauth("GitHub")
     end
 
     def failure
@@ -13,7 +13,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
     private
 
-    def register_with_oauth(provider_name)
+    def authenticate_with_oauth(provider_name)
         auth = request.env["omniauth.auth"]
 
         unless Rails.env.test?
@@ -23,12 +23,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
         end
 
         user = User.find_or_create_from_omniauth(auth)
-
-        success_message = if user.previously_new_record?
-            "Account registered successfully with #{provider_name}"
-        else
-            "Signed in successfully with #{provider_name}"
-        end
+        success_message = oauth_success_message(user, provider_name)
 
         sign_in(:user, user)
 
@@ -40,17 +35,25 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
         redirect_with_registration_failure(provider_name)
     end
 
+    def oauth_success_message(user, provider_name)
+        if user.previously_new_record?
+            "Account registered successfully with #{provider_name}"
+        else
+            "Signed in successfully with #{provider_name}"
+        end
+    end
+
     def failed_provider_name
         strategy = request.env["omniauth.error.strategy"]
 
         case strategy&.name.to_s
-            when "google_oauth2"
-                "Google"
-            when "github"
-                "GitHub"
-            else
-                "OAuth"
-            end
+        when "google_oauth2"
+            "Google"
+        when "github"
+            "GitHub"
+        else
+            "OAuth"
+        end
     end
 
     def redirect_with_registration_failure(provider_name)
