@@ -19,12 +19,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
         provider_name = PROVIDER_NAMES.fetch(expected_provider)
         auth = request.env["omniauth.auth"]
 
-        unless Rails.env.test?
-            redirect_to new_user_registration_path,
-                alert: "OAuth registration is not yet available"
-            return
-        end
-
         unless auth&.provider == expected_provider
             raise ArgumentError, "Invalid OAuth identity"
         end
