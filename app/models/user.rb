@@ -1,5 +1,5 @@
 class User < ApplicationRecord
-    devise :database_authenticatable, :validatable
+    devise :database_authenticatable, :registerable, :validatable
 
     validate :password_byte_length
 

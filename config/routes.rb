@@ -15,8 +15,14 @@ Rails.application.routes.draw do
   resources :courses
   resources :users
 
-  get "register", to: "registrations#new", as: :new_user_registration
-  post "register", to: "registrations#create", as: :user_registration
+  devise_for :users,
+    skip: :all,
+    controllers: { registrations: "registrations" }
+
+  devise_scope :user do
+      get "register", to: "registrations#new", as: :new_user_registration
+      post "register", to: "registrations#create", as: :user_registration
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

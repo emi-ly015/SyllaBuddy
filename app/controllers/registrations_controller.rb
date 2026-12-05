@@ -1,21 +1,11 @@
-class RegistrationsController < ApplicationController
-    def new
-        @user = User.new
+class RegistrationsController < Devise::RegistrationsController
+    protected
+
+    def after_sign_up_path_for(resource)
+        root_path
     end
 
-    def create
-        @user = User.new(user_params)
-
-        if @user.save
-            redirect_to root_path, notice: "Account was successfully created"
-        else
-            render :new, status: :unprocessable_entity
-        end
-    end
-
-    private
-
-    def user_params
-        params.require(:user).permit(:email, :password)
+    def sign_up(resource_name, resource)
+        # session integration will be implemented separately
     end
 end
