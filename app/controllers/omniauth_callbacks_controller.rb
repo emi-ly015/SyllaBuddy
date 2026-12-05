@@ -22,11 +22,17 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
             return
         end
 
-        user = User.create_from_omniauth(auth)
+        user = User.find_or_create_from_omniauth(auth)
+
+        success_message = if user.previously_new_record?
+            "Account registered successfully with #{provider_name}"
+        else
+            "Signed in successfully with #{provider_name}"
+        end
+
         sign_in(:user, user)
 
-        redirect_to root_path,
-            notice: "Account registered successfully with #{provider_name}"
+        redirect_to root_path, notice: success_message
 
     rescue ActiveRecord::RecordInvalid,
            ActiveRecord::RecordNotUnique,

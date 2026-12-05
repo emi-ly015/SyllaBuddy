@@ -311,7 +311,7 @@ RSpec.describe User, type: :model do
             it 'identifies the exisiting account even if the provider email changes' do
                 oauth_auth.info.email = 'updated.student@nyu.edu'
 
-                expect (
+                expect(
                     User.find_or_create_from_omniauth(oauth_auth)
                 ).to eq(existing_user)
             end
