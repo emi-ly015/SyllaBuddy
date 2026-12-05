@@ -20,8 +20,8 @@ Rails.application.routes.draw do
     controllers: { registrations: "registrations" }
 
   devise_scope :user do
-      get "register", to: "registrations#new", as: :new_user_registration
-      post "register", to: "registrations#create", as: :user_registration
+    get "register", to: "registrations#new", as: :new_user_registration
+    post "register", to: "registrations#create", as: :user_registration
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

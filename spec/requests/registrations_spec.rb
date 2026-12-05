@@ -3,19 +3,21 @@ require 'capybara/rspec'
 
 RSpec.describe 'User Registration', type: :request do
     describe 'Devise registration integration' do
+        let(:user_mapping) { Devise.mappings[:user] }
         it 'uses the Devise registration controller' do
             expect(RegistrationsController.superclass).to eq(Devise::RegistrationsController)
         end
 
         it 'registers User as a Devise-managed resource' do
-            expect(Devise.mappings[:user]).to be_present
+            expect(user_mapping).to be_present
         end
 
         it 'maps Devise registration to the custom registration controller' do
-            expect(Devise.mappings[:user]&.controllers&.fetch(:registrations))
+            expect(user_mapping&.controllers&.fetch(:registrations))
             .to eq('registrations')
         end
     end
+
     describe 'GET /register' do
         context 'when displaying the registration page' do
             let(:registration_page) { Capybara.string(response.body) }
