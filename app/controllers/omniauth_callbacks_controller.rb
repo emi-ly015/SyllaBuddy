@@ -1,5 +1,5 @@
 class OmniauthCallbacksController < Devise::OmniauthCallbacksController
-    PROVIDER_NAMES = {"google_oauth2" => "Google", "github" => "GitHub"}.freeze
+    PROVIDER_NAMES = { "google_oauth2" => "Google", "github" => "GitHub" }.freeze
 
     def google_oauth2
         authenticate_with_oauth("google_oauth2")

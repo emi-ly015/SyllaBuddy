@@ -368,7 +368,7 @@ RSpec.describe 'OAuth Registration', type: :request do
             include_examples 'unsuccessful OAuth registration'
         end
     end
-    
+
     shared_examples 'OAuth registration scenarios' do
         context 'when authentication succeeds' do
             include_examples 'successful OAuth registration'
@@ -390,7 +390,7 @@ RSpec.describe 'OAuth Registration', type: :request do
             include_examples 'mismatched linked OAuth identity'
         end
     end
-    
+
     describe 'Google registration' do
         let(:provider) { :google_oauth2 }
         let(:different_provider) { :github }

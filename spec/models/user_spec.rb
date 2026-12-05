@@ -4,7 +4,7 @@ RSpec.describe User, type: :model do
     let(:valid_email) { 'studentemail@nyu.edu' }
     let(:valid_password) { 'password123' }
 
-    
+
     describe 'OAuth identity storage' do
         let(:alternate_email) { 'anotherstudent@nyu.edu' }
 
@@ -290,7 +290,7 @@ RSpec.describe User, type: :model do
             end
         end
     end
-    
+
     describe 'password authentication' do
         let(:user) do
             User.create!(
@@ -340,7 +340,7 @@ RSpec.describe User, type: :model do
                 }
             )
         end
-  
+
         context 'when the OAuth identity is already linked' do
             let!(:existing_user) do
                 User.create!(
@@ -498,7 +498,7 @@ RSpec.describe User, type: :model do
                     User.find_or_create_from_omniauth(oauth_auth)
               }.to raise_error(ArgumentError, 'Invalid OAuth identity')
             end
-            
+
             it 'rejects a blank external identifier' do
                 oauth_auth.uid = ' '
 
@@ -644,7 +644,6 @@ RSpec.describe User, type: :model do
 
                 expect_email_verification_rejection
             end
-
         end
 
         describe '.find_or_create_from_omniauth' do

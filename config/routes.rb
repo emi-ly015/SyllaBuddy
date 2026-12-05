@@ -16,7 +16,7 @@ Rails.application.routes.draw do
   resources :users
 
     devise_for :users,
-      only: [:omniauth_callbacks],
+      only: [ :omniauth_callbacks ],
       controllers: {
         registrations: "registrations",
         omniauth_callbacks: "omniauth_callbacks"

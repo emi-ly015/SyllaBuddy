@@ -3,7 +3,7 @@ class User < ApplicationRecord
         :registerable,
         :validatable,
         :omniauthable,
-        omniauth_providers: [:google_oauth2, :github]
+        omniauth_providers: [ :google_oauth2, :github ]
 
     validate :password_byte_length
 
