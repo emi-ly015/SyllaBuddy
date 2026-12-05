@@ -34,15 +34,26 @@ Then('I should see the error message {string}') do |string|
   expect(page).to have_content(string)
 end
 
+
 When('I successfully authenticate and authorize access with Google') do
   @original_user_count = User.count
   OmniAuth.config.test_mode = true
 
-  OmniAuth.config.mock_auth[:google_oauth2] = OmniAuth::AuthHash.new(
-    provider: 'google_oauth2', uid: 'google-test',
-    info: { email: 'e.lopez@nyu.edu', name: 'student_test' })
+  OmniAuth.config.mock_auth[:google_oauth2] =
+    OmniAuth::AuthHash.new(
+      provider: 'google_oauth2',
+      uid: 'google-test',
+      info: {
+        email: 'e.lopez@nyu.edu',
+        unverified_email: 'e.lopez@nyu.edu',
+        email_verified: true,
+        name: 'student_test'
+      }
+    )
+
   click_button @oauth_button
 end
+
 
 Then('a new account should be created') do
   expect(User.count).to eq(@original_user_count + 1)
@@ -128,4 +139,48 @@ Then('I should remain unauthenticated') do
     authenticated_user = page.driver.request.env['warden'].user(:user)
 
     expect(authenticated_user).to be_nil
+end
+
+When('the {word} authentication response contains an unverified email address') do |provider|
+    @original_user_count = User.count
+    OmniAuth.config.test_mode = true
+
+    email = 'unverified.student@nyu.edu'
+
+    case provider
+    when 'Google'
+        OmniAuth.config.mock_auth[:google_oauth2] =
+            OmniAuth::AuthHash.new(
+                provider: 'google_oauth2',
+                uid: 'unverified-google-test',
+                info: {
+                    email: email,
+                    unverified_email: email,
+                    email_verified: false,
+                    name: 'Test Student'
+                }
+            )
+    when 'GitHub'
+        OmniAuth.config.mock_auth[:github] =
+            OmniAuth::AuthHash.new(
+                provider: 'github',
+                uid: 'unverified-github-test',
+                info: {
+                    email: email,
+                    name: 'Test Student'
+                },
+                extra: {
+                    all_emails: [
+                        {
+                            email: email,
+                            primary: true,
+                            verified: false
+                        }
+                    ]
+                }
+            )
+    else
+        raise ArgumentError, "Unsupported OAuth provider"
+    end
+    click_button @oauth_button
 end

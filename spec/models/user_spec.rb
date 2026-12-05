@@ -286,6 +286,15 @@ RSpec.describe User, type: :model do
                 info: {
                     email: oauth_email,
                     name: 'OAuth Student'
+                },
+                extra: {
+                    all_emails: [
+                        {
+                            email: oauth_email,
+                            primary: true,
+                            verified: true
+                        }
+                    ]
                 }
             )
         end
@@ -300,6 +309,22 @@ RSpec.describe User, type: :model do
                 )
             end
 
+            it 'authenticates an existing identity without new email verification evidence' do
+                oauth_auth.extra.delete(:all_emails)
+
+                expect(
+                    User.find_or_create_from_omniauth(oauth_auth)
+                ).to eq(existing_user)
+            end
+
+            it 'does not overwrite the stored email without new verification evidence' do
+                oauth_auth.extra.delete(:all_emails)
+                oauth_auth.info.email = 'different.student@nyu.edu'
+
+                User.find_or_create_from_omniauth(oauth_auth)
+
+                expect(existing_user.reload.email).to eq(oauth_email)
+            end
             it 'returns the existing user account' do
                 expect(
                     User.find_or_create_from_omniauth(oauth_auth)
@@ -438,6 +463,177 @@ RSpec.describe User, type: :model do
                 expect {
                     User.find_or_create_from_omniauth(oauth_auth)
                 }.to raise_error(ArgumentError, 'Invalid OAuth identity')
+            end
+        end
+    end
+
+    describe 'OAuth email ownership verification' do
+        let(:oauth_email) { 'verified.student@nyu.edu' }
+        let(:oauth_uid) { 'verified-account-test' }
+
+        shared_examples 'OAuth email verification' do
+            it 'creates an account with verified email ownership' do
+                expect {
+                    User.public_send(registration_method, oauth_auth)
+                }.to change(User, :count).by(1)
+            end
+
+            context 'when email ownership is unverified' do
+                before do
+                    mark_email_unverified
+                end
+
+                it 'rejects account creation' do
+                    expect {
+                        User.public_send(registration_method, oauth_auth)
+                    }.to raise_error(ArgumentError,'OAuth email is not verified')
+                end
+
+                it 'does not persist a user account' do
+                    expect {
+                        begin
+                            User.public_send(
+                                registration_method,
+                                oauth_auth
+                            )
+                        rescue ArgumentError
+                            # expected verification rejection
+                        end
+                    }.not_to change(User, :count)
+                end
+            end
+
+            context 'when verification evidence is missing' do
+                before do
+                    remove_email_verification
+                end
+
+                it 'rejects account creation' do
+                    expect {
+                        User.public_send(registration_method, oauth_auth)
+                    }.to raise_error(ArgumentError,'OAuth email is not verified')
+                end
+            end
+        end
+
+        shared_examples 'Google email verification' do
+            let(:oauth_auth) do
+                OmniAuth::AuthHash.new(
+                    provider: 'google_oauth2',
+                    uid: oauth_uid,
+                    info: {
+                        email: oauth_email,
+                        unverified_email: oauth_email,
+                        email_verified: true
+                    }
+                )
+            end
+
+            def mark_email_unverified
+                oauth_auth.info.email_verified = false
+            end
+
+            def remove_email_verification
+                oauth_auth.info.delete(:email_verified)
+            end
+
+            include_examples 'OAuth email verification'
+
+            it 'rejects a non-boolean verification value' do
+                oauth_auth.info.email_verified = 'true'
+
+                expect {
+                    User.public_send(registration_method, oauth_auth)
+                }.to raise_error(ArgumentError,'OAuth email is not verified')
+            end
+        end
+
+        shared_examples 'GitHub email verification' do
+            let(:oauth_auth) do
+                OmniAuth::AuthHash.new(
+                    provider: 'github',
+                    uid: oauth_uid,
+                    info: {
+                        email: oauth_email
+                    },
+                    extra: {
+                        all_emails: [
+                            {
+                                email: oauth_email,
+                                primary: true,
+                                verified: true
+                            }
+                        ]
+                    }
+                )
+            end
+
+            def mark_email_unverified
+                oauth_auth.extra.all_emails.first['verified'] = false
+            end
+
+            def remove_email_verification
+                oauth_auth.extra.delete(:all_emails)
+            end
+
+            include_examples 'OAuth email verification'
+
+            it 'rejects an empty email collection' do
+                oauth_auth.extra.all_emails = []
+
+                expect {
+                    User.public_send(registration_method, oauth_auth)
+                }.to raise_error(ArgumentError,'OAuth email is not verified')
+            end
+
+            it 'rejects verification of a different email address' do
+                oauth_auth.extra.all_emails.first['email'] =
+                    'different.student@nyu.edu'
+
+                expect {
+                    User.public_send(registration_method, oauth_auth)
+                }.to raise_error(ArgumentError,'OAuth email is not verified'
+                )
+            end
+
+            it 'rejects a non-primary email' do
+                oauth_auth.extra.all_emails.first['primary'] = false
+
+                expect {
+                    User.public_send(registration_method, oauth_auth)
+                }.to raise_error(ArgumentError, 'OAuth email is not verified')
+            end
+
+            it 'rejects a non-boolean verification value' do
+                oauth_auth.extra.all_emails.first['verified'] = 'true'
+
+                expect {
+                    User.public_send(registration_method, oauth_auth)
+                }.to raise_error(ArgumentError, 'OAuth email is not verified')
+            end
+        end
+
+        describe '.find_or_create_from_omniauth' do
+            let(:registration_method) { :find_or_create_from_omniauth }
+
+            context 'with Google authentication' do
+                include_examples 'Google email verification'
+            end
+
+            context 'with GitHub authentication' do
+                include_examples 'GitHub email verification'
+            end
+        end
+
+        describe '.create_from_omniauth' do
+            let(:registration_method) { :create_from_omniauth }
+
+            context 'with Google authentication' do
+                include_examples 'Google email verification'
+            end
+
+            context 'with GitHub authentication' do
+                include_examples 'GitHub email verification'
             end
         end
     end

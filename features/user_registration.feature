@@ -74,6 +74,22 @@ Scenario: User registration is rejected when the OAuth provider identity does no
     And no new user account should be created
     And I should remain unauthenticated
 
+
+# Security: Email ownership verification
+Scenario Outline: User registration is rejected without verified OAuth email ownership
+    Given I am not a signed-in user
+    And I am on the registration page
+    When I press "Sign up with <provider>"
+    And the <provider> authentication response contains an unverified email address
+    Then I should be redirected back to the registration page
+    And I should see the error message "Account registration with <provider> failed"
+    And no new user account should be created
+    And I should remain unauthenticated
+    Examples:
+        | provider |
+        | Google   |
+        | GitHub   |
+
 # User Story 3: Registration Form Validation
 # Happy Path
 Scenario: User submits a registration form with all required fields completed correctly

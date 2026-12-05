@@ -26,14 +26,31 @@ RSpec.describe 'OAuth Registration', type: :request do
         uid: oauth_uid,
         email: oauth_email
     )
-        OmniAuth::AuthHash.new(
+        attributes = {
             provider: response_provider,
             uid: uid,
             info: {
                 email: email,
                 name: oauth_name
             }
-        )
+        }
+
+        case response_provider
+        when 'google_oauth2'
+            attributes[:info][:email_verified] = true
+            attributes[:info][:unverified_email] = email
+        when 'github'
+            attributes[:extra] = {
+                all_emails: [
+                    {
+                        email: email,
+                        primary: true,
+                        verified: true
+                    }
+                ]
+            }
+        end
+        OmniAuth::AuthHash.new(attributes)
     end
 
     def attempt_oauth_registration
@@ -287,6 +304,28 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
     end
 
+    shared_examples 'Google email ownership failures' do
+        context 'when Google reports an unverified email' do
+            let(:oauth_response) do
+                build_oauth_response.tap do |auth|
+                    auth.info.email_verified = false
+                end
+            end
+
+            include_examples 'unsuccessful OAuth registration'
+        end
+
+        context 'when Google verification evidence is missing' do
+            let(:oauth_response) do
+                build_oauth_response.tap do |auth|
+                    auth.info.delete(:email_verified)
+                end
+            end
+
+            include_examples 'unsuccessful OAuth registration'
+        end
+    end
+    
     shared_examples 'OAuth registration scenarios' do
         context 'when authentication succeeds' do
             include_examples 'successful OAuth registration'
@@ -308,7 +347,7 @@ RSpec.describe 'OAuth Registration', type: :request do
             include_examples 'mismatched linked OAuth identity'
         end
     end
-
+    
     describe 'Google registration' do
         let(:provider) { :google_oauth2 }
         let(:different_provider) { :github }
@@ -333,6 +372,40 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
 
         include_examples 'OAuth registration scenarios'
+        include_examples 'Google email ownership failures'
+    end
+
+    shared_examples 'GitHub email ownership failures' do
+        context 'when GitHub reports an unverified email' do
+            let(:oauth_response) do
+                build_oauth_response.tap do |auth|
+                    auth.extra.all_emails.first['verified'] = false
+                end
+            end
+
+            include_examples 'unsuccessful OAuth registration'
+        end
+
+        context 'when GitHub verification evidence is missing' do
+            let(:oauth_response) do
+                build_oauth_response.tap do |auth|
+                    auth.extra.delete(:all_emails)
+                end
+            end
+
+            include_examples 'unsuccessful OAuth registration'
+        end
+
+        context 'when GitHub verifies a different email address' do
+            let(:oauth_response) do
+                build_oauth_response.tap do |auth|
+                    auth.extra.all_emails.first['email'] =
+                        'different.student@nyu.edu'
+                end
+            end
+
+            include_examples 'unsuccessful OAuth registration'
+        end
     end
 
     describe 'GitHub registration' do
@@ -359,5 +432,6 @@ RSpec.describe 'OAuth Registration', type: :request do
         end
 
         include_examples 'OAuth registration scenarios'
+        include_examples 'GitHub email ownership failures'
     end
 end
