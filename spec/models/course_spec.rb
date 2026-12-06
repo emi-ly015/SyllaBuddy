@@ -98,4 +98,14 @@ RSpec.describe Course, type: :model do
             expect(enrollment.course.errors[:course_name]).to include("can't be blank")
         end
     end
+
+    describe "#current?" do
+        it "is true for the current semester" do
+            expect(Course.new(semester: Course.current_semester)).to be_current
+        end
+
+        it "is false for any other semester" do
+            expect(Course.new(semester: "Spring 2020")).not_to be_current
+        end
+    end
 end
