@@ -22,6 +22,8 @@ Rails.application.routes.draw do
   patch "notifications/settings",
     to: "notifications#update"
 
+  resources :private_messages, only: [ :show ]
+
     devise_for :users,
       only: [ :omniauth_callbacks ],
       controllers: {

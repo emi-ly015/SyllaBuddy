@@ -43,7 +43,7 @@ RSpec.describe User, type: :model do
 
     describe 'received private messages' do
         it 'allows a user to access their received messages' do
-            expect(user.received_private_messages).not_to include(sent_message)
+            expect(user.received_private_messages).to include(received_message)
         end
 
         it 'does not include messages sent by the user' do

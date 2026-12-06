@@ -17,4 +17,14 @@ class NotificationMailer < ApplicationMailer
             subject: "Weekly Schedule Summary"
         )
     end
+
+    def private_message(message)
+        @message = message
+        @sender_name = message.sender.first_name.presence || message.sender.email
+
+        mail(
+            to: @message.recipient.email,
+            subject: "New Private Message"
+        )
+    end
 end

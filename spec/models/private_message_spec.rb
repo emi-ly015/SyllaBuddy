@@ -7,7 +7,7 @@ RSpec.describe 'PrivateMessage', type: :model do
         User.create!(
             email: 'sender@nyu.edu',
             password: 'password123',
-            first_name: 'Emily'
+            first_name: 'sender_name'
         )
     end
 
@@ -81,9 +81,10 @@ RSpec.describe 'PrivateMessage', type: :model do
                 message.save!
             end.to have_enqueued_job(
                 PrivateMessageNotificationJob
-            ).with { |message_id|
-                expect(message_id).to eq(message.id)
-            }
+            ).exactly(:once)
+
+            expect(PrivateMessageNotificationJob).to have_been_enqueued
+                .with(message.id)
         end
 
         it 'does not schedule a notification for an invalid message' do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_051810) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_181159) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -99,7 +99,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_051810) do
     t.bigint "event_id"
     t.datetime "scheduled_event_time"
     t.date "summary_week_start"
+    t.bigint "message_id"
     t.index ["user_id", "notification_type", "event_id", "scheduled_event_time"], name: "index_notifications_on_event_occurrence", unique: true
+    t.index ["user_id", "notification_type", "message_id"], name: "index_notifications_on_private_message", unique: true
     t.index ["user_id", "notification_type", "summary_week_start"], name: "index_notifications_on_summary_week", unique: true
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
@@ -112,6 +114,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_051810) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_posts_on_user_id"
+  end
+
+  create_table "private_messages", force: :cascade do |t|
+    t.integer "sender_id", null: false
+    t.integer "recipient_id", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recipient_id"], name: "index_private_messages_on_recipient_id"
+    t.index ["sender_id"], name: "index_private_messages_on_sender_id"
   end
 
   create_table "syllabi", force: :cascade do |t|
@@ -149,6 +161,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_051810) do
   add_foreign_key "events", "users"
   add_foreign_key "notifications", "users"
   add_foreign_key "posts", "users"
+  add_foreign_key "private_messages", "users", column: "recipient_id"
+  add_foreign_key "private_messages", "users", column: "sender_id"
   add_foreign_key "syllabi", "courses"
   add_foreign_key "syllabi", "users"
 end

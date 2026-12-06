@@ -7,6 +7,12 @@ class User < ApplicationRecord
 
     has_many :notifications
     has_many :events
+    has_many :sent_private_messages,
+        class_name: "PrivateMessage",
+        foreign_key: :sender_id
+    has_many :received_private_messages,
+        class_name: "PrivateMessage",
+        foreign_key: :recipient_id
 
     validates :tier, inclusion: { in: PLAN_LIMITS.keys.map(&:to_s) }
 
