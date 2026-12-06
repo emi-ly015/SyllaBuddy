@@ -78,7 +78,7 @@ RSpec.describe 'Private messages', type: :request do
         it 'prevents unauthenticated users from viewing messages' do
             get "/private_messages/#{message.id}"
 
-            expect(response).to have_http_status(:redirect)
+            expect(response).to redirect_to(new_user_session_path)
             expect(response.body).not_to include(message.content)
         end
 

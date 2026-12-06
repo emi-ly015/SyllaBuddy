@@ -49,7 +49,7 @@ RSpec.describe 'Notification settings', type: :request do
         it 'prevents an unauthenticated user from accessing settings' do
             get notifications_settings_path
 
-            expect(response).to have_http_status(:redirect)
+            expect(response).to redirect_to(new_user_session_path)
         end
     end
 
@@ -192,7 +192,7 @@ RSpec.describe 'Notification settings', type: :request do
                 }
             }
 
-            expect(response).to have_http_status(:redirect)
+            expect(response).to redirect_to(new_user_session_path)
 
             expect(
                 user.reload.weekly_summaries_enabled
