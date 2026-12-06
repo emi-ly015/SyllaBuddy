@@ -8,7 +8,8 @@ class CoursesController < ApplicationController
         @subject = params[:subject].presence
         @courses = current_user.courses_in(@semester, @subject)
         @semesters = current_user.semesters
-        @subjects = current_user.courses.where.not(subject: [ nil, "" ]).distinct.order(:subject).pluck(:subject)
+        @subjects = current_user.subjects
+        @empty_message = @subject ? "No courses found." : "No courses this semester."
     end
 
     def new

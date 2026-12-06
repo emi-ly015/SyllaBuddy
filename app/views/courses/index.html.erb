@@ -16,11 +16,7 @@
 <% end %>
 
 <% if @courses.empty? %>
-    <% if @subject.present? %>
-        <p>No courses found.</p>
-    <% else %>
-        <p>No courses this semester.</p>
-    <% end %>
+    <p><%= @empty_message %></p>
 <% end %>
 
 <div id="course_list">
