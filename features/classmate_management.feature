@@ -1,4 +1,3 @@
-@wip
 Feature: Classmate Management
   As a student
   I want to send, accept, and manage friend requests
