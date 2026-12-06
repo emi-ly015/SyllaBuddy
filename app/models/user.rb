@@ -82,6 +82,36 @@ class User < ApplicationRecord
         :verified_github_email?,
         :persist_oauth_user!
 
+    has_many :sent_requests, class_name: "Friend", foreign_key: :user_id, dependent: :destroy
+    has_many :received_requests, class_name: "Friend", foreign_key: :friend_id, dependent: :destroy
+    has_many :events, dependent: :destroy
+
+    def friends
+        User.where(id: Friend.active.where(user_id: id).select(:friend_id))
+            .or(User.where(id: Friend.active.where(friend_id: id).select(:user_id)))
+    end
+
+    def friends_with?(other_user)
+        Friend.active.between(id, other_user.id).exists?
+    end
+
+    def friendship_status_with(other_user)
+        return :self if other_user == self
+
+        friendship = friendship_with(other_user)
+        return :none if friendship.nil?
+
+        friendship.status == "active" ? :friends : :pending
+    end
+
+    def friendship_with(other_user)
+        Friend.between(id, other_user.id).first
+    end
+
+    def can_view_timetable_of?(other_user)
+        self == other_user || friends_with?(other_user)
+    end
+
     private
 
     def password_byte_length

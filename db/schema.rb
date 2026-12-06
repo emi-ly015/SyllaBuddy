@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_214155) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_051123) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -76,6 +76,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_214155) do
     t.string "notification_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_events_on_user_id"
   end
 
   create_table "friends", force: :cascade do |t|
@@ -125,6 +127,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_214155) do
   add_foreign_key "chat_messages", "users"
   add_foreign_key "comments", "posts"
   add_foreign_key "comments", "users"
+  add_foreign_key "events", "users"
   add_foreign_key "posts", "users"
   add_foreign_key "syllabi", "courses"
   add_foreign_key "syllabi", "users"

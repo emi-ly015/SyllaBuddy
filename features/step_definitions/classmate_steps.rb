@@ -72,9 +72,8 @@ Given("{string} and {string} are friends") do |a, b|
 end
 
 Given("{string} has an event {string}") do |name, title|
-  start = Time.current.beginning_of_week + 1.day + 10.hours
   Event.create!(user: student(name), event_name: title, event_type: "personal",
-                start_time: start, end_time: start + 1.hour)
+                event_time: Time.current.beginning_of_week + 1.day + 10.hours)
 end
 
 When("I follow {string} next to {string}") do |label, name|

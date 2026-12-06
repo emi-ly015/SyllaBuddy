@@ -1,0 +1,11 @@
+<h1><%= @user.first_name %> <%= @user.last_name %>'s Timetable</h1>
+
+<% if @events.empty? %>
+    <p>No events this week</p>
+<% else %>
+    <ul id="timetable_events">
+        <% @events.each do |event| %>
+            <li><%= event.event_name %> (<%= l(event.event_time, format: :short) %>)</li>
+        <% end %>
+    </ul>
+<% end %>
