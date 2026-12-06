@@ -35,7 +35,7 @@ class EventsController < ApplicationController
 
     def destroy
         @event.destroy
-        redirect_to user_timetable_path(current_user), notice: "Event was successfully deleted."
+        redirect_to own_timetable_path, notice: "Event was successfully deleted."
     end
 
     private
@@ -47,7 +47,7 @@ class EventsController < ApplicationController
     def require_owner
         return if @event.user == current_user
 
-        redirect_to user_timetable_path(current_user), alert: "You are not allowed to change this event."
+        redirect_to own_timetable_path, alert: "You are not allowed to change this event."
     end
 
     def timetable_path_for(event)
@@ -56,5 +56,9 @@ class EventsController < ApplicationController
 
     def event_params
         params.require(:event).permit(:event_name, :event_type, :location, :start_time, :end_time)
+    end
+
+    def own_timetable_path
+        user_timetable_path(current_user)
     end
 end
