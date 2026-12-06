@@ -24,4 +24,8 @@ class Course < ApplicationRecord
         enrollment.save
         enrollment
     end
+
+    def current?
+        semester == self.class.current_semester
+    end
 end
