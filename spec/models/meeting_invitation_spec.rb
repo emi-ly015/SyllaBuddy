@@ -51,4 +51,15 @@ RSpec.describe MeetingInvitation, type: :model do
 
         expect { event.destroy }.to change(MeetingInvitation, :count).by(-1)
     end
+
+    describe "scopes" do
+        it "separates pending and accepted invitations" do
+            Friend.create!(user: alice, friend: carol, status: "active")
+            pending  = MeetingInvitation.create!(event: event, sender: alice, recipient: bob)
+            accepted = MeetingInvitation.create!(event: event, sender: alice, recipient: carol, status: "accepted")
+
+            expect(MeetingInvitation.pending).to contain_exactly(pending)
+            expect(MeetingInvitation.accepted).to contain_exactly(accepted)
+        end
+    end
 end

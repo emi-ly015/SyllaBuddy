@@ -85,4 +85,79 @@ RSpec.describe "MeetingInvitations", type: :request do
             expect(response).to redirect_to(new_user_session_path)
         end
     end
+
+    context "when signed in as the invited student" do
+        let!(:invitation) do
+            Friend.create!(user: alice, friend: bob, status: "active")
+            MeetingInvitation.create!(event: event, sender: alice, recipient: bob)
+        end
+
+        before { sign_in bob }
+
+        describe "GET /meeting_invitations" do
+            it "lists my pending invitations" do
+                get meeting_invitations_path
+
+                expect(response).to have_http_status(:ok)
+                expect(response.body).to include("Study Group", "Accept", "Decline")
+            end
+
+            it "does not list invitations I already answered" do
+                invitation.update!(status: "declined")
+
+                get meeting_invitations_path
+
+                expect(response.body).not_to include("Study Group")
+            end
+        end
+
+        describe "PATCH /meeting_invitations/:id" do
+            it "accepts an invitation" do
+                patch meeting_invitation_path(invitation), params: { response: "accepted" }
+
+                expect(invitation.reload.status).to eq("accepted")
+                expect(response).to redirect_to(meeting_invitations_path)
+            end
+
+            it "declines an invitation" do
+                patch meeting_invitation_path(invitation), params: { response: "declined" }
+
+                expect(invitation.reload.status).to eq("declined")
+            end
+
+            it "rejects an unknown response" do
+                patch meeting_invitation_path(invitation), params: { response: "maybe" }
+
+                expect(invitation.reload.status).to eq("pending")
+                expect(flash[:alert]).to eq("Invalid response.")
+            end
+
+            it "reports a missing invitation as unavailable" do
+                patch meeting_invitation_path(id: 0), params: { response: "accepted" }
+
+                expect(flash[:alert]).to eq("This invitation is no longer available.")
+            end
+
+            it "reports an invitation whose event was deleted as unavailable" do
+                event.destroy
+
+                patch meeting_invitation_path(invitation), params: { response: "accepted" }
+
+                expect(flash[:alert]).to eq("This invitation is no longer available.")
+            end
+        end
+    end
+
+    context "when signed in as a student who was not invited" do
+        it "cannot respond to someone else's invitation" do
+            Friend.create!(user: alice, friend: bob, status: "active")
+            invitation = MeetingInvitation.create!(event: event, sender: alice, recipient: bob)
+            sign_in carol
+
+            patch meeting_invitation_path(invitation), params: { response: "accepted" }
+
+            expect(invitation.reload.status).to eq("pending")
+            expect(flash[:alert]).to eq("You are not allowed to respond to this invitation.")
+        end
+    end
 end

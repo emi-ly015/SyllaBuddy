@@ -87,6 +87,26 @@ RSpec.describe "Timetables", type: :request do
                 get user_timetable_path(bob)
                 expect(response.body).not_to include("Add Event")
             end
+
+            it "shows an event I accepted an invitation to" do
+                Friend.create!(user: alice, friend: bob, status: "active")
+                event = Event.create!(user: bob, event_name: "Group Project", event_type: "personal", event_time: this_week)
+                MeetingInvitation.create!(event: event, sender: bob, recipient: alice, status: "accepted")
+
+                get user_timetable_path(alice)
+
+                expect(response.body).to include("Group Project")
+            end
+
+            it "does not show an event I declined" do
+                Friend.create!(user: alice, friend: bob, status: "active")
+                event = Event.create!(user: bob, event_name: "Group Project", event_type: "personal", event_time: this_week)
+                MeetingInvitation.create!(event: event, sender: bob, recipient: alice, status: "declined")
+
+                get user_timetable_path(alice)
+
+                expect(response.body).not_to include("Group Project")
+            end
         end
 
         context "when signed out" do
