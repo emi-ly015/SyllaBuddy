@@ -6,6 +6,8 @@ class MeetingInvitation < ApplicationRecord
     belongs_to :recipient, class_name: "User"
 
     attribute :status, :string, default: "pending"
+    scope :pending, -> { where(status: "pending") }
+    scope :accepted, -> { where(status: "accepted") }
 
     validates :status, inclusion: { in: STATUSES }
     validates :recipient_id, uniqueness: { scope: :event_id, message: "Invitation already sent." }

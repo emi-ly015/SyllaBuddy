@@ -5,7 +5,7 @@ class TimetablesController < ApplicationController
 
     def show
         @date = parse_date(params[:date])
-        @events = @user.events.in_week(@date).order(:event_time)
+        @events = @user.timetable_events.in_week(@date).order(:event_time)
     end
 
     private

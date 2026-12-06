@@ -18,6 +18,28 @@ class MeetingInvitationsController < ApplicationController
         end
     end
 
+    def index
+        @invitations = current_user.received_invitations.pending.includes(:event, :sender)
+    end
+
+    def update
+        invitation = MeetingInvitation.find_by(id: params[:id])
+
+        if invitation.nil?
+            redirect_to meeting_invitations_path, alert: "This invitation is no longer available."
+        elsif invitation.recipient_id != current_user.id
+            redirect_to meeting_invitations_path, alert: "You are not allowed to respond to this invitation."
+        elsif params[:response] == "accepted"
+            invitation.update!(status: "accepted")
+            redirect_to meeting_invitations_path, notice: "Invitation accepted."
+        elsif params[:response] == "declined"
+            invitation.update!(status: "declined")
+            redirect_to meeting_invitations_path, notice: "Invitation declined."
+        else
+            redirect_to meeting_invitations_path, alert: "Invalid response."
+        end
+    end
+
     private
 
     def set_event
