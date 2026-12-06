@@ -1,0 +1,12 @@
+<h1>Invite a friend to <%= @event.event_name %></h1>
+
+<%= form_with url: meeting_invitations_path do |f| %>
+    <%= hidden_field_tag :event_id, @event.id %>
+
+    <div>
+        <%= f.label :recipient_id, "Friend" %>
+        <%= f.select :recipient_id, current_user.friends.map { |u| [ "#{u.first_name} #{u.last_name}", u.id ] } %>
+    </div>
+
+    <%= f.submit "Send Invitation" %>
+<% end %>

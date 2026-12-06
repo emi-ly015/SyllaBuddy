@@ -2,6 +2,10 @@ class EventsController < ApplicationController
     before_action :authenticate_user!
     before_action :set_event, only: %i[edit update]
     before_action :require_owner, only: %i[edit update]
+    before_action :set_event, only: %i[show edit update]
+    before_action :require_owner, only: %i[show edit update]
+
+    def show; end
 
     def new
         @event = current_user.events.build

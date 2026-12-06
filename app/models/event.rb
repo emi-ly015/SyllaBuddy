@@ -1,5 +1,6 @@
 class Event < ApplicationRecord
     belongs_to :user
+    has_many :meeting_invitations, dependent: :destroy
 
     alias_attribute :start_time, :event_time
 
