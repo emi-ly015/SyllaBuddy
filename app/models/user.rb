@@ -94,6 +94,13 @@ class User < ApplicationRecord
         Friend.active.between(id, other_user.id).exists?
     end
 
+    def friendship_status_with(other_user)
+        return :self if other_user == self
+        return :friends if friends_with?(other_user)
+
+        Friend.between(id, other_user.id).exists? ? :pending : :none
+    end
+
     private
 
     def password_byte_length
