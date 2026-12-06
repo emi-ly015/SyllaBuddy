@@ -12,7 +12,7 @@ class MeetingInvitationsController < ApplicationController
             redirect_to event_path(@event), alert: "You can only invite friends."
         elsif invitation.save
             redirect_to event_path(@event),
-                notice: "Meeting invitation sent to #{recipient.first_name} #{recipient.last_name}."
+                notice: "Meeting invitation sent to #{recipient.full_name}."
         else
             redirect_to event_path(@event), alert: invitation.errors.messages.values.flatten.to_sentence
         end

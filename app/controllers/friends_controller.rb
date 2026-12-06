@@ -9,7 +9,7 @@ class FriendsController < ApplicationController
         friendship = current_user.sent_requests.build(friend: @recipient)
 
         if friendship.save
-            redirect_to user_path(@recipient), notice: "Friend request sent to #{full_name(@recipient)}."
+            redirect_to user_path(@recipient), notice: "Friend request sent to #{@recipient.full_name}."
         else
             redirect_to user_path(@recipient), alert: error_message_for(friendship)
         end
@@ -23,17 +23,17 @@ class FriendsController < ApplicationController
 
     def update
         @friend_request.update!(status: "active")
-        redirect_to friends_path, notice: "You are now friends with #{full_name(@friend_request.user)}."
+        redirect_to friends_path, notice: "You are now friends with #{@friend_request.user.full_name}."
     end
 
     def destroy
         friendship = current_user.friendship_with(@other_student)
 
         if friendship.nil?
-            redirect_to friends_path, alert: "You are not friends with #{full_name(@other_student)}."
+            redirect_to friends_path, alert: "You are not friends with #{@other_student.full_name}."
         else
             friendship.destroy
-            redirect_to friends_path, notice: "You are no longer friends with #{full_name(@other_student)}."
+            redirect_to friends_path, notice: "You are no longer friends with #{@other_student.full_name}."
         end
     end
 
@@ -56,10 +56,6 @@ class FriendsController < ApplicationController
 
     def set_recipient
         @recipient = User.find(params[:friend_id])
-    end
-
-    def full_name(user)
-        "#{user.first_name} #{user.last_name}"
     end
 
     def error_message_for(friendship)

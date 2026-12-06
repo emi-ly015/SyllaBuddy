@@ -5,7 +5,7 @@
 
     <div>
         <%= f.label :recipient_id, "Friend" %>
-        <%= f.select :recipient_id, current_user.friends.map { |u| [ "#{u.first_name} #{u.last_name}", u.id ] } %>
+        <%= f.select :recipient_id, current_user.friends.map { |u| [ u.full_name, u.id ] } %>
     </div>
 
     <%= f.submit "Send Invitation" %>

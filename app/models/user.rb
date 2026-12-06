@@ -112,8 +112,12 @@ class User < ApplicationRecord
         self == other_user || friends_with?(other_user)
     end
 
-    private
+    def full_name
+        "#{first_name} #{last_name}"
+    end
 
+    private
+    
     def password_byte_length
         if password.present? && password.bytesize > 72
             errors.add(:password, "is too long (maximum is 72 bytes)")
