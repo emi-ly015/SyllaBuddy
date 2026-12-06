@@ -96,9 +96,15 @@ class User < ApplicationRecord
 
     def friendship_status_with(other_user)
         return :self if other_user == self
-        return :friends if friends_with?(other_user)
 
-        Friend.between(id, other_user.id).exists? ? :pending : :none
+        friendship = friendship_with(other_user)
+        return :none if friendship.nil?
+
+        friendship.status == "active" ? :friends : :pending
+    end
+
+    def friendship_with(other_user)
+        Friend.between(id, other_user.id).first
     end
 
     private

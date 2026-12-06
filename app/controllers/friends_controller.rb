@@ -27,7 +27,7 @@ class FriendsController < ApplicationController
     end
 
     def destroy
-        friendship = Friend.between(current_user.id, @other_student.id).first
+        friendship = current_user.friendship_with(@other_student)
 
         if friendship.nil?
             redirect_to friends_path, alert: "You are not friends with #{full_name(@other_student)}."
