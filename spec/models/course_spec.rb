@@ -108,4 +108,27 @@ RSpec.describe Course, type: :model do
             expect(Course.new(semester: "Spring 2020")).not_to be_current
         end
     end
+
+    describe "scopes" do
+        let!(:db)   { Course.create!(course_name: "Intro to Databases", course_code: "CS-UY 4523", subject: "Computer Science", semester: "Fall 2026") }
+        let!(:calc) { Course.create!(course_name: "Calculus I", course_code: "MA-UY 1024", subject: "Mathematics", semester: "Fall 2026") }
+        let!(:old)  { Course.create!(course_name: "Old CS", course_code: "CS-UY 1000", subject: "Computer Science", semester: "Spring 2026") }
+
+        it ".in_semester keeps only that semester" do
+            expect(Course.in_semester("Fall 2026")).to contain_exactly(db, calc)
+        end
+
+        it ".with_subject keeps only that subject" do
+            expect(Course.with_subject("Computer Science")).to contain_exactly(db, old)
+        end
+
+        it ".with_subject ignores a blank subject" do
+            expect(Course.with_subject("")).to contain_exactly(db, calc, old)
+            expect(Course.with_subject(nil)).to contain_exactly(db, calc, old)
+        end
+
+        it "combines both scopes" do
+            expect(Course.in_semester("Spring 2026").with_subject("Computer Science")).to contain_exactly(old)
+        end
+    end
 end

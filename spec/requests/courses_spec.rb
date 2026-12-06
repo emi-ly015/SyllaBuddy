@@ -18,6 +18,53 @@ RSpec.describe "Courses", type: :request do
                 expect(response).to have_http_status(:ok)
                 expect(response.body).to include("course_list", "Intro to Databases", "Add Course")
             end
+
+            context "with filters" do
+                before do
+                    [ [ "Intro to Databases", "CS-UY 4523", "Computer Science", "Fall 2026" ],
+                      [ "Calculus I", "MA-UY 1024", "Mathematics", "Fall 2026" ],
+                      [ "Old CS", "CS-UY 1000", "Computer Science", "Spring 2026" ] ].each do |name, code, subject, semester|
+                        Enrollment.create!(user: alice,
+                            course: Course.create!(course_name: name, course_code: code, subject: subject, semester: semester))
+                    end
+                end
+
+                it "filters by subject within the current semester" do
+                    get courses_path, params: { semester: "Fall 2026", subject: "Computer Science" }
+
+                    expect(response.body).to include("Intro to Databases")
+                    expect(response.body).not_to include("Calculus I")
+                    expect(response.body).not_to include("Old CS")
+                end
+
+                it "shows a previous semester without Edit or Remove buttons" do
+                    get courses_path, params: { semester: "Spring 2026" }
+
+                    expect(response.body).to include("Old CS")
+                    expect(response.body).not_to include("Intro to Databases")
+                    expect(response.body).not_to include("Remove")
+                end
+
+                it "combines semester and subject" do
+                    get courses_path, params: { semester: "Spring 2026", subject: "Mathematics" }
+
+                    expect(response.body).to include("No courses found.")
+                end
+
+                it "says there are no courses when the semester is empty" do
+                    get courses_path, params: { semester: "Spring 2020" }
+
+                    expect(response.body).to include("No courses this semester.")
+                    expect(response.body).not_to include("No courses found.")
+                end
+
+                it "only offers subjects from my courses" do
+                    get courses_path
+
+                    expect(response.body).to include("Computer Science", "Mathematics")
+                    expect(response.body).not_to include("Physics")
+                end
+            end
         end
 
         describe "GET /courses/new" do
