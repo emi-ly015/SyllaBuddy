@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe 'WeeklySummaryJob', type: :job do
+RSpec.describe WeeklySummaryJob, type: :job do
     include ActiveSupport::Testing::TimeHelpers
     include ActiveJob::TestHelper
 
@@ -52,7 +52,7 @@ RSpec.describe 'WeeklySummaryJob', type: :job do
             event
 
             expect do
-                WeeklySummaryJob.perform_now
+                described_class.perform_now
             end.to change {
                 ActionMailer::Base.deliveries.count
             }.by(1)
@@ -65,7 +65,7 @@ RSpec.describe 'WeeklySummaryJob', type: :job do
         it 'records a successfully delivered weekly summary' do
             event
 
-            WeeklySummaryJob.perform_now
+            described_class.perform_now
 
             notification = user.notifications.find_by(
                 notification_type: 'weekly_summary',
@@ -81,7 +81,7 @@ RSpec.describe 'WeeklySummaryJob', type: :job do
             user.update!(tier: 'free')
 
             expect do
-                WeeklySummaryJob.perform_now
+                described_class.perform_now
             end.not_to change {
                 ActionMailer::Base.deliveries.count
             }
@@ -92,7 +92,7 @@ RSpec.describe 'WeeklySummaryJob', type: :job do
             user.update!(weekly_summaries_enabled: false)
 
             expect do
-                WeeklySummaryJob.perform_now
+                described_class.perform_now
             end.not_to change {
                 ActionMailer::Base.deliveries.count
             }
@@ -102,7 +102,7 @@ RSpec.describe 'WeeklySummaryJob', type: :job do
             user
 
             expect do
-                WeeklySummaryJob.perform_now
+                described_class.perform_now
             end.not_to change {
                 ActionMailer::Base.deliveries.count
             }
@@ -112,7 +112,7 @@ RSpec.describe 'WeeklySummaryJob', type: :job do
             event.update!(status: 'canceled')
 
             expect do
-                WeeklySummaryJob.perform_now
+                described_class.perform_now
             end.not_to change {
                 ActionMailer::Base.deliveries.count
             }
@@ -128,7 +128,7 @@ RSpec.describe 'WeeklySummaryJob', type: :job do
                 )
             )
 
-            WeeklySummaryJob.perform_now
+            described_class.perform_now
 
             email = ActionMailer::Base.deliveries.last
 
@@ -151,7 +151,7 @@ RSpec.describe 'WeeklySummaryJob', type: :job do
                 )
             )
 
-            WeeklySummaryJob.perform_now
+            described_class.perform_now
 
             expect(
                 ActionMailer::Base.deliveries.count
@@ -185,10 +185,10 @@ RSpec.describe 'WeeklySummaryJob', type: :job do
         it 'does not deliver the same weekly summary twice' do
             event
 
-            WeeklySummaryJob.perform_now
+            described_class.perform_now
 
             expect do
-                WeeklySummaryJob.perform_now
+                described_class.perform_now
             end.not_to change {
                 ActionMailer::Base.deliveries.count
             }

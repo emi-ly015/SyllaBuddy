@@ -23,7 +23,7 @@ RSpec.describe 'Notification settings', type: :request do
         it 'displays notification settings to a signed-in user' do
             sign_in user
 
-            get '/notifications/settings'
+            get notifications_settings_path
 
             expect(response).to have_http_status(:ok)
             expect(response.body).to include('Notification Settings')
@@ -31,7 +31,8 @@ RSpec.describe 'Notification settings', type: :request do
 
         it 'displays the weekly summary option to a Pro user' do
             sign_in user
-            get '/notifications/settings'
+
+            get notifications_settings_path
 
             expect(response.body).to include('Enable weekly schedule summaries')
         end
@@ -40,13 +41,13 @@ RSpec.describe 'Notification settings', type: :request do
             user.update!(tier: 'free')
             sign_in user
 
-            get '/notifications/settings'
+            get notifications_settings_path
 
             expect(response.body).to include('A Pro subscription is required')
         end
 
         it 'prevents an unauthenticated user from accessing settings' do
-            get '/notifications/settings'
+            get notifications_settings_path
 
             expect(response).to have_http_status(:redirect)
         end
@@ -54,15 +55,15 @@ RSpec.describe 'Notification settings', type: :request do
 
     describe 'PATCH /notifications/settings' do
         it 'allows a Pro user to enable weekly schedule summaries' do
-           sign_in user
+            sign_in user
 
-            patch '/notifications/settings', params: {
+            patch notifications_settings_path, params: {
                 user: {
                     weekly_summaries_enabled: true
                 }
             }
 
-            expect(response).to redirect_to('/notifications/settings')
+            expect(response).to redirect_to(notifications_settings_path)
 
             expect(
                 user.reload.weekly_summaries_enabled
@@ -73,13 +74,13 @@ RSpec.describe 'Notification settings', type: :request do
             user.update!(weekly_summaries_enabled: true)
             sign_in user
 
-            patch '/notifications/settings', params: {
+            patch notifications_settings_path, params: {
                 user: {
                     weekly_summaries_enabled: false
                 }
             }
 
-            expect(response).to redirect_to('/notifications/settings')
+            expect(response).to redirect_to(notifications_settings_path)
 
             expect(
                 user.reload.weekly_summaries_enabled
@@ -90,17 +91,18 @@ RSpec.describe 'Notification settings', type: :request do
             user.update!(tier: 'free')
             sign_in user
 
-            patch '/notifications/settings', params: {
+            patch notifications_settings_path, params: {
                 user: {
                     weekly_summaries_enabled: true
                 }
             }
 
-            expect(response).to redirect_to('/notifications/settings')
+            expect(response).to redirect_to(notifications_settings_path)
 
             follow_redirect!
 
             expect(response.body).to include('A Pro subscription is required')
+
             expect(
                 user.reload.weekly_summaries_enabled
             ).to be false
@@ -109,13 +111,14 @@ RSpec.describe 'Notification settings', type: :request do
         it 'allows a user to enable private message email notifications' do
             sign_in user
 
-            patch '/notifications/settings', params: {
+            patch notifications_settings_path, params: {
                 user: {
                     message_email_notifications_enabled: true
                 }
             }
 
-            expect(response).to redirect_to('/notifications/settings')
+            expect(response).to redirect_to(notifications_settings_path)
+
             expect(
                 user.reload.message_email_notifications_enabled
             ).to be true
@@ -128,23 +131,23 @@ RSpec.describe 'Notification settings', type: :request do
 
             sign_in user
 
-            patch '/notifications/settings', params: {
+            patch notifications_settings_path, params: {
                 user: {
                     message_email_notifications_enabled: false
                 }
             }
 
-            expect(response).to redirect_to('/notifications/settings')
+            expect(response).to redirect_to(notifications_settings_path)
 
             expect(
                 user.reload.message_email_notifications_enabled
             ).to be false
         end
 
-         it 'prevents users from modifying another account' do
+        it 'prevents users from modifying another account' do
             sign_in user
 
-            patch '/notifications/settings', params: {
+            patch notifications_settings_path, params: {
                 user_id: other_user.id,
                 user: {
                     id: other_user.id,
@@ -165,24 +168,24 @@ RSpec.describe 'Notification settings', type: :request do
             user.update!(tier: 'free')
             sign_in user
 
-            patch '/notifications/settings', params: {
+            patch notifications_settings_path, params: {
                 user: {
                     tier: 'pro',
                     weekly_summaries_enabled: true
                 }
             }
-            expect(response).to redirect_to(
-                '/notifications/settings'
-            )
+
+            expect(response).to redirect_to(notifications_settings_path)
 
             expect(user.reload.tier).to eq('free')
+
             expect(
                 user.weekly_summaries_enabled
             ).to be false
         end
 
         it 'prevents unauthenticated users from updating settings' do
-            patch '/notifications/settings', params: {
+            patch notifications_settings_path, params: {
                 user_id: user.id,
                 user: {
                     weekly_summaries_enabled: true
