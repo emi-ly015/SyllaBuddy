@@ -114,6 +114,10 @@ class User < ApplicationRecord
         self == other_user || friends_with?(other_user)
     end
 
+    def courses_in(semester)
+        courses.in_semester(semester).order(:course_name)
+    end
+
     private
 
     def password_byte_length

@@ -2,7 +2,7 @@ class CoursesController < ApplicationController
     before_action :authenticate_user!
 
     def index
-        @courses = current_user.courses.where(semester: Course.current_semester).order(:course_name)
+        @courses = current_user.courses_in(Course.current_semester)
     end
 
     def new
@@ -16,7 +16,7 @@ class CoursesController < ApplicationController
             redirect_to courses_path, notice: "Course was successfully added."
         else
             @course = enrollment.course
-            @enrollment_errors = enrollment.errors
+            enrollment.errors.each { |error| @course.errors.add(:base, error.message) }
             render :new, status: 422
         end
     end

@@ -1,8 +1,7 @@
 <%= form_with model: course do |f| %>
-    <% messages = course.errors.full_messages + (enrollment_errors ? enrollment_errors.messages.values.flatten : []) %>
-    <% if messages.any? %>
+    <% if course.errors.any? %>
         <div id="error_explanation" role="alert">
-            <% messages.each do |message| %>
+            <% course.errors.full_messages.each do |message| %>
                 <p><%= message %><%= "." unless message.end_with?(".") %></p>
             <% end %>
         </div>
