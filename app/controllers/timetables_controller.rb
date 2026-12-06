@@ -1,13 +1,21 @@
 class TimetablesController < ApplicationController
     before_action :authenticate_user!
+    before_action :set_user
+    before_action :require_timetable_access
 
     def show
-        @user = User.find(params[:user_id])
+        @events = @user.events.this_week.order(:event_time)
+    end
 
-        if @user == current_user || current_user.friends_with?(@user)
-            @events = @user.events.where(event_time: Time.current.all_week).order(:event_time)
-        else
-            redirect_to friends_path, alert: "You must be friends to view this timetable."
-        end
+    private
+
+    def set_user
+        @user = User.find(params[:user_id])
+    end
+
+    def require_timetable_access
+        return if current_user.can_view_timetable_of?(@user)
+
+        redirect_to friends_path, alert: "You must be friends to view this timetable."
     end
 end

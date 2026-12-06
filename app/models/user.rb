@@ -108,6 +108,10 @@ class User < ApplicationRecord
         Friend.between(id, other_user.id).first
     end
 
+    def can_view_timetable_of?(other_user)
+        self == other_user || friends_with?(other_user)
+    end
+
     private
 
     def password_byte_length
