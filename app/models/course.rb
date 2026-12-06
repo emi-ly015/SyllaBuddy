@@ -1,4 +1,6 @@
 class Course < ApplicationRecord
+    SEASONS = { 1..5 => "Spring", 6..8 => "Summer", 9..12 => "Fall" }.freeze
+
     has_many :enrollments, dependent: :destroy
     has_many :users, through: :enrollments
 
@@ -6,12 +8,7 @@ class Course < ApplicationRecord
     validates :course_code, uniqueness: { scope: :semester }, allow_blank: true
 
     def self.current_semester(date = Date.current)
-        if date.month <= 5
-            "Spring #{date.year}"
-        elsif date.month <= 8
-            "Summer #{date.year}"
-        else
-            "Fall #{date.year}"
-        end
+        season = SEASONS.find { |months, _| months.cover?(date.month) }.last
+        "#{season} #{date.year}"
     end
 end
