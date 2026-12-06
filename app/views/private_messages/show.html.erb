@@ -3,8 +3,7 @@
 <% if @message %>
     <p>
         From:
-        <%= @message.sender.first_name.presence ||
-            @message.sender.email %>
+        <%= @message.sender_name %>
     </p>
 
     <p>

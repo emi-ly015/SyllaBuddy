@@ -4,22 +4,25 @@ class PrivateMessagesController < ApplicationController
     def show
         @message = PrivateMessage.find_by(id: params[:id])
 
-        if @message
-            unless @message.sender_id == current_user.id ||
-                @message.recipient_id == current_user.id
+        head :not_found unless message_accessible?
+    end
 
-                head :not_found
-            end
-        elsif !current_user.notifications.exists?(
+    private
+    def message_accessible?
+        if @message
+            @message.participant?(current_user)
+        else
+            previously_notified?
+        end
+    end
+
+    def previously_notified?
+        current_user.notifications.exists?(
             notification_type: "private_message",
             message_id: params[:id],
             status: "sent"
         )
-            head :not_found
-        end
     end
-
-    private
 
     def require_signed_in_user
         unless user_signed_in?

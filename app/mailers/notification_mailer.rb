@@ -20,7 +20,7 @@ class NotificationMailer < ApplicationMailer
 
     def private_message(message)
         @message = message
-        @sender_name = message.sender.first_name.presence || message.sender.email
+        @sender_name = message.sender_name
 
         mail(
             to: @message.recipient.email,
