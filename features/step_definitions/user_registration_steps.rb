@@ -34,15 +34,26 @@ Then('I should see the error message {string}') do |string|
   expect(page).to have_content(string)
 end
 
+
 When('I successfully authenticate and authorize access with Google') do
   @original_user_count = User.count
   OmniAuth.config.test_mode = true
 
-  OmniAuth.config.mock_auth[:google_oauth2] = OmniAuth::AuthHash.new(
-    provider: 'google_oauth2', uid: 'google-test',
-    info: { email: 'e.lopez@nyu.edu', name: 'student_test' })
+  OmniAuth.config.mock_auth[:google_oauth2] =
+    OmniAuth::AuthHash.new(
+      provider: 'google_oauth2',
+      uid: 'google-test',
+      info: {
+        email: 'e.lopez@nyu.edu',
+        unverified_email: 'e.lopez@nyu.edu',
+        email_verified: true,
+        name: 'student_test'
+      }
+    )
+
   click_button @oauth_button
 end
+
 
 Then('a new account should be created') do
   expect(User.count).to eq(@original_user_count + 1)
@@ -59,7 +70,6 @@ Then('I should be redirected back to the registration page') do
   expect(page).to have_current_path(new_user_registration_path)
 end
 
-# provider and uid are currently not in the schema. this is a proposed implementation for OAuth-linked accounts.
 Given('an account linked to GitHub already exists') do
   @existing_user = User.create!(email: 'student@nyu.edu', password: 'password123',
     provider: 'github', uid: 'github-test')
@@ -75,7 +85,11 @@ When('I successfully authenticate with the linked GitHub account') do
 end
 
 Then('I should be signed into my existing account') do
-  expect(page).to have_content(@existing_user.email)
+  expect(page).to have_current_path(root_path)
+
+  authenticated_user = page.driver.request.env['warden'].user(:user)
+
+  expect(authenticated_user).to eq(@existing_user)
 end
 
 Then('a duplicate account should not be created') do
@@ -97,4 +111,76 @@ end
 
 Then('the {string} field should still contain {string}') do |string, string2|
   expect(page).to have_field(string, with: string2)
+end
+
+When('the OAuth authentication response identifies a different provider') do
+    @original_user_count = User.count
+
+    OmniAuth.config.test_mode = true
+
+    OmniAuth.config.mock_auth[:google_oauth2] =
+        OmniAuth::AuthHash.new(
+            provider: 'github',
+            uid: 'mismatched-provider-test',
+            info: {
+                email: 'mismatched.student@nyu.edu',
+                name: 'Test Student'
+            }
+        )
+
+    click_button @oauth_button
+end
+
+Then('no new user account should be created') do
+    expect(User.count).to eq(@original_user_count)
+end
+
+Then('I should remain unauthenticated') do
+    authenticated_user = page.driver.request.env['warden'].user(:user)
+
+    expect(authenticated_user).to be_nil
+end
+
+When('the {word} authentication response contains an unverified email address') do |provider|
+    @original_user_count = User.count
+    OmniAuth.config.test_mode = true
+
+    email = 'unverified.student@nyu.edu'
+
+    case provider
+    when 'Google'
+        OmniAuth.config.mock_auth[:google_oauth2] =
+            OmniAuth::AuthHash.new(
+                provider: 'google_oauth2',
+                uid: 'unverified-google-test',
+                info: {
+                    email: email,
+                    unverified_email: email,
+                    email_verified: false,
+                    name: 'Test Student'
+                }
+            )
+    when 'GitHub'
+        OmniAuth.config.mock_auth[:github] =
+            OmniAuth::AuthHash.new(
+                provider: 'github',
+                uid: 'unverified-github-test',
+                info: {
+                    email: email,
+                    name: 'Test Student'
+                },
+                extra: {
+                    all_emails: [
+                        {
+                            email: email,
+                            primary: true,
+                            verified: false
+                        }
+                    ]
+                }
+            )
+    else
+        raise ArgumentError, "Unsupported OAuth provider"
+    end
+    click_button @oauth_button
 end

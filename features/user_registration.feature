@@ -1,4 +1,3 @@
-@wip
 Feature: Create an account
     As a new user
     I want to create an account
@@ -64,6 +63,31 @@ Scenario: User signs into an existing account using a previously linked Google o
     Then I should be signed into my existing account
     And a duplicate account should not be created
 
+Scenario: User registration is rejected when the OAuth provider identity does not match
+    Given I am not a signed-in user
+    And I am on the registration page
+    When I press "Sign up with Google"
+    And the OAuth authentication response identifies a different provider
+    Then I should be redirected back to the registration page
+    And I should see the error message "Account registration with Google failed"
+    And no new user account should be created
+    And I should remain unauthenticated
+
+
+# Security: Email ownership verification
+Scenario Outline: User registration is rejected without verified OAuth email ownership
+    Given I am not a signed-in user
+    And I am on the registration page
+    When I press "Sign up with <provider>"
+    And the <provider> authentication response contains an unverified email address
+    Then I should be redirected back to the registration page
+    And I should see the error message "Account registration with <provider> failed"
+    And no new user account should be created
+    And I should remain unauthenticated
+    Examples:
+        | provider |
+        | Google   |
+        | GitHub   |
 
 # User Story 3: Registration Form Validation
 # Happy Path

@@ -14,6 +14,18 @@ Rails.application.routes.draw do
   resources :friends
   resources :courses
   resources :users
+
+    devise_for :users,
+      only: [ :omniauth_callbacks ],
+      controllers: {
+        registrations: "registrations",
+        omniauth_callbacks: "omniauth_callbacks"
+      }
+
+  devise_scope :user do
+    get "register", to: "registrations#new", as: :new_user_registration
+    post "register", to: "registrations#create", as: :user_registration
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -25,5 +37,5 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
-  # root "posts#index"
+  root "home#index"
 end
