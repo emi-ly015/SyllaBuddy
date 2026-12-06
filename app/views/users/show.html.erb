@@ -1,0 +1,10 @@
+<h1><%= @user.first_name %> <%= @user.last_name %></h1>
+
+<% case current_user.friendship_status_with(@user) %>
+<% when :friends %>
+    <p>Friends</p>
+<% when :pending %>
+    <p>Request Pending</p>
+<% when :none %>
+    <%= button_to "Add Friend", friends_path, params: { friend_id: @user.id } %>
+<% end %>
