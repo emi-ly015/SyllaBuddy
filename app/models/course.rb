@@ -12,7 +12,6 @@ class Course < ApplicationRecord
     def self.current_semester(date = Date.current)
         season = SEASONS.find { |months, _| months.cover?(date.month) }.last
         "#{season} #{date.year}"
-    
     end
 
     def self.enroll(user, attrs)
