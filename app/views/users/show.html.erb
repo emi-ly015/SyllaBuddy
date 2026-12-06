@@ -1,0 +1,5 @@
+<h1><%= @user.first_name %> <%= @user.last_name %></h1>
+
+<% unless @user == current_user %>
+    <%= button_to "Add Friend", friends_path, params: { friend_id: @user.id } %>
+<% end %>
