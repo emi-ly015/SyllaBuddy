@@ -27,13 +27,6 @@ class NotificationsController < ApplicationController
 
     private
 
-    def require_signed_in_user
-        unless user_signed_in?
-            redirect_to new_user_registration_path,
-                alert: "You must be signed in to access notification settings"
-        end
-    end
-
     def notification_params
         params.require(:user).permit(
             :weekly_summaries_enabled,
