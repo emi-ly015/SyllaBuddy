@@ -2,8 +2,25 @@
 
 <p><%= link_to "Add Course", new_course_path %></p>
 
+<%= form_with url: courses_path, method: :get do |f| %>
+    <div>
+        <%= f.label :semester, "Semester" %>
+        <%= f.select :semester, @semesters, selected: @semester %>
+    </div>
+    <div>
+        <%= f.label :subject, "Subject" %>
+        <%= f.select :subject, @subjects, include_blank: "All subjects", selected: @subject %>
+    </div>
+    <%= f.submit "Apply Filters" %>
+    <%= link_to "Clear Filters", courses_path %>
+<% end %>
+
 <% if @courses.empty? %>
-    <p>No courses this semester.</p>
+    <% if @subject.present? %>
+        <p>No courses found.</p>
+    <% else %>
+        <p>No courses this semester.</p>
+    <% end %>
 <% end %>
 
 <div id="course_list">
@@ -13,10 +30,10 @@
             <%= course.subject %> | <%= course.semester %>
             <% if course.timings.present? %> | <%= course.timings %><% end %>
             <% if course.current? %>
-            <%= link_to "Edit", edit_course_path(course) %>
-            <%= button_to "Remove", course_path(course), method: :delete,
-                form: { data: { turbo_confirm: "Remove #{course.course_name} from your list?" } } %>
-        <% end %>
+                <%= link_to "Edit", edit_course_path(course) %>
+                <%= button_to "Remove", course_path(course), method: :delete,
+                    form: { data: { turbo_confirm: "Remove #{course.course_name} from your list?" } } %>
+            <% end %>
         </div>
     <% end %>
 </div>

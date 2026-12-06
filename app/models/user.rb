@@ -114,8 +114,16 @@ class User < ApplicationRecord
         self == other_user || friends_with?(other_user)
     end
 
-    def courses_in(semester)
-        courses.in_semester(semester).order(:course_name)
+    def courses_in(semester, subject = nil)
+        courses.in_semester(semester).with_subject(subject).order(:course_name)
+    end
+
+    def semesters
+        ([ Course.current_semester ] + courses.distinct.pluck(:semester)).compact.uniq
+    end
+
+    def subjects
+        courses.where.not(subject: [ nil, "" ]).distinct.order(:subject).pluck(:subject)
     end
 
     private

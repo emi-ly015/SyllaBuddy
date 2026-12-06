@@ -4,7 +4,11 @@ class CoursesController < ApplicationController
     before_action :require_current_semester, only: %i[edit update destroy]
 
     def index
-        @courses = current_user.courses_in(Course.current_semester)
+        @semester = params[:semester].presence || Course.current_semester
+        @subject = params[:subject].presence
+        @courses = current_user.courses_in(@semester, @subject)
+        @semesters = current_user.semesters
+        @subjects = current_user.courses.where.not(subject: [ nil, "" ]).distinct.order(:subject).pluck(:subject)
     end
 
     def new

@@ -1,6 +1,7 @@
 class Course < ApplicationRecord
     SEASONS = { 1..5 => "Spring", 6..8 => "Summer", 9..12 => "Fall" }.freeze
     scope :in_semester, ->(semester) { where(semester: semester) }
+    scope :with_subject, ->(subject) { subject.present? ? where(subject: subject) : all }
 
     has_many :enrollments, dependent: :destroy
     has_many :users, through: :enrollments

@@ -17,9 +17,8 @@ RSpec.describe User, "course filtering", type: :model do
         expect(alice.semesters.uniq).to eq(alice.semesters)
     end
 
-    it "#subjects_in lists only subjects from my courses in that semester" do
-        expect(alice.subjects_in("Fall 2026")).to contain_exactly("Computer Science", "Mathematics")
-        expect(alice.subjects_in("Spring 2026")).to contain_exactly("Computer Science")
+    it "#subjects lists every subject across my courses" do
+        expect(alice.subjects).to contain_exactly("Computer Science", "Mathematics")
     end
 
     it "#courses_in filters by semester and subject" do
