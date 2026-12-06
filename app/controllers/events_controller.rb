@@ -4,6 +4,8 @@ class EventsController < ApplicationController
     before_action :require_owner, only: %i[edit update]
     before_action :set_event, only: %i[show edit update]
     before_action :require_owner, only: %i[show edit update]
+    before_action :set_event, only: %i[show edit update destroy]
+    before_action :require_owner, only: %i[show edit update destroy]
 
     def show; end
 
@@ -29,6 +31,11 @@ class EventsController < ApplicationController
         else
             render :edit, status: 422
         end
+    end
+
+    def destroy
+        @event.destroy
+        redirect_to user_timetable_path(current_user), notice: "Event was successfully deleted."
     end
 
     private
