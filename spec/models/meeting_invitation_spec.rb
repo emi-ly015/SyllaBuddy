@@ -84,6 +84,8 @@ RSpec.describe MeetingInvitation, type: :model do
         end
 
         it "does not copy anything when declined" do
+            invitation
+
             expect { invitation.respond("declined") }.not_to change(Event, :count)
         end
 

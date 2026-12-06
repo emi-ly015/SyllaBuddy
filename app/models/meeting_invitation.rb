@@ -17,9 +17,13 @@ class MeetingInvitation < ApplicationRecord
     RESPONSES = { "accepted" => "accepted", "declined" => "declined" }.freeze
 
     def respond(answer)
-        return false unless RESPONSES.key?(answer)
+        return false unless status == "pending" && RESPONSES.key?(answer)
 
-        update!(status: RESPONSES.fetch(answer))
+        transaction do
+            update!(status: RESPONSES.fetch(answer))
+            copy_event_to_recipient if status == "accepted"
+        end
+        true
     end
 
     def recipient?(user)
@@ -27,6 +31,12 @@ class MeetingInvitation < ApplicationRecord
     end
 
     private
+
+    def copy_event_to_recipient
+        recipient.events.create!(
+            event.slice(:event_name, :event_type, :location, :event_time, :end_time)
+        )
+    end
 
     def recipient_is_a_friend
         return if sender.nil? || recipient.nil?
