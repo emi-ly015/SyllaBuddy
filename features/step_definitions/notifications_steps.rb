@@ -1,4 +1,5 @@
 Given('I am a signed-in user') do
+  travel_to(Time.zone.local(2026, 11, 29, 9, 0))
   ActionMailer::Base.deliveries.clear
   @user = User.create!(email: "el4100@nyu.edu", password: "password123")
 
@@ -64,9 +65,8 @@ Given('the event is canceled by the organizers') do
   @event.update!(status: "canceled")
 end
 
-Given('my subscription tier is {string}') do |string|
-  # I think its a good idea to consider adding 'subscription_tier' to our User schema.
-  @user.update!(subscription_tier: string)
+Given('my subscription tier is {string}') do |tier|
+  @user.update!(tier: tier.downcase)
 end
 
 When('the scheduled weekly summary time arrives for the week beginning {string}') do |string|
@@ -76,7 +76,7 @@ When('the scheduled weekly summary time arrives for the week beginning {string}'
   summary_time = Time.zone.local(sunday.year, sunday.month, sunday.day, 8, 0)
 
   travel_to(summary_time) do
-    perform_enqueued_jobs(at: Time.current)
+    WeeklySummaryJob.perform_now
   end
 end
 
@@ -108,7 +108,7 @@ When('the scheduled weekly summary time arrives for the following week') do
   summary_time = Time.zone.local(sunday.year, sunday.month, sunday.day, 8, 0)
 
   travel_to(summary_time) do
-    perform_enqueued_jobs(at: Time.current)
+    WeeklySummaryJob.perform_now
   end
 end
 
@@ -117,8 +117,19 @@ Given('I have email notifications for private messages enabled') do
 end
 
 When('I receive a private message from {string}') do |string|
-  @sender = User.create!(email: 'sender@nyu.edu', password: 'password123', first_name: string)
-  @message = PrivateMessage.create!(sender_id: @sender.id, recipient_id: @user.id, content: 'Hello.')
+  @sender = User.create!(
+    email: 'sender@nyu.edu',
+    password: 'password123',
+    first_name: string
+  )
+
+  perform_enqueued_jobs(only: PrivateMessageNotificationJob) do
+    @message = PrivateMessage.create!(
+      sender_id: @sender.id,
+      recipient_id: @user.id,
+      content: 'Hello'
+    )
+  end
 end
 
 Then('the email should contain a link to the message') do
@@ -140,10 +151,18 @@ Given('I have email notifications for private messages disabled') do
 end
 
 When('I receive a private message') do
-  # We may need to consider adding a new model: PrivateMessage since chat_messages is for the AI chatbot.
-  # PrivateMessage could include: sender_id, recipient_id, content, created_at
-  @sender = User.create!(email: 'test@nyu.edu', password: 'password123')
-  @message = PrivateMessage.create!(sender_id: @sender.id, recipient_id: @user.id, content: 'Hello.')
+  @sender = User.create!(
+    email: 'test@nyu.edu',
+    password: 'password123'
+  )
+
+  perform_enqueued_jobs(only: PrivateMessageNotificationJob) do
+    @message = PrivateMessage.create!(
+      sender_id: @sender.id,
+      recipient_id: @user.id,
+      content: 'Hello'
+    )
+  end
 end
 
 Then('the private message should remain accessible in the application') do
@@ -154,4 +173,10 @@ end
 
 When('the sender deletes the message') do
   @message.destroy!
+end
+
+After('@notifications') do
+  travel_back
+  clear_enqueued_jobs
+  clear_performed_jobs
 end
