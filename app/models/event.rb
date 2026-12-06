@@ -8,6 +8,10 @@ class Event < ApplicationRecord
         notifications_enabled? && status == "active"
     end
 
+    def reminder_time
+        event_time - 24.hours
+    end
+
     private
 
     def reminder_schedule_changed?
@@ -20,9 +24,6 @@ class Event < ApplicationRecord
     def schedule_reminder
         return unless reminder_eligible?
         return unless event_time
-
-        reminder_time = event_time - 24.hours
-
         return if reminder_time < Time.current
 
         EventReminderJob.set(

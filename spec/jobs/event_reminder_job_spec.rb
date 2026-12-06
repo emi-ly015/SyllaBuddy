@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe 'EventReminderJob', type: :job do
+RSpec.describe EventReminderJob, type: :job do
     include ActiveSupport::Testing::TimeHelpers
     include ActiveJob::TestHelper
 
@@ -38,7 +38,7 @@ RSpec.describe 'EventReminderJob', type: :job do
     describe '#perform' do
         it 'sends a reminder for an eligible event' do
             expect do
-                EventReminderJob.perform_now(
+                described_class.perform_now(
                     event.id,
                     event.event_time
                 )
@@ -52,7 +52,7 @@ RSpec.describe 'EventReminderJob', type: :job do
         end
 
         it 'records a successfully delivered notification' do
-            EventReminderJob.perform_now(
+            described_class.perform_now(
                 event.id,
                 event.event_time
             )
@@ -70,7 +70,7 @@ RSpec.describe 'EventReminderJob', type: :job do
             event.update!(notifications_enabled: false)
 
             expect do
-                EventReminderJob.perform_now(
+                described_class.perform_now(
                     event.id,
                     event.event_time
                 )
@@ -83,7 +83,7 @@ RSpec.describe 'EventReminderJob', type: :job do
             event.update!(status: 'canceled')
 
             expect do
-                EventReminderJob.perform_now(
+                described_class.perform_now(
                     event.id,
                     event.event_time
                 )
@@ -99,7 +99,7 @@ RSpec.describe 'EventReminderJob', type: :job do
             event.destroy!
 
             expect do
-                EventReminderJob.perform_now(
+                described_class.perform_now(
                     event_id,
                     event_time
                 )
@@ -112,7 +112,7 @@ RSpec.describe 'EventReminderJob', type: :job do
             event.update!(event_time: 48.hours.from_now)
 
             expect do
-                EventReminderJob.perform_now(
+                described_class.perform_now(
                     event.id,
                     event.event_time
                 )
@@ -127,7 +127,7 @@ RSpec.describe 'EventReminderJob', type: :job do
             event.update!(event_time: 48.hours.from_now)
 
             expect do
-                EventReminderJob.perform_now(
+                described_class.perform_now(
                     event.id,
                     original_event_time
                 )
@@ -137,13 +137,13 @@ RSpec.describe 'EventReminderJob', type: :job do
         end
 
         it 'does not deliver the same reminder twice' do
-            EventReminderJob.perform_now(
+            described_class.perform_now(
                 event.id,
                 event.event_time
             )
 
             expect do
-                EventReminderJob.perform_now(
+                described_class.perform_now(
                     event.id,
                     event.event_time
                 )

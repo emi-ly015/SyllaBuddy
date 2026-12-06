@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe 'NotificationMailer', type: :mailer do
+RSpec.describe NotificationMailer, type: :mailer do
     let(:user) do
         User.create!(
             email: 'student@nyu.edu',
@@ -19,7 +19,7 @@ RSpec.describe 'NotificationMailer', type: :mailer do
     end
 
     let(:mail) do
-        NotificationMailer.event_reminder(event)
+        described_class.event_reminder(event)
     end
 
     describe '#event_reminder' do
