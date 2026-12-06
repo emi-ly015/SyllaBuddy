@@ -1,11 +1,13 @@
 Rails.application.routes.draw do
 
+  # Devise routes must come before `resources :users`, otherwise
+  # /users/sign_in is matched as /users/:id and sent to users#show.
   devise_for :users, only: [ :sessions,  :omniauth_callbacks ],
       controllers: {
         registrations: "registrations",
         omniauth_callbacks: "omniauth_callbacks"
       }
-      
+
   resources :posts do
     resources :comments
   end
