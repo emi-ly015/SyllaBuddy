@@ -111,4 +111,61 @@ RSpec.describe "Friends", type: :request do
         end
     end
 
+    describe "DELETE /friends/:id (id is the other student's id)" do
+        context "when signed in" do
+            before { sign_in alice }
+
+            it "removes an active friendship I received" do
+                Friend.create!(user: bob, friend: alice, status: "active")
+
+                expect { delete friend_path(bob) }.to change(Friend, :count).by(-1)
+
+                expect(response).to redirect_to(friends_path)
+                expect(flash[:notice]).to eq("You are no longer friends with User 2.")
+            end
+
+            it "removes an active friendship I sent" do
+                Friend.create!(user: alice, friend: bob, status: "active")
+
+                expect { delete friend_path(bob) }.to change(Friend, :count).by(-1)
+            end
+
+            it "declines a pending request sent to me" do
+                Friend.create!(user: bob, friend: alice)
+
+                expect { delete friend_path(bob) }.to change(Friend, :count).by(-1)
+            end
+
+            it "cancels a pending request I sent" do
+                Friend.create!(user: alice, friend: bob)
+
+                expect { delete friend_path(bob) }.to change(Friend, :count).by(-1)
+            end
+
+            it "refuses when there is no relationship" do
+                expect { delete friend_path(carol) }.not_to change(Friend, :count)
+
+                expect(flash[:alert]).to eq("You are not friends with User 3.")
+            end
+
+            it "never touches other students' friendships" do
+                Friend.create!(user: bob, friend: carol, status: "active")
+
+                expect { delete friend_path(bob) }.not_to change(Friend, :count)
+
+                expect(flash[:alert]).to eq("You are not friends with User 2.")
+            end
+        end
+
+        context "when signed out" do
+            it "redirects to sign in and keeps the friendship" do
+                Friend.create!(user: bob, friend: carol, status: "active")
+
+                expect { delete friend_path(bob) }.not_to change(Friend, :count)
+
+                expect(response).to redirect_to(new_user_session_path)
+            end
+        end
+    end
+
 end
