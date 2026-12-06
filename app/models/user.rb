@@ -82,6 +82,18 @@ class User < ApplicationRecord
         :verified_github_email?,
         :persist_oauth_user!
 
+    has_many :sent_requests, class_name: "Friend", foreign_key: :user_id, dependent: :destroy
+    has_many :received_requests, class_name: "Friend", foreign_key: :friend_id, dependent: :destroy
+
+    def friends
+        User.where(id: Friend.active.where(user_id: id).select(:friend_id))
+            .or(User.where(id: Friend.active.where(friend_id: id).select(:user_id)))
+    end
+
+    def friends_with?(other_user)
+        friends.exists?(other_user.id)
+    end
+    
     private
 
     def password_byte_length
