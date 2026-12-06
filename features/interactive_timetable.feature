@@ -103,3 +103,14 @@ Feature: Interactive Timetable & Meeting Scheduling
     When I click "Accept" on the invitation for "Group Project"
     Then the page should show "This invitation is no longer available."
 
+  Scenario: Delete my own event
+    Given "User 1" owns the event "Study Group"
+    When I delete the event "Study Group"
+    Then the page should show "Event was successfully deleted."
+    And my timetable should not show "Study Group"
+
+  Scenario: Cannot delete another student's event
+    Given "User 2" owns the event "Private Meeting"
+    When I try to delete the event "Private Meeting"
+    Then the page should show "You are not allowed to change this event."
+

@@ -100,3 +100,14 @@ end
 Given("{string} deletes the event {string}") do |name, title|
   Event.find_by!(user: find_user(name), event_name: title).destroy
 end
+
+When("I delete the event {string}") do |title|
+  visit event_path(find_event(title))
+  click_button "Delete Event"
+end
+
+When("I try to delete the event {string}") do |title|
+  page.driver.submit :delete, event_path(find_event(title)), {}
+end
+
+

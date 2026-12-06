@@ -117,6 +117,34 @@ RSpec.describe "Events", type: :request do
                 expect(response).to redirect_to(user_timetable_path(alice))
             end
         end
+
+        describe "DELETE /events/:id" do
+            it "deletes my event" do
+                event = create_event(alice)
+
+                expect { delete event_path(event) }.to change(Event, :count).by(-1)
+
+                expect(response).to redirect_to(user_timetable_path(alice))
+                expect(flash[:notice]).to eq("Event was successfully deleted.")
+            end
+
+            it "refuses to delete another student's event" do
+                event = create_event(bob, "Private Meeting")
+
+                expect { delete event_path(event) }.not_to change(Event, :count)
+
+                expect(response).to redirect_to(user_timetable_path(alice))
+                expect(flash[:alert]).to eq("You are not allowed to change this event.")
+            end
+
+            it "removes pending invitations together with the event" do
+                Friend.create!(user: alice, friend: bob, status: "active")
+                event = create_event(alice)
+                MeetingInvitation.create!(event: event, sender: alice, recipient: bob)
+
+                expect { delete event_path(event) }.to change(MeetingInvitation, :count).by(-1)
+            end
+        end
     end
 
     context "when signed out" do
