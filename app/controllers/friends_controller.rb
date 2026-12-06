@@ -1,6 +1,8 @@
 class FriendsController < ApplicationController
     before_action :authenticate_user!
     before_action :set_recipient, only: :create
+    before_action :set_friend_request, only: %i[update]
+    before_action :require_recipient, only: %i[update]
 
     def create
         friendship = current_user.sent_requests.build(friend: @recipient)
@@ -19,19 +21,22 @@ class FriendsController < ApplicationController
     end
 
     def update
-        friendship = Friend.find_by(id: params[:id])
-
-        if friendship.nil?
-            redirect_to friends_path, alert: "This request is no longer available."
-        elsif friendship.friend_id != current_user.id
-            redirect_to friends_path, alert: "You are not allowed to respond to this request."
-        else
-            friendship.update!(status: "active")
-            redirect_to friends_path, notice: "You are now friends with #{full_name(friendship.user)}."
-        end
+        @friend_request.update!(status: "active")
+        redirect_to friends_path, notice: "You are now friends with #{full_name(@friend_request.user)}."
     end
 
     private
+
+    def set_friend_request
+        @friend_request = Friend.find_by(id: params[:id])
+        redirect_to friends_path, alert: "This request is no longer available." if @friend_request.nil?
+    end
+
+    def require_recipient
+        return if @friend_request.friend_id == current_user.id
+
+        redirect_to friends_path, alert: "You are not allowed to respond to this request."
+    end
 
     def set_recipient
         @recipient = User.find(params[:friend_id])
