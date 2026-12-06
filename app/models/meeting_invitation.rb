@@ -14,6 +14,18 @@ class MeetingInvitation < ApplicationRecord
     validate :recipient_is_a_friend
     validate :sender_owns_event
 
+    RESPONSES = { "accepted" => "accepted", "declined" => "declined" }.freeze
+
+    def respond(answer)
+        return false unless RESPONSES.key?(answer)
+
+        update!(status: RESPONSES.fetch(answer))
+    end
+
+    def recipient?(user)
+        recipient_id == user.id
+    end
+
     private
 
     def recipient_is_a_friend

@@ -1,9 +1,15 @@
 class FriendsController < ApplicationController
     before_action :authenticate_user!
     before_action :set_recipient, only: :create
-    before_action :set_friend_request, only: %i[update]
-    before_action :require_recipient, only: %i[update]
+    before_action :set_friend_request, only: :update
+    before_action :require_recipient, only: :update
     before_action :set_other_student, only: :destroy
+
+    def index
+        @friends = current_user.friends
+        @incoming_requests = current_user.received_requests.pending.includes(:user)
+        @sent_requests = current_user.sent_requests.pending.includes(:friend)
+    end
 
     def create
         friendship = current_user.sent_requests.build(friend: @recipient)
@@ -13,12 +19,6 @@ class FriendsController < ApplicationController
         else
             redirect_to user_path(@recipient), alert: error_message_for(friendship)
         end
-    end
-
-    def index
-        @friends = current_user.friends
-        @incoming_requests = current_user.received_requests.pending.includes(:user)
-        @sent_requests = current_user.sent_requests.pending.includes(:friend)
     end
 
     def update
@@ -39,8 +39,8 @@ class FriendsController < ApplicationController
 
     private
 
-    def set_other_student
-        @other_student = User.find(params[:id])
+    def set_recipient
+        @recipient = User.find(params[:friend_id])
     end
 
     def set_friend_request
@@ -54,8 +54,8 @@ class FriendsController < ApplicationController
         redirect_to friends_path, alert: "You are not allowed to respond to this request."
     end
 
-    def set_recipient
-        @recipient = User.find(params[:friend_id])
+    def set_other_student
+        @other_student = User.find(params[:id])
     end
 
     def error_message_for(friendship)
