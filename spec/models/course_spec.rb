@@ -60,4 +60,42 @@ RSpec.describe Course, type: :model do
             expect(Course.current_semester).to eq(Course.current_semester(Date.current))
         end
     end
+
+    describe ".enroll" do
+        let(:user) { User.create!(first_name: "User", last_name: "1", email: "user1@nyu.edu", password: "password123") }
+        let(:other) { User.create!(first_name: "User", last_name: "2", email: "user2@nyu.edu", password: "password123") }
+        let(:course_attrs) do
+            { course_name: "Intro to Databases", course_code: "CS-UY 4523", subject: "Computer Science" }
+        end
+
+        it "creates the course in the current semester and enrolls the user" do
+            enrollment = Course.enroll(user, course_attrs)
+
+            expect(enrollment).to be_persisted
+            expect(enrollment.course.semester).to eq(Course.current_semester)
+            expect(user.courses).to contain_exactly(enrollment.course)
+        end
+
+        it "reuses an existing course with the same code and semester" do
+            Course.enroll(user, course_attrs)
+
+            expect { Course.enroll(other, course_attrs) }.not_to change(Course, :count)
+            expect(other.courses.first.users).to contain_exactly(user, other)
+        end
+
+        it "does not enroll the same user twice" do
+            Course.enroll(user, course_attrs)
+            second = Course.enroll(user, course_attrs)
+
+            expect(second).not_to be_persisted
+            expect(second.errors[:course_id]).to include("You have already added this course.")
+        end
+
+        it "returns an unsaved enrollment with errors for a blank name" do
+            enrollment = Course.enroll(user, course_attrs.merge(course_name: ""))
+
+            expect(enrollment).not_to be_persisted
+            expect(enrollment.course.errors[:course_name]).to include("can't be blank")
+        end
+    end
 end
