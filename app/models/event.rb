@@ -3,7 +3,8 @@ class Event < ApplicationRecord
 
     alias_attribute :start_time, :event_time
 
-    scope :this_week, -> { where(event_time: Time.current.all_week) }
+    scope :in_week, ->(date) { where(event_time: date.in_time_zone.all_week) }
+    scope :this_week, -> { in_week(Date.current) }
 
     validates :event_name, presence: true
     validates :end_time,

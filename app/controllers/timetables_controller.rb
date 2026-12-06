@@ -5,7 +5,7 @@ class TimetablesController < ApplicationController
 
     def show
         @date = parse_date(params[:date])
-        @events = @user.events.where(event_time: @date.in_time_zone.all_week).order(:event_time)
+        @events = @user.events.in_week(@date).order(:event_time)
     end
 
     private
@@ -19,7 +19,7 @@ class TimetablesController < ApplicationController
 
         redirect_to friends_path, alert: "You must be friends to view this timetable."
     end
-    
+
     def parse_date(value)
         value.present? ? Date.parse(value) : Date.current
     rescue ArgumentError

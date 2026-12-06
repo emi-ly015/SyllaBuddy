@@ -1,5 +1,7 @@
 class EventsController < ApplicationController
     before_action :authenticate_user!
+    before_action :set_event, only: %i[edit update]
+    before_action :require_owner, only: %i[edit update]
 
     def new
         @event = current_user.events.build
@@ -9,25 +11,17 @@ class EventsController < ApplicationController
         @event = current_user.events.build(event_params)
 
         if @event.save
-            redirect_to user_timetable_path(current_user, date: @event.start_time&.to_date),
-                notice: "Event was successfully added."
+            redirect_to timetable_path_for(@event), notice: "Event was successfully added."
         else
             render :new, status: 422
         end
     end
 
-    def edit
-        @event = Event.find(params[:id])
-        deny_access unless @event.user == current_user
-    end
+    def edit; end
 
     def update
-        @event = Event.find(params[:id])
-        return deny_access unless @event.user == current_user
-
         if @event.update(event_params)
-            redirect_to user_timetable_path(current_user, date: @event.start_time&.to_date),
-                notice: "Event was successfully updated."
+            redirect_to timetable_path_for(@event), notice: "Event was successfully updated."
         else
             render :edit, status: 422
         end
@@ -35,11 +29,21 @@ class EventsController < ApplicationController
 
     private
 
-    def event_params
-        params.require(:event).permit(:event_name, :event_type, :location, :start_time, :end_time)
+    def set_event
+        @event = Event.find(params[:id])
     end
 
-    def deny_access
+    def require_owner
+        return if @event.user == current_user
+
         redirect_to user_timetable_path(current_user), alert: "You are not allowed to change this event."
+    end
+
+    def timetable_path_for(event)
+        user_timetable_path(event.user, date: event.start_time&.to_date)
+    end
+
+    def event_params
+        params.require(:event).permit(:event_name, :event_type, :location, :start_time, :end_time)
     end
 end
