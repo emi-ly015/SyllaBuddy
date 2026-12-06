@@ -1,5 +1,7 @@
 <h1><%= @user.first_name %> <%= @user.last_name %>'s Timetable</h1>
-
+<% if @user == current_user %>
+    <p><%= link_to "Add Event", new_event_path %></p>
+<% end %>
 <% if @events.empty? %>
     <p>No events this week</p>
 <% else %>
