@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_214155) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_015645) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -72,10 +72,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_214155) do
     t.string "event_type"
     t.datetime "event_time"
     t.string "location"
-    t.string "notifications_enabled"
+    t.boolean "notifications_enabled", default: false, null: false
     t.string "notification_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "status", default: "active", null: false
   end
 
   create_table "friends", force: :cascade do |t|
@@ -84,6 +85,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_214155) do
     t.string "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "notification_type", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
   create_table "posts", force: :cascade do |t|
@@ -116,6 +127,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_214155) do
     t.string "encrypted_password"
     t.string "provider"
     t.string "uid"
+    t.string "tier", default: "free"
+    t.boolean "weekly_summaries_enabled", default: false, null: false
+    t.boolean "message_email_notifications_enabled", default: false, null: false
     t.index "LOWER(email)", name: "index_users_on_lower_email", unique: true
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
@@ -125,6 +139,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_214155) do
   add_foreign_key "chat_messages", "users"
   add_foreign_key "comments", "posts"
   add_foreign_key "comments", "users"
+  add_foreign_key "notifications", "users"
   add_foreign_key "posts", "users"
   add_foreign_key "syllabi", "courses"
   add_foreign_key "syllabi", "users"

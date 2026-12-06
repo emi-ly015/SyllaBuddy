@@ -5,7 +5,15 @@ class User < ApplicationRecord
         :omniauthable,
         omniauth_providers: [ :google_oauth2, :github ]
 
+    has_many :notifications
+
+    validates :tier, inclusion: { in: %w[free pro] }
+
     validate :password_byte_length
+
+    def can?(feature)
+        PLAN_LIMITS.fetch(tier.to_s.to_sym, {}).fetch(feature, false)
+    end
 
     def self.find_or_create_from_omniauth(auth)
         validate_oauth_identity!(auth)
