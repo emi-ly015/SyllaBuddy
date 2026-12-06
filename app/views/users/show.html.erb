@@ -1,5 +1,11 @@
 <h1><%= @user.first_name %> <%= @user.last_name %></h1>
 
-<% unless @user == current_user %>
-    <%= button_to "Add Friend", friends_path, params: { friend_id: @user.id } %>
+<% if @user != current_user %>
+    <% if current_user.friends_with?(@user) %>
+        <p>Friends</p>
+    <% elsif Friend.between(current_user.id, @user.id).exists? %>
+        <p>Request Pending</p>
+    <% else %>
+        <%= button_to "Add Friend", friends_path, params: { friend_id: @user.id } %>
+    <% end %>
 <% end %>
