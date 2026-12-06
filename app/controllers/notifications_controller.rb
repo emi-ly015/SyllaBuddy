@@ -1,5 +1,5 @@
 class NotificationsController < ApplicationController
-    before_action :require_signed_in_user
+    before_action :authenticate_user!
 
     def settings
         @user = current_user
