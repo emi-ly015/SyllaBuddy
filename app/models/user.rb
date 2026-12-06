@@ -91,9 +91,9 @@ class User < ApplicationRecord
     end
 
     def friends_with?(other_user)
-        friends.exists?(other_user.id)
+        Friend.active.between(id, other_user.id).exists?
     end
-    
+
     private
 
     def password_byte_length
