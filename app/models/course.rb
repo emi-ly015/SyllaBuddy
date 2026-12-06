@@ -1,5 +1,6 @@
 class Course < ApplicationRecord
     SEASONS = { 1..5 => "Spring", 6..8 => "Summer", 9..12 => "Fall" }.freeze
+    scope :in_semester, ->(semester) { where(semester: semester) }
 
     has_many :enrollments, dependent: :destroy
     has_many :users, through: :enrollments
@@ -10,5 +11,17 @@ class Course < ApplicationRecord
     def self.current_semester(date = Date.current)
         season = SEASONS.find { |months, _| months.cover?(date.month) }.last
         "#{season} #{date.year}"
+    
+    end
+
+    def self.enroll(user, attrs)
+        course = find_or_initialize_by(course_code: attrs[:course_code], semester: current_semester)
+        course.assign_attributes(attrs.slice(:course_name, :subject, :timings)) if course.new_record?
+
+        enrollment = Enrollment.new(user: user, course: course)
+        return enrollment unless course.save
+
+        enrollment.save
+        enrollment
     end
 end

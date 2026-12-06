@@ -1,0 +1,17 @@
+<h1>My courses</h1>
+
+<p><%= link_to "Add Course", new_course_path %></p>
+
+<% if @courses.empty? %>
+    <p>No courses this semester.</p>
+<% end %>
+
+<div id="course_list">
+    <% @courses.each do |course| %>
+        <div class="course">
+            <strong><%= course.course_name %></strong> (<%= course.course_code %>)
+            <%= course.subject %> | <%= course.semester %>
+            <% if course.timings.present? %> | <%= course.timings %><% end %>
+        </div>
+    <% end %>
+</div>

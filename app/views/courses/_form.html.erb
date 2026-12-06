@@ -1,0 +1,17 @@
+<%= form_with model: course do |f| %>
+    <% messages = course.errors.full_messages + (enrollment_errors ? enrollment_errors.messages.values.flatten : []) %>
+    <% if messages.any? %>
+        <div id="error_explanation" role="alert">
+            <% messages.each do |message| %>
+                <p><%= message %><%= "." unless message.end_with?(".") %></p>
+            <% end %>
+        </div>
+    <% end %>
+
+    <div><%= f.label :course_name, "Course name" %> <%= f.text_field :course_name %></div>
+    <div><%= f.label :course_code, "Course code" %> <%= f.text_field :course_code %></div>
+    <div><%= f.label :subject, "Subject" %> <%= f.text_field :subject %></div>
+    <div><%= f.label :timings, "Timings" %> <%= f.text_field :timings %></div>
+
+    <%= f.submit(course.persisted? ? "Update Course" : "Save Course") %>
+<% end %>
