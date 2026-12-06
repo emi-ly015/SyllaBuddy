@@ -5,6 +5,7 @@
     <% @friends.each do |friend| %>
         <div class="friend-row">
             <%= friend.first_name %> <%= friend.last_name %>
+            <%= link_to "View Timetable", user_timetable_path(friend) %>
             <%= button_to "Remove", friend_path(friend), method: :delete,
                 form: { data: { turbo_confirm: "Remove #{friend.first_name} #{friend.last_name} as a friend?" } } %>
         </div>

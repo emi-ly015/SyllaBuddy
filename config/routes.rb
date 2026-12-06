@@ -21,7 +21,9 @@ Rails.application.routes.draw do
   resources :events
   resources :friends
   resources :courses
-  resources :users
+  resources :users do
+    resource :timetable, only: :show
+  end
 
   devise_scope :user do
     get "register", to: "registrations#new", as: :new_user_registration
