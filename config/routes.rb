@@ -1,4 +1,11 @@
 Rails.application.routes.draw do
+
+  devise_for :users, only: [ :sessions,  :omniauth_callbacks ],
+      controllers: {
+        registrations: "registrations",
+        omniauth_callbacks: "omniauth_callbacks"
+      }
+      
   resources :posts do
     resources :comments
   end
@@ -15,12 +22,7 @@ Rails.application.routes.draw do
   resources :courses
   resources :users
 
-    devise_for :users,
-      only: [ :omniauth_callbacks ],
-      controllers: {
-        registrations: "registrations",
-        omniauth_callbacks: "omniauth_callbacks"
-      }
+  
 
   devise_scope :user do
     get "register", to: "registrations#new", as: :new_user_registration
