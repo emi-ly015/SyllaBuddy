@@ -49,4 +49,66 @@ RSpec.describe "Friends", type: :request do
             end
         end
     end
+
+    let(:carol) { User.create!(first_name: "User", last_name: "3", email: "user3@nyu.edu", password: "password123") }
+
+    describe "GET /friends" do
+        before { sign_in alice }
+
+        it "lists active friends and incoming requests separately" do
+            Friend.create!(user: bob, friend: alice, status: "active")
+            Friend.create!(user: carol, friend: alice)
+
+            get friends_path
+
+            expect(response).to have_http_status(:ok)
+            expect(response.body).to include("friends_list", "incoming_requests_list")
+            expect(response.body).to include("User 2", "User 3")
+        end
+
+        it "redirects to sign in when signed out" do
+            sign_out alice
+            get friends_path
+
+            expect(response).to redirect_to(new_user_session_path)
+        end
+    end
+
+    describe "PATCH /friends/:id" do
+        context "as the recipient" do
+            before { sign_in alice }
+
+            it "activates a pending request" do
+                friendship = Friend.create!(user: bob, friend: alice)
+
+                patch friend_path(friendship)
+
+                expect(friendship.reload.status).to eq("active")
+                expect(response).to redirect_to(friends_path)
+            end
+        end
+
+        context "as someone other than the recipient" do
+            it "refuses and leaves the request pending" do
+                friendship = Friend.create!(user: bob, friend: carol)
+                sign_in alice
+
+                patch friend_path(friendship)
+
+                expect(friendship.reload.status).to eq("pending")
+                expect(flash[:alert]).to eq("You are not allowed to respond to this request.")
+            end
+        end
+
+        context "when the request no longer exists" do
+            it "shows that it is unavailable" do
+                sign_in alice
+
+                patch friend_path(id: 0)
+
+                expect(flash[:alert]).to eq("This request is no longer available.")
+            end
+        end
+    end
+
 end
