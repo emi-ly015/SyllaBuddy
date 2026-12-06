@@ -7,4 +7,14 @@ class NotificationMailer < ApplicationMailer
             subject: "Reminder: #{@event.event_name}"
         )
     end
+
+    def weekly_summary(user, events)
+        @user = user
+        @events = events
+
+        mail(
+            to: @user.email,
+            subject: "Weekly Schedule Summary"
+        )
+    end
 end

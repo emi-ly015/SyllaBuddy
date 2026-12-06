@@ -15,6 +15,13 @@ Rails.application.routes.draw do
   resources :courses
   resources :users
 
+  get "notifications/settings",
+    to: "notifications#settings",
+    as: "notifications_settings"
+
+  patch "notifications/settings",
+    to: "notifications#update"
+
     devise_for :users,
       only: [ :omniauth_callbacks ],
       controllers: {

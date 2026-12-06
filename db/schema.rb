@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_033847) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_051810) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -98,7 +98,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_033847) do
     t.datetime "updated_at", null: false
     t.bigint "event_id"
     t.datetime "scheduled_event_time"
+    t.date "summary_week_start"
     t.index ["user_id", "notification_type", "event_id", "scheduled_event_time"], name: "index_notifications_on_event_occurrence", unique: true
+    t.index ["user_id", "notification_type", "summary_week_start"], name: "index_notifications_on_summary_week", unique: true
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 

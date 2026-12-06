@@ -33,7 +33,7 @@ RSpec.describe 'Notification settings', type: :request do
             sign_in user
             get '/notifications/settings'
 
-            expect(response.body).to include('Enabled weekly schedule summaries')
+            expect(response.body).to include('Enable weekly schedule summaries')
         end
 
         it 'indicates that weekly summaries require Pro for a Free user' do
@@ -82,7 +82,7 @@ RSpec.describe 'Notification settings', type: :request do
             expect(response).to redirect_to('/notifications/settings')
 
             expect(
-                user.relod.weekly_summaries_enabled
+                user.reload.weekly_summaries_enabled
             ).to be false
         end
 

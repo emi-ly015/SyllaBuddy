@@ -16,6 +16,15 @@ class User < ApplicationRecord
         PLAN_LIMITS.fetch(tier.to_s.to_sym, {}).fetch(feature, false)
     end
 
+    def events_for_week(week_start)
+        week_end = week_start + 7.days
+
+        events.where(
+            status: "active",
+            event_time: week_start.beginning_of_day...week_end.beginning_of_day
+        ).order(:event_time)
+    end
+
     def self.find_or_create_from_omniauth(auth)
         validate_oauth_identity!(auth)
 
