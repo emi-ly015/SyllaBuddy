@@ -7,7 +7,7 @@ class User < ApplicationRecord
 
     has_many :notifications
 
-    validates :tier, inclusion: { in: %w[free pro] }
+    validates :tier, inclusion: { in: PLAN_LIMITS.keys.map(&:to_s) }
 
     validate :password_byte_length
 

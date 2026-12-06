@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe 'Notification model', type: :model do
+RSpec.describe Notification, type: :model do
     let(:user) do
         User.create!(
             email: 'student@nyu.edu',
@@ -9,7 +9,7 @@ RSpec.describe 'Notification model', type: :model do
     end
 
     let(:notification) do
-        Notification.new(
+        described_class.new(
             user: user,
             notification_type: 'event_reminder'
         )
@@ -17,7 +17,7 @@ RSpec.describe 'Notification model', type: :model do
 
     describe 'associations' do
         it 'belongs to a user' do
-            association = Notification.reflect_on_association(:user)
+            association = described_class.reflect_on_association(:user)
 
             expect(association.macro).to eq(:belongs_to)
         end
