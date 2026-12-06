@@ -102,6 +102,21 @@ RSpec.describe "Events", type: :request do
                 expect(flash[:alert]).to eq("You are not allowed to change this event.")
             end
         end
+
+        describe "GET /events/:id" do
+            it "shows my event with an Invite Friend link" do
+                get event_path(create_event(alice))
+
+                expect(response).to have_http_status(:ok)
+                expect(response.body).to include("Study Group", "Invite Friend")
+            end
+
+            it "denies access to another student's event" do
+                get event_path(create_event(bob, "Private Meeting"))
+
+                expect(response).to redirect_to(user_timetable_path(alice))
+            end
+        end
     end
 
     context "when signed out" do
