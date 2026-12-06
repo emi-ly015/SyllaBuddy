@@ -1,5 +1,4 @@
 Rails.application.routes.draw do
-
   # Devise routes must come before `resources :users`, otherwise
   # /users/sign_in is matched as /users/:id and sent to users#show.
   devise_for :users, only: [ :sessions,  :omniauth_callbacks ],
@@ -23,8 +22,6 @@ Rails.application.routes.draw do
   resources :friends
   resources :courses
   resources :users
-
-  
 
   devise_scope :user do
     get "register", to: "registrations#new", as: :new_user_registration
