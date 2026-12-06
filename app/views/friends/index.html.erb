@@ -5,6 +5,8 @@
     <% @friends.each do |friend| %>
         <div class="friend-row">
             <%= friend.first_name %> <%= friend.last_name %>
+            <%= button_to "Remove", friend_path(friend), method: :delete,
+                form: { data: { turbo_confirm: "Remove #{friend.first_name} #{friend.last_name} as a friend?" } } %>
         </div>
     <% end %>
 </div>
@@ -15,6 +17,7 @@
         <div class="friend-row">
             <%= request.user.first_name %> <%= request.user.last_name %>
             <%= button_to "Accept", friend_path(request), method: :patch %>
+            <%= button_to "Decline", friend_path(request.user), method: :delete %>
         </div>
     <% end %>
 </div>
@@ -24,6 +27,7 @@
     <% @sent_requests.each do |request| %>
         <div class="friend-row">
             <%= request.friend.first_name %> <%= request.friend.last_name %>
+            <%= button_to "Cancel request", friend_path(request.friend), method: :delete %>
         </div>
     <% end %>
 </div>

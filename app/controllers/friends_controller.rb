@@ -3,6 +3,7 @@ class FriendsController < ApplicationController
     before_action :set_recipient, only: :create
     before_action :set_friend_request, only: %i[update]
     before_action :require_recipient, only: %i[update]
+    before_action :set_other_student, only: :destroy
 
     def create
         friendship = current_user.sent_requests.build(friend: @recipient)
@@ -25,7 +26,22 @@ class FriendsController < ApplicationController
         redirect_to friends_path, notice: "You are now friends with #{full_name(@friend_request.user)}."
     end
 
+    def destroy
+        friendship = Friend.between(current_user.id, @other_student.id).first
+
+        if friendship.nil?
+            redirect_to friends_path, alert: "You are not friends with #{full_name(@other_student)}."
+        else
+            friendship.destroy
+            redirect_to friends_path, notice: "You are no longer friends with #{full_name(@other_student)}."
+        end
+    end
+
     private
+
+    def set_other_student
+        @other_student = User.find(params[:id])
+    end
 
     def set_friend_request
         @friend_request = Friend.find_by(id: params[:id])
