@@ -6,13 +6,8 @@ class Event < ApplicationRecord
     scope :this_week, -> { where(event_time: Time.current.all_week) }
 
     validates :event_name, presence: true
-    validate :end_time_after_start_time
-
-    private
-
-    def end_time_after_start_time
-        return if end_time.blank? || start_time.blank?
-
-        errors.add(:end_time, "must be after start time") unless end_time > start_time
-    end
+    validates :end_time,
+        comparison: { greater_than: :start_time, message: "must be after start time" },
+        allow_nil: true,
+        if: -> { start_time.present? }
 end
