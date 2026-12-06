@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_051123) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_224823) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -88,6 +88,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_051123) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "google_calendar_connections", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "google_account_email", null: false
+    t.text "access_token", null: false
+    t.text "refresh_token", null: false
+    t.datetime "token_expires_at", null: false
+    t.string "sync_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_google_calendar_connections_on_user_id", unique: true
+  end
+
   create_table "posts", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "title"
@@ -128,6 +140,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_051123) do
   add_foreign_key "comments", "posts"
   add_foreign_key "comments", "users"
   add_foreign_key "events", "users"
+  add_foreign_key "google_calendar_connections", "users"
   add_foreign_key "posts", "users"
   add_foreign_key "syllabi", "courses"
   add_foreign_key "syllabi", "users"

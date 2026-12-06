@@ -85,6 +85,7 @@ class User < ApplicationRecord
     has_many :sent_requests, class_name: "Friend", foreign_key: :user_id, dependent: :destroy
     has_many :received_requests, class_name: "Friend", foreign_key: :friend_id, dependent: :destroy
     has_many :events, dependent: :destroy
+    has_one :google_calendar_connection, dependent: :destroy
 
     def friends
         User.where(id: Friend.active.where(user_id: id).select(:friend_id))

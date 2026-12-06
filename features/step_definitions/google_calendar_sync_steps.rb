@@ -100,10 +100,26 @@ end
 
 When('I visit the Google Calendar connection page') do
   visit new_google_calendar_connection_path
+  unless GoogleCalendarConnection.exists?(user: @user)
+        page.driver.options[:follow_redirects] = false
+    end
 end
 
 Then('I should be redirected to the Google authorization page') do
-  expect(page.current_url).to include("accounts.google.com")
+  expect(page.status_code).to eq(302)
+
+    authorization_url = URI.parse(page.response_headers.fetch('location'))
+
+    expect(authorization_url.scheme).to eq('https')
+    expect(authorization_url.host).to eq('accounts.google.com')
+
+    @oauth_state = URI.decode_www_form(
+        authorization_url.query
+    ).to_h.fetch('state')
+
+    expect(@oauth_state).not_to be_empty
+
+    page.driver.options[:follow_redirects] = true
 end
 
 When('I grant SyllaBuddy permission to access my Google Calendar') do
@@ -111,7 +127,14 @@ When('I grant SyllaBuddy permission to access my Google Calendar') do
 end
 
 Then('I should be redirected back to SyllaBuddy') do
-  expect(page).to have_current_path(user_timetable_path(@user))
+  expected_path =
+        if GoogleCalendarConnection.exists?(user: @user)
+            google_calendar_connection_path
+        else
+            new_google_calendar_connection_path
+        end
+
+    expect(page).to have_current_path(expected_path)
 end
 
 Then('my Google Calendar account should be successfully connected to SyllaBuddy') do
