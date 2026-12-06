@@ -1,5 +1,7 @@
 class CoursesController < ApplicationController
     before_action :authenticate_user!
+    before_action :set_course, only: %i[edit update destroy]
+    before_action :require_current_semester, only: %i[edit update destroy]
 
     def index
         @courses = current_user.courses_in(Course.current_semester)
@@ -21,17 +23,9 @@ class CoursesController < ApplicationController
         end
     end
 
-    def edit
-        @course = current_user.courses.find_by(id: params[:id])
-        return redirect_to(courses_path, alert: "Course not found.") if @course.nil?
-        return redirect_to(courses_path, alert: "Courses from previous semesters cannot be changed.") unless @course.current?
-    end
+    def edit; end
 
     def update
-        @course = current_user.courses.find_by(id: params[:id])
-        return redirect_to(courses_path, alert: "Course not found.") if @course.nil?
-        return redirect_to(courses_path, alert: "Courses from previous semesters cannot be changed.") unless @course.current?
-
         if @course.update(course_params)
             redirect_to courses_path, notice: "Course was successfully updated."
         else
@@ -40,11 +34,7 @@ class CoursesController < ApplicationController
     end
 
     def destroy
-        course = current_user.courses.find_by(id: params[:id])
-        return redirect_to(courses_path, alert: "Course not found.") if course.nil?
-        return redirect_to(courses_path, alert: "Courses from previous semesters cannot be changed.") unless course.current?
-
-        current_user.enrollments.find_by!(course: course).destroy
+        current_user.enrollments.find_by!(course: @course).destroy
         redirect_to courses_path, notice: "Course was removed from your list."
     end
 
@@ -52,5 +42,16 @@ class CoursesController < ApplicationController
 
     def course_params
         params.require(:course).permit(:course_name, :course_code, :subject, :timings)
+    end
+
+    def set_course
+        @course = current_user.courses.find_by(id: params[:id])
+        redirect_to courses_path, alert: "Course not found." if @course.nil?
+    end
+
+    def require_current_semester
+        return if @course.current?
+
+        redirect_to courses_path, alert: "Courses from previous semesters cannot be changed."
     end
 end
