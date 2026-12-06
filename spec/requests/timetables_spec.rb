@@ -107,6 +107,17 @@ RSpec.describe "Timetables", type: :request do
 
                 expect(response.body).not_to include("Group Project")
             end
+
+            it "keeps an accepted meeting after the sender deletes the original" do
+                Friend.create!(user: alice, friend: bob, status: "active")
+                event = Event.create!(user: bob, event_name: "Group Project", event_type: "personal", event_time: this_week)
+                MeetingInvitation.create!(event: event, sender: bob, recipient: alice).respond("accepted")
+
+                event.destroy
+                get user_timetable_path(alice)
+
+                expect(response.body).to include("Group Project")
+            end
         end
 
         context "when signed out" do

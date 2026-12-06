@@ -113,4 +113,13 @@ Feature: Interactive Timetable & Meeting Scheduling
     Given "User 2" owns the event "Private Meeting"
     When I try to delete the event "Private Meeting"
     Then the page should show "You are not allowed to change this event."
+  
+  Scenario: Accepted meetings stay after the original event is deleted
+    Given "User 2" owns the event "Group Project"
+    And "User 2" is a friend of "User 1"
+    And "User 2" has invited "User 1" to the event "Group Project"
+    And I open my invitations
+    And I click "Accept" on the invitation for "Group Project"
+    When "User 2" deletes the event "Group Project"
+    Then my timetable should show "Group Project"
 

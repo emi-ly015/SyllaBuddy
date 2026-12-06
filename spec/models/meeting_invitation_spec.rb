@@ -62,4 +62,35 @@ RSpec.describe MeetingInvitation, type: :model do
             expect(MeetingInvitation.accepted).to contain_exactly(accepted)
         end
     end
+
+    describe "#respond" do
+        let(:invitation) { MeetingInvitation.create!(event: event, sender: alice, recipient: bob) }
+
+        it "gives the recipient their own copy of the event when accepted" do
+            expect { invitation.respond("accepted") }.to change(bob.events, :count).by(1)
+
+            copy = bob.events.last
+            expect(copy.event_name).to eq("Study Group")
+            expect(copy.start_time).to eq(event.start_time)
+            expect(copy.end_time).to eq(event.end_time)
+        end
+
+        it "keeps the copy after the original event is deleted" do
+            invitation.respond("accepted")
+
+            event.destroy
+
+            expect(bob.events.pluck(:event_name)).to include("Study Group")
+        end
+
+        it "does not copy anything when declined" do
+            expect { invitation.respond("declined") }.not_to change(Event, :count)
+        end
+
+        it "does not copy twice when the invitation was already answered" do
+            invitation.respond("accepted")
+
+            expect { invitation.respond("accepted") }.not_to change(Event, :count)
+        end
+    end
 end
