@@ -6,6 +6,7 @@ class User < ApplicationRecord
         omniauth_providers: [ :google_oauth2, :github ]
 
     has_many :notifications
+    has_many :events
 
     validates :tier, inclusion: { in: PLAN_LIMITS.keys.map(&:to_s) }
 
