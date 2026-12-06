@@ -49,7 +49,7 @@ Then("the page should show {string}") do |text|
 end
 
 Given("{string} owns the event {string}") do |name, title|
-  start = Time.zone.local(2026, 12, 1, 10)
+  start = Time.current.beginning_of_week + 1.day + 10.hours
   Event.create!(user: find_user(name), event_name: title,
                 start_time: start, end_time: start + 1.hour)
 end

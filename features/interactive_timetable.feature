@@ -1,4 +1,3 @@
-@wip
 Feature: Interactive Timetable & Meeting Scheduling
   As a student
   I want to manage my timetable and invite friends to meetings
