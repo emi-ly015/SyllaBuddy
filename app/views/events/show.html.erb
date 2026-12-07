@@ -1,0 +1,9 @@
+<h1><%= @event.event_name %></h1>
+<% if @event.location.present? %><p>Location: <%= @event.location %></p><% end %>
+<p><%= l(@event.start_time, format: :short) if @event.start_time %></p>
+
+<p><%= link_to "Invite Friend", new_meeting_invitation_path(event_id: @event.id) %></p>
+<p><%= link_to "Edit Event", edit_event_path(@event) %></p>
+<p><%= link_to "Back to timetable", user_timetable_path(current_user) %></p>
+<%= button_to "Delete Event", event_path(@event), method: :delete,
+    form: { data: { turbo_confirm: "Delete #{@event.event_name}?" } } %>

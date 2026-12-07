@@ -108,6 +108,7 @@ class User < ApplicationRecord
     has_many :sent_requests, class_name: "Friend", foreign_key: :user_id, dependent: :destroy
     has_many :received_requests, class_name: "Friend", foreign_key: :friend_id, dependent: :destroy
     has_many :events, dependent: :destroy
+    has_many :received_invitations, class_name: "MeetingInvitation", foreign_key: :recipient_id, dependent: :destroy
 
     def friends
         User.where(id: Friend.active.where(user_id: id).select(:friend_id))
@@ -133,6 +134,15 @@ class User < ApplicationRecord
 
     def can_view_timetable_of?(other_user)
         self == other_user || friends_with?(other_user)
+    end
+
+    def full_name
+        "#{first_name} #{last_name}"
+    end
+
+    def timetable_events
+        Event.where(user_id: id)
+             .or(Event.where(id: MeetingInvitation.accepted.where(recipient_id: id).select(:event_id)))
     end
 
     private

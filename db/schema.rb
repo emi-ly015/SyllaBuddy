@@ -78,6 +78,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_202939) do
     t.datetime "updated_at", null: false
     t.string "status", default: "active", null: false
     t.integer "user_id", null: false
+    t.datetime "end_time"
     t.index ["user_id"], name: "index_events_on_user_id"
   end
 
@@ -87,6 +88,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_202939) do
     t.string "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "meeting_invitations", force: :cascade do |t|
+    t.integer "event_id", null: false
+    t.integer "sender_id", null: false
+    t.integer "recipient_id", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "recipient_id"], name: "index_meeting_invitations_on_event_id_and_recipient_id", unique: true
+    t.index ["event_id"], name: "index_meeting_invitations_on_event_id"
+    t.index ["recipient_id"], name: "index_meeting_invitations_on_recipient_id"
+    t.index ["sender_id"], name: "index_meeting_invitations_on_sender_id"
   end
 
   create_table "notifications", force: :cascade do |t|
@@ -159,6 +173,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_202939) do
   add_foreign_key "comments", "posts"
   add_foreign_key "comments", "users"
   add_foreign_key "events", "users"
+  add_foreign_key "meeting_invitations", "events"
+  add_foreign_key "meeting_invitations", "users", column: "recipient_id"
+  add_foreign_key "meeting_invitations", "users", column: "sender_id"
   add_foreign_key "notifications", "users"
   add_foreign_key "posts", "users"
   add_foreign_key "private_messages", "users", column: "recipient_id"
