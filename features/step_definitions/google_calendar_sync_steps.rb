@@ -48,9 +48,14 @@ Then('the event should not be synchronized to Google Calendar') do
 end
 
 Given('the event has already been synchronized with Google Calendar') do
-  @synced_event = @fake_google_calendar.create_event(summary: @event.event_name,
-    start_time: @event.event_time, location: @event.location)
-    @event.update!(google_calendar_event_id: @synced_event[:id])
+  @synced_event = @fake_google_calendar.create_event(
+    summary: @event.event_name,
+    start_time: @event.event_time,
+    end_time: @event.end_time,
+    location: @event.location
+  )
+
+  @event.update!(google_calendar_event_id: @synced_event[:id])
 end
 
 Then('no duplicate event should be created in Google Calendar') do

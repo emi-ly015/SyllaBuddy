@@ -43,11 +43,40 @@ class FakeGoogleCalendarClient
       Google::Apis::CalendarV3::Event.new(id: event[:id])
   end
 
-  def create_event(summary:, start_time:, location:)
-    event = { id: "fake_google_event_#{@next_id}", summary: summary,
-        start_time: start_time, location: location }
+  def list_events(calendar_id, show_deleted: true, sync_token: nil, page_token: nil)
+    google_events = @events.map do |event|
+      Google::Apis::CalendarV3::Event.new(
+        id: event[:id],
+        summary: event[:summary],
+        start: Google::Apis::CalendarV3::EventDateTime.new(
+          date_time: event[:start_time].iso8601
+        ),
+        end: Google::Apis::CalendarV3::EventDateTime.new(
+          date_time: event[:end_time].iso8601
+        ),
+        location: event[:location],
+        status: 'confirmed'
+      )
+    end
+
+    Google::Apis::CalendarV3::Events.new(
+      items: google_events,
+      next_sync_token: 'fake_sync_token'
+    )
+  end
+
+   def create_event(summary:, start_time:, location:, end_time: nil)
+    event = {
+      id: "fake_google_event_#{@next_id}",
+      summary: summary,
+      start_time: start_time,
+      end_time: end_time || start_time + GoogleCalendarService::DEFAULT_EVENT_DURATION,
+      location: location
+    }
+
     @events << event
     @next_id += 1
+
     event
   end
 
@@ -57,8 +86,16 @@ class FakeGoogleCalendarClient
 
   def update_event(event_id, changes)
     event = find_event(event_id)
-    raise "Google Calendar event not found" unless event
+
+    raise 'Google Calendar event not found' unless event
+
+    if changes.key?(:start_time) && !changes.key?(:end_time)
+      duration = event[:end_time] - event[:start_time]
+      changes = changes.merge(end_time: changes[:start_time] + duration)
+    end
+
     event.merge!(changes)
+
     event
   end
 end

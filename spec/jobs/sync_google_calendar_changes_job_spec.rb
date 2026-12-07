@@ -145,9 +145,8 @@ RSpec.describe 'SyncGoogleCalendarChangesJob', type: :job do
 
             original_attributes = event.reload.attributes
 
-            travel 1.minute do
-                SyncGoogleCalendarChangesJob.perform_now(connection)
-            end
+            travel 1.minute
+            SyncGoogleCalendarChangesJob.perform_now(connection)
 
             expect(event.reload.attributes).to eq(original_attributes)
         end

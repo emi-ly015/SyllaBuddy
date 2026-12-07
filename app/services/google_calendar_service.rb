@@ -37,6 +37,18 @@ class GoogleCalendarService
         raise Error, 'Unable to synchronize event with Google Calendar'
     end
 
+    def fetch_changes
+        authorize_calendar_client
+        retrieve_changes(@connection.sync_token)
+    rescue GoogleCalendarOauthService::Error,
+            Google::Apis::Error,
+            Timeout::Error,
+            SocketError,
+            SystemCallError,
+            OpenSSL::SSL::SSLError
+        raise Error, 'Unable to retrieve Google Calendar changes'
+    end
+
     private
     def build_oauth_service
         # without configured credentials, the outbound cucumber scenarios could encounter a KeyError before reaching the simulated google cal api
@@ -62,6 +74,30 @@ class GoogleCalendarService
     def authorize_calendar_client
         access_token = @oauth_service.refresh_access_token(@connection)
         @calendar_client.authorization.access_token = access_token
+    end
+
+    def retrieve_changes(sync_token)
+        events = []
+        options = { show_deleted: true }
+
+        if sync_token.present?
+            options[:sync_token] = sync_token
+        end
+
+        loop do
+            response = @calendar_client.list_events(CALENDAR_ID, **options)
+            events.concat(response.items || [])
+
+            if response.next_page_token.blank?
+                return {events: events, next_sync_token: response.next_sync_token}
+            end
+
+            options[:page_token] = response.next_page_token
+        end
+        rescue Google::Apis::ClientError => error
+            raise unless error.status_code == 410 && sync_token.present?
+
+        retrieve_changes(nil)
     end
 
     def google_event_identifier(event)
