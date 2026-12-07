@@ -20,6 +20,12 @@ RSpec.describe User, "friendships", type: :model do
     end
   end
 
+  describe "#full_name" do
+    it "joins first and last name" do
+      expect(alice.full_name).to eq("User 1")
+    end
+  end
+
   describe "#friends_with?" do
     it "is true for an active friend" do
       Friend.create!(user: alice, friend: bob, status: "active")

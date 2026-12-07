@@ -23,6 +23,7 @@ Rails.application.routes.draw do
     only: [ :new, :create, :show ],
     controller: "google_calendar_connections"
   get "google_calendar/callback", to: "google_calendar_connections#callback", as: :google_calendar_callback
+  resources :meeting_invitations, only: %i[index new create update]
   resources :friends
   resources :courses
 
