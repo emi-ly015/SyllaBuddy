@@ -2,6 +2,10 @@
 
 <%= render "academic_information", user: @user %>
 
+<% if @user == current_user %>
+    <%= link_to "Edit Profile", edit_user_path(@user) %>
+<% end %>
+
 <% case current_user.friendship_status_with(@user) %>
 <% when :friends %>
     <p>Friends</p>
