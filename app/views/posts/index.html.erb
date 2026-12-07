@@ -5,11 +5,5 @@
 <% if @posts.empty? %>
   <p>No posts available</p>
 <% else %>
-  <% @posts.each do |post| %>
-    <article>
-      <h3><%= post.user.full_name %></h3>
-      <p><%= post.content %></p>
-      <span><%= post.visibility %></span>
-    </article>
-  <% end %>
+  <%= render @posts %>
 <% end %>
