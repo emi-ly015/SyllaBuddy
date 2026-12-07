@@ -129,7 +129,9 @@ class User < ApplicationRecord
     end
 
     def ai_messages_left
-        used = assistant_requests.where(status: "answered", created_at: Time.current.all_month).count
+        month = Time.current.all_month
+        used = chat_messages.where(sender: "student", status: "answered", created_at: month).count +
+            assistant_requests.where(status: "answered", created_at: month).count
         PLAN_LIMITS.fetch(tier.to_sym).fetch(:ai_messages) - used
     end
 
@@ -138,12 +140,11 @@ class User < ApplicationRecord
     end
 
     def chatbot_messages_left
-        used = chat_messages.where(sender: "student", status: "answered", created_at: Time.current.all_month).count
-        PLAN_LIMITS.fetch(tier.to_sym).fetch(:chatbot_messages) - used
+        ai_messages_left
     end
 
     def can_send_chatbot_message?
-        chatbot_messages_left > 0
+        can_send_ai_message?
     end
 
     def limit_resets_on
