@@ -110,4 +110,9 @@ When("I try to delete the event {string}") do |title|
   page.driver.submit :delete, event_path(find_event(title)), {}
 end
 
+Given("{string} owns the event {string} from {string} to {string}") do |name, title, from, to|
+  Event.create!(user: find_user(name), event_name: title,
+                start_time: Time.zone.parse(from), end_time: Time.zone.parse(to))
+end
+
 

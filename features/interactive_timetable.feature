@@ -123,3 +123,35 @@ Feature: Interactive Timetable & Meeting Scheduling
     When "User 2" deletes the event "Group Project"
     Then my timetable should show "Group Project"
 
+    Scenario: Add an event with a location
+    Given I open my timetable
+    When I follow the "Add Event" link
+    And I set the event "Event name" to "Study Group"
+    And I set the event "Start time" to "2026-12-01 10:00"
+    And I set the event "End time" to "2026-12-01 11:00"
+    And I set the event "Location" to "Room 301"
+    And I click the "Save Event" button
+    Then the page should show "Event was successfully added."
+    And the page should show "Room 301"
+
+  Scenario: A new event that overlaps an existing one is still saved
+    Given "User 1" owns the event "Study Group" from "2026-12-01 10:00" to "2026-12-01 11:00"
+    And I open my timetable
+    When I follow the "Add Event" link
+    And I set the event "Event name" to "Lab"
+    And I set the event "Start time" to "2026-12-01 10:30"
+    And I set the event "End time" to "2026-12-01 11:30"
+    And I click the "Save Event" button
+    Then the page should show "Event was successfully added."
+    And the page should show "This event overlaps with Study Group."
+    And the page should show "Lab"
+
+  Scenario: Accepting an invitation that overlaps an event I already have
+    Given "User 1" owns the event "Study Group" from "2026-12-01 10:00" to "2026-12-01 11:00"
+    And "User 2" owns the event "Group Project" from "2026-12-01 10:30" to "2026-12-01 11:30"
+    And "User 2" is a friend of "User 1"
+    And "User 2" has invited "User 1" to the event "Group Project"
+    And I open my invitations
+    When I click "Accept" on the invitation for "Group Project"
+    Then the page should show "This event overlaps with Study Group."
+

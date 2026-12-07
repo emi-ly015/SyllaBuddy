@@ -119,6 +119,16 @@ RSpec.describe "MeetingInvitations", type: :request do
                 expect(response).to redirect_to(meeting_invitations_path)
             end
 
+            it "accepts an overlapping invitation and mentions the overlap" do
+                Event.create!(user: bob, event_name: "Bob Lab", start_time: start_at + 30.minutes,
+                              end_time: start_at + 90.minutes)
+
+                patch meeting_invitation_path(invitation), params: { response: "accepted" }
+
+                expect(invitation.reload.status).to eq("accepted")
+                expect(flash[:notice]).to include("This event overlaps with Bob Lab.")
+            end
+
             it "declines an invitation" do
                 patch meeting_invitation_path(invitation), params: { response: "declined" }
 

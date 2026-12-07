@@ -145,6 +145,59 @@ RSpec.describe "Events", type: :request do
                 expect { delete event_path(event) }.to change(MeetingInvitation, :count).by(-1)
             end
         end
+
+        describe "location" do
+            it "saves the optional location" do
+                post events_path, params: { event: valid_params[:event].merge(location: "Room 301") }
+
+                expect(Event.last.location).to eq("Room 301")
+            end
+
+            it "saves an event without a location" do
+                post events_path, params: valid_params
+
+                expect(Event.last.location).to be_blank
+            end
+
+            it "offers a Location field on the form and shows it on the event page" do
+                get new_event_path
+                expect(response.body).to include("Location")
+
+                event = create_event(alice)
+                event.update!(location: "Room 301")
+                get event_path(event)
+                expect(response.body).to include("Room 301")
+            end
+        end
+
+        describe "overlap notices" do
+            let(:overlapping) { { event: { event_name: "Lab", start_time: "2026-12-01 10:30", end_time: "2026-12-01 11:30" } } }
+
+            it "still creates an overlapping event and mentions the overlap" do
+                create_event(alice)
+
+                expect { post events_path, params: overlapping }.to change(alice.events, :count).by(1)
+
+                expect(flash[:notice]).to include("Event was successfully added.")
+                expect(flash[:notice]).to include("This event overlaps with Study Group.")
+            end
+
+            it "mentions the overlap when an edit creates one" do
+                create_event(alice)
+                later = Event.create!(user: alice, event_name: "Lab", start_time: start_at + 3.hours,
+                                      end_time: start_at + 4.hours)
+
+                patch event_path(later), params: { event: { start_time: "2026-12-01 10:30", end_time: "2026-12-01 11:30" } }
+
+                expect(flash[:notice]).to include("This event overlaps with Study Group.")
+            end
+
+            it "adds no notice when nothing overlaps" do
+                post events_path, params: valid_params
+
+                expect(flash[:notice]).to eq("Event was successfully added.")
+            end
+        end
     end
 
     context "when signed out" do
