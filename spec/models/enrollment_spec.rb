@@ -47,4 +47,14 @@ RSpec.describe Enrollment, type: :model do
 
         expect(enrollment).not_to be_valid
     end
+
+    it "defaults to current when no status is provided" do
+        enrollment = Enrollment.create!(
+            user: user,
+            course: course
+        )
+
+        expect(enrollment).to be_persisted
+        expect(enrollment.status).to eq("current")
+    end
 end
