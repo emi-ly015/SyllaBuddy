@@ -60,7 +60,7 @@ Given("another student has saved the project {string}") do |title|
     email: "other@nyu.edu",
     password: "password123",
     role: "student",
-    subscription_tier: "pro"
+    tier: "pro"
   )
   SavedProject.create!(user: other_student, title: title, description: "A project", skills: "Ruby")
 end

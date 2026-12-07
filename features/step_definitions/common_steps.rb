@@ -9,7 +9,7 @@ Given("I am signed in as a {string} student") do |tier|
     email: "student@nyu.edu",
     password: "password123",
     role: "student",
-    subscription_tier: tier
+    tier: tier
   )
   visit new_user_session_path
   fill_in "Email", with: @user.email

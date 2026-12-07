@@ -146,6 +146,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_135813) do
     t.integer "course_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "status", default: "processing", null: false
     t.index ["course_id"], name: "index_syllabi_on_course_id"
     t.index ["user_id"], name: "index_syllabi_on_user_id"
   end
@@ -164,6 +165,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_135813) do
     t.string "tier", default: "free", null: false
     t.boolean "weekly_summaries_enabled", default: false, null: false
     t.boolean "message_email_notifications_enabled", default: false, null: false
+    t.string "school"
+    t.string "major"
+    t.string "academic_year"
     t.index "LOWER(email)", name: "index_users_on_lower_email", unique: true
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
