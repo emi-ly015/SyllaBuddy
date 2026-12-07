@@ -1,24 +1,11 @@
-require 'google/apis/calendar_v3'
-require 'googleauth'
 require 'digest'
 
-class GoogleCalendarService
+class GoogleCalendarService < GoogleCalendarBaseService
     class Error < StandardError; end
-
-    CALENDAR_ID = 'primary'.freeze
 
     # syllabus events may not specify an end time
     # this uses a one-hour duration for google calendar without modifying the local event
     DEFAULT_EVENT_DURATION = 1.hour
-
-    CALENDAR_API_ERRORS = [GoogleCalendarOauthService::Error, Google::Apis::Error,
-        Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError].freeze
-
-    def initialize(connection:, oauth_service: nil, calendar_client: nil)
-        @connection = connection
-        @oauth_service = oauth_service || build_oauth_service
-        @calendar_client = calendar_client || build_calendar_client
-    end
 
     def create_event(event)
         validate_event_times!(event)
@@ -44,32 +31,6 @@ class GoogleCalendarService
     end
 
     private
-
-    def build_oauth_service
-        # without configured credentials, the outbound cucumber scenarios could encounter a KeyError before reaching the simulated google cal api
-        # this allows placeholder credentials exclusively in the test environment
-        GoogleCalendarOauthService.new(
-            client_id: ENV.fetch('GOOGLE_CLIENT_ID') {
-                Rails.env.test? ? 'test_client_id' : raise(KeyError, 'GOOGLE_CLIENT_ID is missing')
-            },
-            client_secret: ENV.fetch('GOOGLE_CLIENT_SECRET') {
-                Rails.env.test? ? 'test_client_secret' : raise(KeyError, 'GOOGLE_CLIENT_SECRET is missing')
-            },
-            redirect_uri: nil
-        )
-    end
-
-    def build_calendar_client
-        # tap returns the original object after executing the block allowing me to initialize and configure the client without explicitly returning it
-        Google::Apis::CalendarV3::CalendarService.new.tap do |client|
-            client.authorization = Signet::OAuth2::Client.new
-        end
-    end
-
-    def authorize_calendar_client
-        access_token = @oauth_service.refresh_access_token(@connection)
-        @calendar_client.authorization.access_token = access_token
-    end
 
     def retrieve_changes(sync_token)
         events = []

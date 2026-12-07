@@ -1,15 +1,16 @@
-require 'google/apis/calendar_v3'
-require 'googleauth'
 require 'securerandom'
 require 'uri'
 
-class GoogleCalendarWatchService
+class GoogleCalendarWatchService < GoogleCalendarBaseService
     class Error < StandardError; end
 
     def initialize(connection:, oauth_service: nil, calendar_client: nil, webhook_url: nil)
-        @connection = connection
-        @oauth_service = oauth_service || build_oauth_service
-        @calendar_client = calendar_client || build_calendar_client
+        super(
+            connection: connection,
+            oauth_service: oauth_service,
+            calendar_client: calendar_client
+        )
+
         @webhook_url = webhook_url || ENV['GOOGLE_CALENDAR_WEBHOOK_URL']
     end
 
@@ -20,7 +21,7 @@ class GoogleCalendarWatchService
         channel = build_channel
 
         remote_channel = @calendar_client.watch_event(
-            GoogleCalendarService::CALENDAR_ID,
+            CALENDAR_ID,
             channel
         )
 
@@ -34,36 +35,13 @@ class GoogleCalendarWatchService
                 remote_channel.expiration.to_f / 1000
             )
         )
-    rescue *GoogleCalendarService::CALENDAR_API_ERRORS,
+    rescue *CALENDAR_API_ERRORS,
             ActiveRecord::RecordInvalid,
             ActiveRecord::RecordNotUnique
         raise Error, 'Unable to register Google Calendar notification channel'
     end
 
     private
-
-    def build_oauth_service
-        GoogleCalendarOauthService.new(
-            client_id: ENV.fetch('GOOGLE_CLIENT_ID') {
-                Rails.env.test? ? 'test_client_id' : raise(KeyError, 'GOOGLE_CLIENT_ID is missing')
-            },
-            client_secret: ENV.fetch('GOOGLE_CLIENT_SECRET') {
-                Rails.env.test? ? 'test_client_secret' : raise(KeyError, 'GOOGLE_CLIENT_SECRET is missing')
-            },
-            redirect_uri: nil
-        )
-    end
-
-    def build_calendar_client
-        Google::Apis::CalendarV3::CalendarService.new.tap do |client|
-            client.authorization = Signet::OAuth2::Client.new
-        end
-    end
-
-    def authorize_calendar_client
-        access_token = @oauth_service.refresh_access_token(@connection)
-        @calendar_client.authorization.access_token = access_token
-    end
 
     def build_channel
         Google::Apis::CalendarV3::Channel.new(
