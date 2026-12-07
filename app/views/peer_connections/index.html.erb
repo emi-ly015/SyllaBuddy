@@ -7,18 +7,5 @@
 <% end %>
 
 <% if @search.present? %>
-  <div id="peer_search_results">
-    <% if @course.nil? %>
-      <p>Course not found</p>
-      <%= link_to "Create New Course", new_course_path %>
-    <% elsif @peers.empty? %>
-      <p>No peers found</p>
-    <% else %>
-      <% @peers.each do |peer| %>
-        <div id="peer_<%= peer.id %>">
-          <%= link_to peer.full_name, user_path(peer) %>
-        </div>
-      <% end %>
-    <% end %>
-  </div>
+  <%= render "search_results" %>
 <% end %>
