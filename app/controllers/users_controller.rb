@@ -1,19 +1,15 @@
 class UsersController < ApplicationController
     before_action :authenticate_user!
+    before_action :set_user, only: [:show, :edit, :update]
+    before_action :authorize_profile_owner!, only: [:edit, :update]
 
     def show
-        @user = User.find(params[:id])
     end
 
     def edit
-        @user = User.find(params[:id])
-        return head :forbidden unless @user == current_user
     end
 
     def update
-        @user = User.find(params[:id])
-        return head :forbidden unless @user == current_user
-
         @user.assign_attributes(profile_params)
 
         if @user.save(context: :profile_update)
@@ -24,6 +20,14 @@ class UsersController < ApplicationController
     end
 
     private
+
+    def set_user
+        @user = User.find(params[:id])
+    end
+
+    def authorize_profile_owner!
+        head :forbidden unless @user == current_user
+    end
 
     def profile_params
         params.require(:user).permit(:school, :major, :academic_year)
