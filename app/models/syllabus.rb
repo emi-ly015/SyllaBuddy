@@ -6,8 +6,15 @@ class Syllabus < ApplicationRecord
   scope :this_month, -> { where(created_at: Time.current.all_month) }
 
   validate :file_must_be_a_readable_pdf
+  validate :within_monthly_upload_limit, on: :create
 
   private
+
+  def within_monthly_upload_limit
+    return if user.nil? || user.can_upload_syllabus?
+
+    errors.add(:base, "You have reached your monthly upload limit")
+  end
 
   def file_must_be_a_readable_pdf
     if !file.attached? || file.content_type != "application/pdf"
