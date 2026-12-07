@@ -1,5 +1,6 @@
 class SyllabiController < ApplicationController
   before_action :authenticate_user!
+  before_action :enforce_upload_limit, only: :create
 
   def new
     @syllabus = current_user.syllabi.new
@@ -7,13 +8,6 @@ class SyllabiController < ApplicationController
 
   def create
     @syllabus = current_user.syllabi.new(syllabus_params)
-
-    unless current_user.can_upload_syllabus?
-      @limit_reached = true
-      flash.now[:alert] = "You have reached your monthly upload limit"
-      render :new, status: :unprocessable_content
-      return
-    end
 
     if @syllabus.save
       ExtractSyllabusEventsJob.perform_later(@syllabus)
@@ -31,5 +25,14 @@ class SyllabiController < ApplicationController
 
   def syllabus_params
     params.expect(syllabus: [ :course_id, :file ])
+  end
+
+  def enforce_upload_limit
+    return if current_user.can_upload_syllabus?
+
+    @syllabus = current_user.syllabi.new
+    @limit_reached = true
+    flash.now[:alert] = "You have reached your monthly upload limit"
+    render :new, status: :unprocessable_content
   end
 end
