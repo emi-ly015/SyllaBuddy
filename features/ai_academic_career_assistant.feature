@@ -1,4 +1,3 @@
-@wip
 Feature: AI Academic & Career Assistant
   As a Pro student
   I want an assistant that recommends projects, maps what I have learned, and drafts networking emails
@@ -76,7 +75,7 @@ Feature: AI Academic & Career Assistant
 
   # User Story 2: Build a Course Mind Map
 
-  @us2 @happy
+  @wip @us2 @happy
   Scenario: Student builds a mind map from their courses
     Given I am signed in as a "pro" student
     And I have added "CS-UY 4513" to my course list with a completed syllabus
@@ -94,14 +93,14 @@ Feature: AI Academic & Career Assistant
     And the mind map should show "CS-UY 2214" with the concepts "Linked Lists, Trees, Testing"
     And the mind map should link "Rails" and "Linked Lists"
 
-  @us2 @sad
+  @wip @us2 @sad
   Scenario: Student with no courses is asked to add courses first
     Given I am signed in as a "pro" student
     When I go to the mind map page
     Then I should see "Add courses to your course list first"
     And I should not see a "Build Mind Map" button
 
-  @us2 @edge
+  @wip @us2 @edge
   Scenario: Course without a syllabus is still shown on the mind map
     Given I am signed in as a "pro" student
     And I have added "CS-UY 4513" to my course list with a completed syllabus
@@ -115,7 +114,7 @@ Feature: AI Academic & Career Assistant
     And the mind map should show "CS-UY 2214"
     And I should see "Upload a syllabus for CS-UY 2214 to see more detailed concepts"
 
-  @us2 @edge
+  @wip @us2 @edge
   Scenario: Student regenerates the mind map after adding a new course
     Given I am signed in as a "pro" student
     And I have added "CS-UY 4513" to my course list with a completed syllabus
@@ -131,7 +130,7 @@ Feature: AI Academic & Career Assistant
 
   # User Story 3: Draft a Networking Cold Email
 
-  @us3 @happy
+  @wip @us3 @happy
   Scenario: Student drafts a cold email to a professor
     Given I am signed in as a "pro" student
     And the assistant will draft an email with the subject "Research Opportunity in Your Lab" and the body "Dear Professor Smith, I am a student in CS-UY 4513."
@@ -141,7 +140,7 @@ Feature: AI Academic & Career Assistant
     And I should see the draft body "Dear Professor Smith, I am a student in CS-UY 4513."
     And I should see "199 messages left this month"
 
-  @us3 @happy
+  @wip @us3 @happy
   Scenario: Student can edit and copy the draft email
     Given I am signed in as a "pro" student
     And the assistant will draft an email with the subject "Research Opportunity in Your Lab" and the body "Dear Professor Smith, I am a student in CS-UY 4513."
@@ -150,7 +149,7 @@ Feature: AI Academic & Career Assistant
     Then the draft subject and body should be editable
     And I should see a "Copy" button
 
-  @us3 @sad
+  @wip @us3 @sad
   Scenario: Student does not enter the purpose of the email
     Given I am signed in as a "pro" student
     And I am on the cold email page
@@ -158,7 +157,7 @@ Feature: AI Academic & Career Assistant
     Then I should see "Purpose can't be blank"
     And the assistant should not have been called
 
-  @us3 @edge
+  @wip @us3 @edge
   Scenario: Pro student reaches the monthly AI message limit
     Given I am signed in as a "pro" student
     And I have already used 200 AI messages this month
