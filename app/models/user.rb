@@ -15,6 +15,8 @@ class User < ApplicationRecord
 
     validates :tier, inclusion: { in: PLAN_LIMITS.keys.map(&:to_s) }
 
+    validates :school, presence: true, on: :profile_update
+    
     validate :password_byte_length
 
     def can?(feature)
