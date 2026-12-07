@@ -6,19 +6,7 @@
     <p>No peers found</p>
   <% else %>
     <% @peers.each do |peer| %>
-      <div id="peer_<%= peer.id %>">
-        <%= link_to peer.full_name, user_path(peer) %>
-
-        <% case current_user.friendship_status_with(peer) %>
-        <% when :friends %>
-          <span>Friends</span>
-        <% when :pending %>
-          <span>Request Pending</span>
-        <% when :none %>
-          <%= button_to "Add Friend", friends_path,
-                params: { friend_id: peer.id } %>
-        <% end %>
-      </div>
+      <%= render "peer", peer: peer %>
     <% end %>
   <% end %>
 </div>
