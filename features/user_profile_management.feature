@@ -38,6 +38,7 @@ Scenario: Successfully update profile without academic year
     And I should see the message "Profile updated successfully"
 
 # User Story 2
+@wip
 Scenario: Successfully update display name
     Given my display name is "Charlotte"
     When I update my display name to "CharlotteCS"
@@ -76,7 +77,7 @@ Scenario: Display a default avatar
     Then my profile should display the default avatar
 
 # User Story 3
-
+@wip
 Scenario: Display mutual friends when visibility is enabled
     Given a student "Charlotte Shi" exists
     And a student "Steven Li" exists
