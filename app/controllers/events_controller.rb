@@ -17,7 +17,8 @@ class EventsController < ApplicationController
         @event = current_user.events.build(event_params)
 
         if @event.save
-            redirect_to timetable_path_for(@event), notice: "Event was successfully added."
+            redirect_to timetable_path_for(@event),
+                notice: [ "Event was successfully added.", @event.overlap_notice ].compact.join(" ")
         else
             render :new, status: 422
         end
@@ -27,7 +28,8 @@ class EventsController < ApplicationController
 
     def update
         if @event.update(event_params)
-            redirect_to timetable_path_for(@event), notice: "Event was successfully updated."
+            redirect_to timetable_path_for(@event),
+                notice: [ "Event was successfully updated.", @event.overlap_notice ].compact.join(" ")
         else
             render :edit, status: 422
         end

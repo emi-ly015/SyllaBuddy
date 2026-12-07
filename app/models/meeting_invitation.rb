@@ -6,6 +6,7 @@ class MeetingInvitation < ApplicationRecord
     belongs_to :recipient, class_name: "User"
 
     attribute :status, :string, default: "pending"
+    attr_reader :accepted_copy
     scope :pending, -> { where(status: "pending") }
     scope :accepted, -> { where(status: "accepted") }
 
@@ -33,7 +34,7 @@ class MeetingInvitation < ApplicationRecord
     private
 
     def copy_event_to_recipient
-        recipient.events.create!(
+        @accepted_copy = recipient.events.create!(
             event.slice(:event_name, :event_type, :location, :event_time, :end_time)
         )
     end

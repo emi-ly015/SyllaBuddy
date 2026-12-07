@@ -7,7 +7,6 @@
 <% else %>
     <ul id="timetable_events">
         <% @events.each do |event| %>
-            <li><%= event.event_name %> (<%= l(event.event_time, format: :short) %>)</li>
-        <% end %>
+            <li><%= event.event_name %> (<%= l(event.event_time, format: :short) %>)<%= " - #{event.location}" if event.location.present? %></li>        <% end %>
     </ul>
 <% end %>
