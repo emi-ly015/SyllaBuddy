@@ -22,6 +22,7 @@ Rails.application.routes.draw do
   resources :meeting_invitations, only: %i[index new create update]
   resources :friends
   resources :courses
+  resources :peer_connections, only: :index
 
   resources :users do
     resource :timetable, only: :show
