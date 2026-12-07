@@ -6,7 +6,7 @@ Rails.application.routes.draw do
         registrations: "registrations",
         omniauth_callbacks: "omniauth_callbacks"
       }
-  
+
   get "feed", to: "posts#index", as: :feed
   resources :posts do
     resources :comments

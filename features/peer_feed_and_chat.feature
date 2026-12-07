@@ -1,7 +1,6 @@
 # Peer Feed & Chat
 # Charlotte Shi
 
-@wip
 Feature: Peer Feed & Chat
   As a student
   I want to share posts and communicate with other students
@@ -27,6 +26,7 @@ Feature: Peer Feed & Chat
     Then I should see "Post cannot be empty"
     And no new post should be published by "Alice Smith"
 
+  @wip
   Scenario: Report an inappropriate post
     Given I am signed in as "Alice Smith"
     And "Bob Jones" has published a "public" post "Inappropriate content"
@@ -59,18 +59,21 @@ Feature: Peer Feed & Chat
 
   # Story 3: Private Messaging
 
+  @wip
   Scenario: Send a private message
     Given I am signed in as "Alice Smith"
     When I send a private message "Would you like to study together?" to "Bob Jones"
     Then I should see "Would you like to study together?"
     And the message "Would you like to study together?" should be visible to "Bob Jones"
 
+  @wip
   Scenario: Cannot send an empty message
     Given I am signed in as "Alice Smith"
     When I send a private message "" to "Bob Jones"
     Then I should see "Message cannot be empty"
     And no message should be sent from "Alice Smith" to "Bob Jones"
 
+  @wip
   Scenario: Reach the free AI suggestion limit
     Given I am signed in as "Alice Smith"
     And "Alice Smith" is a free user
