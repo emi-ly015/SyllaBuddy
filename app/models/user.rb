@@ -108,6 +108,16 @@ class User < ApplicationRecord
     has_many :sent_requests, class_name: "Friend", foreign_key: :user_id, dependent: :destroy
     has_many :received_requests, class_name: "Friend", foreign_key: :friend_id, dependent: :destroy
     has_many :events, dependent: :destroy
+    has_many :syllabi, dependent: :destroy
+
+    def can_upload_syllabus?
+        limit = subscription_tier == "pro" ? 15 : 3
+        syllabi.this_month.count < limit
+    end
+
+    def upload_limit_resets_on
+        Date.current.next_month.beginning_of_month
+    end
 
     def friends
         User.where(id: Friend.active.where(user_id: id).select(:friend_id))
