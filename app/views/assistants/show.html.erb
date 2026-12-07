@@ -3,6 +3,7 @@
 <% if current_user.pro? %>
   <p><%= link_to "Course Mind Map", assistant_mind_map_path %></p>
   <p><%= link_to "Cold Email", new_assistant_cold_email_path %></p>
+  <p><%= current_user.ai_messages_left %> messages left this month</p>
 
   <% if @recommendation_request.errors.any? %>
     <div role="alert">
