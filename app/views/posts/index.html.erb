@@ -1,0 +1,9 @@
+<h1>Peer Feed</h1>
+
+<%= link_to "Create Post", new_post_path %>
+
+<% if @posts.empty? %>
+  <p>No posts available</p>
+<% else %>
+  <%= render @posts %>
+<% end %>

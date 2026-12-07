@@ -1,0 +1,15 @@
+<h1>Create a Post</h1>
+
+<%= form_with model: @post do |form| %>
+  <div>
+    <%= form.label :content, "Content" %>
+    <%= form.text_area :content %>
+  </div>
+
+  <div>
+    <%= form.label :visibility, "Visibility" %>
+    <%= form.select :visibility, Post::VISIBILITIES %>
+  </div>
+
+  <%= form.submit "Create Post" %>
+<% end %>

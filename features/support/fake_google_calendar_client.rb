@@ -9,7 +9,6 @@ class FakeGoogleCalendarClient
   end
 
   def insert_event(calendar_id, google_event)
-
     if find_event(google_event.id)
         raise Google::Apis::ClientError.new(
             'Event already exists',

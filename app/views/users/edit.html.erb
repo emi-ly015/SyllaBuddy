@@ -1,0 +1,26 @@
+<h1>Edit Profile</h1>
+
+<% if @user.errors.any? %>
+    <% @user.errors.full_messages.each do |message| %>
+        <p role="alert"><%= message %></p>
+    <% end %>
+<% end %>
+
+<%= form_with model: @user do |form| %>
+    <div>
+        <%= form.label :school, "School" %>
+        <%= form.text_field :school %>
+    </div>
+
+    <div>
+        <%= form.label :major, "Major" %>
+        <%= form.text_field :major %>
+    </div>
+
+    <div>
+        <%= form.label :academic_year, "Academic Year" %>
+        <%= form.text_field :academic_year %>
+    </div>
+
+    <%= form.submit "Save Changes" %>
+<% end %>

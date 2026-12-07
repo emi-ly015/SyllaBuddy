@@ -1,4 +1,4 @@
-require 'digest'
+require "digest"
 
 class GoogleCalendarService < GoogleCalendarBaseService
     class Error < StandardError; end
@@ -15,19 +15,19 @@ class GoogleCalendarService < GoogleCalendarBaseService
         remote_event = insert_or_retrieve_event(google_event)
 
         if remote_event&.id.blank?
-            raise Error, 'Google Calendar did not return an event ID'
+            raise Error, "Google Calendar did not return an event ID"
         end
 
         remote_event.id
     rescue *CALENDAR_API_ERRORS
-        raise Error, 'Unable to synchronize event with Google Calendar'
+        raise Error, "Unable to synchronize event with Google Calendar"
     end
 
     def fetch_changes
         authorize_calendar_client
         retrieve_changes(@connection.sync_token)
     rescue *CALENDAR_API_ERRORS
-        raise Error, 'Unable to retrieve Google Calendar changes'
+        raise Error, "Unable to retrieve Google Calendar changes"
     end
 
     private
@@ -76,11 +76,11 @@ class GoogleCalendarService < GoogleCalendarBaseService
 
     def validate_event_times!(event)
         if event.event_time.blank?
-            raise Error, 'Event start time is required'
+            raise Error, "Event start time is required"
         end
 
         if event.end_time.present? && event.end_time <= event.event_time
-            raise Error, 'Event end time must be after its start time'
+            raise Error, "Event end time must be after its start time"
         end
     end
 
@@ -92,7 +92,7 @@ class GoogleCalendarService < GoogleCalendarBaseService
         existing_event = @calendar_client.get_event(CALENDAR_ID, google_event.id)
 
         unless existing_event&.id == google_event.id
-            raise Error, 'Unable to verify existing Google Calendar event'
+            raise Error, "Unable to verify existing Google Calendar event"
         end
 
         existing_event

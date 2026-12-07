@@ -1,12 +1,12 @@
-require 'google/apis/calendar_v3'
-require 'googleauth'
+require "google/apis/calendar_v3"
+require "googleauth"
 
 class GoogleCalendarBaseService
-    CALENDAR_ID = 'primary'.freeze
+    CALENDAR_ID = "primary".freeze
 
-    CALENDAR_API_ERRORS = [GoogleCalendarOauthService::Error,
+    CALENDAR_API_ERRORS = [ GoogleCalendarOauthService::Error,
         Google::Apis::Error, Timeout::Error, SocketError,
-        SystemCallError, OpenSSL::SSL::SSLError].freeze
+        SystemCallError, OpenSSL::SSL::SSLError ].freeze
 
     def initialize(connection:, oauth_service: nil, calendar_client: nil)
         @connection = connection
@@ -19,11 +19,11 @@ class GoogleCalendarBaseService
     def build_oauth_service
         # placeholder credentials are permitted exclusively in the test environment
         GoogleCalendarOauthService.new(
-            client_id: ENV.fetch('GOOGLE_CLIENT_ID') {
-                Rails.env.test? ? 'test_client_id' : raise(KeyError, 'GOOGLE_CLIENT_ID is missing')
+            client_id: ENV.fetch("GOOGLE_CLIENT_ID") {
+                Rails.env.test? ? "test_client_id" : raise(KeyError, "GOOGLE_CLIENT_ID is missing")
             },
-            client_secret: ENV.fetch('GOOGLE_CLIENT_SECRET') {
-                Rails.env.test? ? 'test_client_secret' : raise(KeyError, 'GOOGLE_CLIENT_SECRET is missing')
+            client_secret: ENV.fetch("GOOGLE_CLIENT_SECRET") {
+                Rails.env.test? ? "test_client_secret" : raise(KeyError, "GOOGLE_CLIENT_SECRET is missing")
             },
             redirect_uri: nil
         )

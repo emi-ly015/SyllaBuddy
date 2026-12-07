@@ -1,5 +1,5 @@
-require 'securerandom'
-require 'uri'
+require "securerandom"
+require "uri"
 
 class GoogleCalendarWatchService < GoogleCalendarBaseService
     class Error < StandardError; end
@@ -11,7 +11,7 @@ class GoogleCalendarWatchService < GoogleCalendarBaseService
             calendar_client: calendar_client
         )
 
-        @webhook_url = webhook_url || ENV['GOOGLE_CALENDAR_WEBHOOK_URL']
+        @webhook_url = webhook_url || ENV["GOOGLE_CALENDAR_WEBHOOK_URL"]
     end
 
     def register_channel
@@ -38,7 +38,7 @@ class GoogleCalendarWatchService < GoogleCalendarBaseService
     rescue *CALENDAR_API_ERRORS,
             ActiveRecord::RecordInvalid,
             ActiveRecord::RecordNotUnique
-        raise Error, 'Unable to register Google Calendar notification channel'
+        raise Error, "Unable to register Google Calendar notification channel"
     end
 
     private
@@ -46,7 +46,7 @@ class GoogleCalendarWatchService < GoogleCalendarBaseService
     def build_channel
         Google::Apis::CalendarV3::Channel.new(
             id: SecureRandom.uuid,
-            type: 'web_hook',
+            type: "web_hook",
             address: @webhook_url,
             token: SecureRandom.hex(32),
             expiration: 1.day.from_now.to_i * 1000
@@ -57,10 +57,10 @@ class GoogleCalendarWatchService < GoogleCalendarBaseService
         uri = URI.parse(@webhook_url.to_s)
 
         unless uri.is_a?(URI::HTTPS) && uri.host.present?
-            raise Error, 'A valid HTTPS webhook URL is required'
+            raise Error, "A valid HTTPS webhook URL is required"
         end
     rescue URI::InvalidURIError
-        raise Error, 'A valid HTTPS webhook URL is required'
+        raise Error, "A valid HTTPS webhook URL is required"
     end
 
     def validate_channel_response!(channel, remote_channel)
@@ -69,7 +69,7 @@ class GoogleCalendarWatchService < GoogleCalendarBaseService
             remote_channel.resource_id.present? &&
             remote_channel.expiration.present? &&
             remote_channel.expiration.to_f > Time.current.to_f * 1000
-            raise Error, 'Google Calendar returned invalid channel metadata'
+            raise Error, "Google Calendar returned invalid channel metadata"
         end
     end
 end

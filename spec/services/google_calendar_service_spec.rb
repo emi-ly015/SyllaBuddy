@@ -98,8 +98,6 @@ RSpec.describe 'GoogleCalendarService' do
 
             service.create_event(event)
         end
-
-        
     end
 
     describe '#create_event' do
@@ -292,7 +290,7 @@ RSpec.describe 'GoogleCalendarService' do
 
         it 'handles a rejected Google Calendar API request' do
             allow(calendar_client).to receive(:insert_event)
-                .and_raise(Google::Apis::ClientError.new('Forbidden',status_code: 403))
+                .and_raise(Google::Apis::ClientError.new('Forbidden', status_code: 403))
 
             expect do
                 service.create_event(event)
@@ -352,7 +350,7 @@ RSpec.describe 'GoogleCalendarService' do
 
         let(:calendar_response) do
             Google::Apis::CalendarV3::Events.new(
-                items: [changed_event],
+                items: [ changed_event ],
                 next_sync_token: 'new_sync_token'
             )
         end
@@ -382,7 +380,7 @@ RSpec.describe 'GoogleCalendarService' do
         it 'returns the retrieved Google Calendar events' do
             result = service.fetch_changes
 
-            expect(result[:events]).to eq([changed_event])
+            expect(result[:events]).to eq([ changed_event ])
         end
 
         it 'uses the existing sync token to retrieve incremental changes' do
@@ -420,12 +418,12 @@ RSpec.describe 'GoogleCalendarService' do
             )
 
             first_page = Google::Apis::CalendarV3::Events.new(
-                items: [changed_event],
+                items: [ changed_event ],
                 next_page_token: 'second_page'
             )
 
             second_page = Google::Apis::CalendarV3::Events.new(
-                items: [another_event],
+                items: [ another_event ],
                 next_sync_token: 'new_sync_token'
             )
 
@@ -445,7 +443,7 @@ RSpec.describe 'GoogleCalendarService' do
 
             result = service.fetch_changes
 
-            expect(result[:events]).to eq([changed_event, another_event])
+            expect(result[:events]).to eq([ changed_event, another_event ])
             expect(result[:next_sync_token]).to eq('new_sync_token')
         end
 
@@ -488,7 +486,7 @@ RSpec.describe 'GoogleCalendarService' do
 
             result = service.fetch_changes
 
-            expect(result[:events]).to eq([changed_event])
+            expect(result[:events]).to eq([ changed_event ])
             expect(result[:next_sync_token]).to eq('new_sync_token')
         end
 

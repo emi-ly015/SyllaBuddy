@@ -9,7 +9,6 @@ World(RSpec::Mocks::ExampleMethods)
 Around do |scenario, block|
     if scenario.location.file.include?('google_calendar_sync.feature')
         RSpec::Mocks.with_temporary_scope do
-
             allow(Google::Apis::CalendarV3::CalendarService).to receive(:new) { @fake_google_calendar }
             allow(Net::HTTP).to receive(:post_form).with(URI(GoogleCalendarOauthService::TOKEN_URL), anything).and_return(
                 instance_double(

@@ -65,7 +65,7 @@ RSpec.describe 'SyncGoogleCalendarChangesJob', type: :job do
 
     let(:changes) do
         {
-            events: [remote_event],
+            events: [ remote_event ],
             next_sync_token: 'new_sync_token'
         }
     end

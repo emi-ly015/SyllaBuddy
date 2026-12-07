@@ -15,6 +15,8 @@ class User < ApplicationRecord
 
     validates :tier, inclusion: { in: PLAN_LIMITS.keys.map(&:to_s) }
 
+    validates :school, presence: { message: "cannot be blank!" }, on: :profile_update
+
     validate :password_byte_length
 
     def can?(feature)
@@ -109,7 +111,21 @@ class User < ApplicationRecord
     has_many :received_requests, class_name: "Friend", foreign_key: :friend_id, dependent: :destroy
     has_many :events, dependent: :destroy
     has_one :google_calendar_connection, dependent: :destroy
+    has_many :syllabi, dependent: :destroy
     has_many :received_invitations, class_name: "MeetingInvitation", foreign_key: :recipient_id, dependent: :destroy
+    has_many :posts, dependent: :destroy
+
+    def pro?
+        tier == "pro"
+    end
+
+    def can_upload_syllabus?
+        syllabi.this_month.count < PLAN_LIMITS.fetch(tier.to_sym).fetch(:syllabus_uploads)
+    end
+
+    def upload_limit_resets_on
+        Date.current.next_month.beginning_of_month
+    end
 
     def friends
         User.where(id: Friend.active.where(user_id: id).select(:friend_id))

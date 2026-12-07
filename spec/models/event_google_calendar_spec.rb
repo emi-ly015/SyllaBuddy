@@ -47,7 +47,7 @@ RSpec.describe Event, type: :model do
 
         it 'recognizes an event that has been synchronized' do
             event = Event.create!(event_attributes.merge(google_calendar_event_id: 'google_event_123'))
-            
+
             expect(event.google_calendar_synced?).to be true
         end
 
@@ -62,9 +62,9 @@ RSpec.describe Event, type: :model do
         it 'allows different users to have the same Google Calendar event ID' do
             Event.create!(event_attributes.merge(google_calendar_event_id: 'google_event_123'))
 
-            other_event = Event.new(event_attributes.merge(user: other_user, 
+            other_event = Event.new(event_attributes.merge(user: other_user,
                 google_calendar_event_id: 'google_event_123'))
-            
+
             expect(other_event).to be_valid
         end
 

@@ -2,7 +2,7 @@ class GoogleCalendarWebhooksController < ApplicationController
     skip_forgery_protection only: :create
 
     def create
-        channel_id = request.headers['X-Goog-Channel-ID']
+        channel_id = request.headers["X-Goog-Channel-ID"]
 
         return head :forbidden if channel_id.blank?
 
@@ -14,7 +14,7 @@ class GoogleCalendarWebhooksController < ApplicationController
             return head :forbidden
         end
 
-        if request.headers['X-Goog-Resource-State'] == 'exists'
+        if request.headers["X-Goog-Resource-State"] == "exists"
             SyncGoogleCalendarChangesJob.perform_later(connection)
         end
 
@@ -28,8 +28,8 @@ class GoogleCalendarWebhooksController < ApplicationController
         return false unless connection.channel_expires_at.present?
         return false if connection.channel_expires_at <= Time.current
 
-        resource_id = request.headers['X-Goog-Resource-ID']
-        channel_token = request.headers['X-Goog-Channel-Token']
+        resource_id = request.headers["X-Goog-Resource-ID"]
+        channel_token = request.headers["X-Goog-Channel-Token"]
 
         return false if resource_id.blank?
         return false if channel_token.blank?

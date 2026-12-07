@@ -30,7 +30,7 @@ class SyncGoogleCalendarChangesJob < ApplicationJob
 
     def syncable_remote_event?(remote_event)
         remote_event.id.present? &&
-            remote_event.status != 'cancelled' &&
+            remote_event.status != "cancelled" &&
             remote_event.start&.date_time.present? &&
             remote_event.end&.date_time.present?
     end
