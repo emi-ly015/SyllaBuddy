@@ -45,6 +45,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_135813) do
     t.text "content"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "syllabus_id"
+    t.string "status", default: "pending", null: false
+    t.index ["syllabus_id"], name: "index_chat_messages_on_syllabus_id"
     t.index ["user_id"], name: "index_chat_messages_on_user_id"
   end
 
@@ -79,6 +82,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_135813) do
     t.string "status", default: "active", null: false
     t.integer "user_id", null: false
     t.datetime "end_time"
+    t.integer "syllabus_id"
+    t.integer "course_id"
+    t.boolean "confirmed", default: false, null: false
+    t.index ["course_id"], name: "index_events_on_course_id"
+    t.index ["syllabus_id"], name: "index_events_on_syllabus_id"
     t.index ["user_id"], name: "index_events_on_user_id"
   end
 
@@ -174,9 +182,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_135813) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "chat_messages", "syllabi"
   add_foreign_key "chat_messages", "users"
   add_foreign_key "comments", "posts"
   add_foreign_key "comments", "users"
+  add_foreign_key "events", "courses"
+  add_foreign_key "events", "syllabi"
   add_foreign_key "events", "users"
   add_foreign_key "meeting_invitations", "events"
   add_foreign_key "meeting_invitations", "users", column: "recipient_id"

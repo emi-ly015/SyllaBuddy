@@ -112,6 +112,7 @@ class User < ApplicationRecord
     has_many :events, dependent: :destroy
     has_many :syllabi, dependent: :destroy
     has_many :received_invitations, class_name: "MeetingInvitation", foreign_key: :recipient_id, dependent: :destroy
+    has_many :chat_messages, dependent: :destroy
     has_many :posts, dependent: :destroy
 
     def pro?
@@ -122,7 +123,16 @@ class User < ApplicationRecord
         syllabi.this_month.count < PLAN_LIMITS.fetch(tier.to_sym).fetch(:syllabus_uploads)
     end
 
-    def upload_limit_resets_on
+    def chatbot_messages_left
+        used = chat_messages.where(sender: "student", status: "answered", created_at: Time.current.all_month).count
+        PLAN_LIMITS.fetch(tier.to_sym).fetch(:chatbot_messages) - used
+    end
+
+    def can_send_chatbot_message?
+        chatbot_messages_left > 0
+    end
+
+    def limit_resets_on
         Date.current.next_month.beginning_of_month
     end
 
