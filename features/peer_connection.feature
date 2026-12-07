@@ -1,7 +1,6 @@
 # Peer Connection
 # Charlotte Shi
 
-@wip
 Feature: Peer Connection
 
 As a student
@@ -42,17 +41,20 @@ Scenario: No peers found for a course
 
 # Story 2: View Profile Visitor History
 
+@wip
 Scenario: View profile visitor history
     Given I am signed in as "Alice Smith"
     And "Charlotte Shi" has visited the profile of "Alice Smith"
     When I visit my visitor history page
     Then I should see "Charlotte Shi"
 
+@wip
 Scenario: Cannot access another student's visitor history
     Given I am signed in as "Alice Smith"
     When I visit the visitor history page of "Charlotte Shi"
     Then I should see "Access denied"
 
+@wip
 Scenario: Empty visitor history
     Given I am signed in as "Alice Smith"
     When I visit my visitor history page
