@@ -20,30 +20,27 @@ RSpec.describe Course, type: :model do
     User.create!(email: "charlotte@nyu.edu", password: "password123")
   end
 
-  it "finds currently enrolled peers" do
+  def enroll(student, status)
     Enrollment.create!(
-      user: steven, course: course, status: "current"
+      user: student,
+      course: course,
+      status: status
     )
+  end
 
+  it "finds currently enrolled peers" do
+    enroll(steven, "current")
     expect(course.peers_for(alice)).to include(steven)
   end
 
   it "finds peers who previously took the course" do
-    Enrollment.create!(
-      user: charlotte, course: course, status: "completed"
-    )
-
+    enroll(charlotte, "completed")
     expect(course.peers_for(alice)).to include(charlotte)
   end
 
   it "excludes the searching student" do
-    Enrollment.create!(
-      user: alice, course: course, status: "current"
-    )
-
-    Enrollment.create!(
-      user: steven, course: course, status: "current"
-    )
+    enroll(alice, "current")
+    enroll(steven, "current")
 
     expect(course.peers_for(alice)).to contain_exactly(steven)
   end
