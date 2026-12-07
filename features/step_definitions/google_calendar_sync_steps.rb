@@ -28,6 +28,8 @@ Then('the event {string} should be added to my Google Calendar') do |event_name|
     event[:summary] == event_name
   end
   expect(@synced_event).not_to be_nil
+  expect(@event.reload.google_calendar_event_id).to eq(@synced_event[:id])
+  expect(@event.google_calendar_synced?).to be true
 end
 
 Then('the synchronized event should have the date {string}, time {string}, and location {string}') do |date, time, location|
@@ -56,6 +58,8 @@ Then('no duplicate event should be created in Google Calendar') do
     event[:summary] == @event.event_name
   end
   expect(matching_events.size).to eq(1)
+  expect(matching_events.first[:id]).to eq(@synced_event[:id])
+  expect(@event.reload.google_calendar_event_id).to eq(@synced_event[:id])
 end
 
 When('I change the event time in Google Calendar to {string}') do |time|

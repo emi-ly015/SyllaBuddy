@@ -36,7 +36,7 @@ RSpec.describe 'Calendar synchronization', type: :request do
     end
 
     let(:calendar_service) do
-        double('GoogleCalendarService')
+        instance_double(GoogleCalendarService)
     end
 
     let(:sync_path) do
@@ -44,9 +44,6 @@ RSpec.describe 'Calendar synchronization', type: :request do
     end
 
     before do
-        stub_const('GoogleCalendarService', Class.new)
-        stub_const('GoogleCalendarService::Error', Class.new(StandardError))
-
         allow(GoogleCalendarService).to receive(:new)
             .and_return(calendar_service)
 
@@ -63,10 +60,13 @@ RSpec.describe 'Calendar synchronization', type: :request do
             end
 
             it 'does not attempt to synchronize the event' do
+                expect(GoogleCalendarService).not_to receive(:new)
                 expect(calendar_service).not_to receive(:create_event)
 
                 post sync_path
+
                 expect(response).to redirect_to(new_user_session_path)
+                expect(event.reload.google_calendar_event_id).to be_nil
             end
         end
 
@@ -77,34 +77,51 @@ RSpec.describe 'Calendar synchronization', type: :request do
 
             context 'when the event belongs to another user' do
                 before do
+                    connection
                     event.update!(user: other_user)
                 end
 
                 it 'returns a not found response' do
-                    expect(post: sync_path).to route_to(
+                    expect(
+                        Rails.application.routes.recognize_path(
+                            sync_path,
+                            method: :post
+                        )
+                    ).to include(
                         controller: 'calendar_syncs',
                         action: 'create',
                         event_id: event.id.to_s
                     )
+
                     post sync_path
 
                     expect(response).to have_http_status(:not_found)
                 end
 
                 it 'does not synchronize another user\'s event' do
+                    expect(GoogleCalendarService).not_to receive(:new)
                     expect(calendar_service).not_to receive(:create_event)
 
                     post sync_path
+
+                    expect(response).to have_http_status(:not_found)
+                    expect(event.reload.google_calendar_event_id).to be_nil
                 end
             end
 
             context 'when the event does not exist' do
                 it 'returns a not found response' do
-                    expect(post: '/events/0/calendar_sync').to route_to(
+                    expect(
+                        Rails.application.routes.recognize_path(
+                            '/events/0/calendar_sync',
+                            method: :post
+                        )
+                    ).to include(
                         controller: 'calendar_syncs',
                         action: 'create',
                         event_id: '0'
                     )
+
                     post '/events/0/calendar_sync'
 
                     expect(response).to have_http_status(:not_found)
@@ -168,6 +185,10 @@ RSpec.describe 'Calendar synchronization', type: :request do
                     end
 
                     it 'sends the event to the Google Calendar service' do
+                        expect(GoogleCalendarService).to receive(:new)
+                            .with(connection: connection)
+                            .and_return(calendar_service)
+
                         expect(calendar_service).to receive(:create_event)
                             .with(event)
                             .and_return('google_event_123')

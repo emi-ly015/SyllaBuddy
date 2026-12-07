@@ -27,6 +27,9 @@ gem "omniauth-google-oauth2"
 gem "omniauth-github"
 gem "omniauth-rails_csrf_protection"
 
+# google calendar API
+gem 'google-apis-calendar_v3', require: false
+
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 

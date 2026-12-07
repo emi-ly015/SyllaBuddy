@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_224823) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_021753) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -78,7 +78,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_224823) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.string "status", default: "active", null: false
+    t.string "google_calendar_event_id"
     t.datetime "end_time"
+    t.index ["user_id", "google_calendar_event_id"], name: "index_events_on_user_id_and_google_calendar_event_id", unique: true
     t.index ["user_id"], name: "index_events_on_user_id"
   end
 
@@ -114,6 +116,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_224823) do
     t.index ["recipient_id"], name: "index_meeting_invitations_on_recipient_id"
     t.index ["sender_id"], name: "index_meeting_invitations_on_sender_id"
   end
+
   create_table "notifications", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "notification_type", null: false

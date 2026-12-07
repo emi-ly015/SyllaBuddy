@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'google/apis/calendar_v3'
 
 RSpec.describe 'GoogleCalendarService' do
     let(:user) do
@@ -224,6 +225,23 @@ RSpec.describe 'GoogleCalendarService' do
             expect(identifiers).to all(be_present)
             expect(identifiers.uniq.size).to eq(2)
         end
+
+        it 'recovers an existing Google Calendar event after an identifier conflict' do
+            allow(calendar_client).to receive(:insert_event) do |calendar_id, google_event|
+                @attempted_identifier = google_event.id
+
+                raise Google::Apis::ClientError.new('Event already exists', status_code: 409)
+            end
+
+            expect(calendar_client).to receive(:get_event) do |calendar_id, event_id|
+                expect(calendar_id).to eq('primary')
+                expect(event_id).to eq(@attempted_identifier)
+
+                double('Existing Google Calendar event', id: event_id)
+            end
+
+            expect(service.create_event(event)).to eq(@attempted_identifier)
+        end
     end
 
     describe 'error handling' do
@@ -266,6 +284,50 @@ RSpec.describe 'GoogleCalendarService' do
 
         it 'rejects a response without a Google Calendar event ID' do
             allow(remote_event).to receive(:id).and_return(nil)
+
+            expect do
+                service.create_event(event)
+            end.to raise_error(GoogleCalendarService::Error)
+        end
+
+        it 'handles a rejected Google Calendar API request' do
+            allow(calendar_client).to receive(:insert_event)
+                .and_raise(Google::Apis::ClientError.new('Forbidden',status_code: 403))
+
+            expect do
+                service.create_event(event)
+            end.to raise_error(GoogleCalendarService::Error)
+        end
+
+        it 'rejects an event without a start time' do
+            allow(event).to receive(:event_time).and_return(nil)
+
+            expect(calendar_client).not_to receive(:insert_event)
+
+            expect do
+                service.create_event(event)
+            end.to raise_error(GoogleCalendarService::Error)
+        end
+
+        it 'uses a one-hour duration when the event has no end time' do
+            allow(event).to receive(:end_time).and_return(nil)
+
+            expect(calendar_client).to receive(:insert_event) do |calendar_id, google_event|
+                expect(calendar_id).to eq('primary')
+                expect(Time.iso8601(google_event.end.date_time.to_s))
+                    .to eq(event.event_time + 1.hour)
+
+                remote_event
+            end
+
+            service.create_event(event)
+        end
+
+        it 'rejects an event whose end time precedes its start time' do
+            allow(event).to receive(:end_time)
+                .and_return(start_time - 1.hour)
+
+            expect(calendar_client).not_to receive(:insert_event)
 
             expect do
                 service.create_event(event)

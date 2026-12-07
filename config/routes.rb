@@ -18,7 +18,9 @@ Rails.application.routes.draw do
   end
 
   resources :syllabi
-  resources :events
+  resources :events do
+    resource :calendar_sync, only: :create
+  end
   resource :google_calendar_connection,
     only: [ :new, :create, :show ],
     controller: "google_calendar_connections"
