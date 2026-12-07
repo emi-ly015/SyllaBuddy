@@ -114,5 +114,3 @@ Given("{string} owns the event {string} from {string} to {string}") do |name, ti
   Event.create!(user: find_user(name), event_name: title,
                 start_time: Time.zone.parse(from), end_time: Time.zone.parse(to))
 end
-
-
