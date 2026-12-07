@@ -66,5 +66,27 @@ RSpec.describe "Peer Connections", type: :request do
 
       expect(response).to redirect_to(new_user_session_path)
     end
+
+    it "displays friendship status for existing friends" do
+      Enrollment.create!(user: steven, course: course, status: "current")
+      Friend.create!(user: alice, friend: steven, status: "active")
+
+      get "/peer_connections", params: { search: "CS4513" }
+
+      result = Nokogiri::HTML(response.body).at_css("#peer_#{steven.id}")
+
+      expect(result.text).to include("Friends")
+      expect(result.text).not_to include("Add Friend")
+    end
+
+    it "displays an add friend option for unconnected peers" do
+      Enrollment.create!(user: steven, course: course, status: "current")
+
+      get "/peer_connections", params: { search: "CS4513" }
+
+      result = Nokogiri::HTML(response.body).at_css("#peer_#{steven.id}")
+
+      expect(result.text).to include("Add Friend")
+    end
   end
 end
