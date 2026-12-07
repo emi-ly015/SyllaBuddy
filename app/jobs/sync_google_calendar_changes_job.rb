@@ -15,17 +15,27 @@ class SyncGoogleCalendarChangesJob < ApplicationJob
     end
 
     private
-
     def synchronize_event(connection, remote_event)
-        return if remote_event.id.blank?
-        return if remote_event.status == 'cancelled'
+        return unless syncable_remote_event?(remote_event)
 
-        event = connection.user.events.find_by(google_calendar_event_id: remote_event.id)
+        event = connection.user.events.find_by(
+            google_calendar_event_id: remote_event.id
+        )
 
         return unless event
-        return if remote_event.start&.date_time.blank?
-        return if remote_event.end&.date_time.blank?
 
+        event.assign_attributes(event_attributes(event, remote_event))
+        event.save! if event.changed?
+    end
+
+    def syncable_remote_event?(remote_event)
+        remote_event.id.present? &&
+            remote_event.status != 'cancelled' &&
+            remote_event.start&.date_time.present? &&
+            remote_event.end&.date_time.present?
+    end
+
+    def event_attributes(event, remote_event)
         start_time = Time.zone.parse(remote_event.start.date_time.to_s)
         end_time = Time.zone.parse(remote_event.end.date_time.to_s)
 
@@ -34,13 +44,11 @@ class SyncGoogleCalendarChangesJob < ApplicationJob
             end_time = nil
         end
 
-        event.assign_attributes(
+        {
             event_name: remote_event.summary,
             event_time: start_time,
             end_time: end_time,
             location: remote_event.location
-        )
-
-        event.save! if event.changed?
+        }
     end
 end

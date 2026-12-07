@@ -6,9 +6,13 @@ class GoogleCalendarService
     class Error < StandardError; end
 
     CALENDAR_ID = 'primary'.freeze
+
     # syllabus events may not specify an end time
     # this uses a one-hour duration for google calendar without modifying the local event
     DEFAULT_EVENT_DURATION = 1.hour
+
+    CALENDAR_API_ERRORS = [GoogleCalendarOauthService::Error, Google::Apis::Error,
+        Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError].freeze
 
     def initialize(connection:, oauth_service: nil, calendar_client: nil)
         @connection = connection
@@ -28,28 +32,19 @@ class GoogleCalendarService
         end
 
         remote_event.id
-    rescue GoogleCalendarOauthService::Error,
-            Google::Apis::Error,
-            Timeout::Error,
-            SocketError,
-            SystemCallError,
-            OpenSSL::SSL::SSLError
+    rescue *CALENDAR_API_ERRORS
         raise Error, 'Unable to synchronize event with Google Calendar'
     end
 
     def fetch_changes
         authorize_calendar_client
         retrieve_changes(@connection.sync_token)
-    rescue GoogleCalendarOauthService::Error,
-            Google::Apis::Error,
-            Timeout::Error,
-            SocketError,
-            SystemCallError,
-            OpenSSL::SSL::SSLError
+    rescue *CALENDAR_API_ERRORS
         raise Error, 'Unable to retrieve Google Calendar changes'
     end
 
     private
+
     def build_oauth_service
         # without configured credentials, the outbound cucumber scenarios could encounter a KeyError before reaching the simulated google cal api
         # this allows placeholder credentials exclusively in the test environment
@@ -79,30 +74,30 @@ class GoogleCalendarService
     def retrieve_changes(sync_token)
         events = []
         options = { show_deleted: true }
-
-        if sync_token.present?
-            options[:sync_token] = sync_token
-        end
+        options[:sync_token] = sync_token if sync_token.present?
 
         loop do
             response = @calendar_client.list_events(CALENDAR_ID, **options)
             events.concat(response.items || [])
 
             if response.next_page_token.blank?
-                return {events: events, next_sync_token: response.next_sync_token}
+                return {
+                    events: events,
+                    next_sync_token: response.next_sync_token
+                }
             end
 
             options[:page_token] = response.next_page_token
         end
-        rescue Google::Apis::ClientError => error
-            raise unless error.status_code == 410 && sync_token.present?
+    rescue Google::Apis::ClientError => error
+        raise unless error.status_code == 410 && sync_token.present?
 
         retrieve_changes(nil)
     end
 
     def google_event_identifier(event)
         # generating a deterministic identifier means that retrying synchronization for the same local event produces the same remote identifier
-        # SHA-256 will produce a 64-character hexadecimal string compatible with Google's event identifier character restrictions
+        # SHA-256 will produce a 64 character hexadecimal string compatible with google's event identifier character restrictions
         Digest::SHA256.hexdigest("syllabuddy:#{Rails.env}:#{event.user_id}:#{event.id}")
     end
 
