@@ -47,7 +47,13 @@ class Event < ApplicationRecord
         event_time&.strftime("%-l:%M %p")
     end
 
+    def needs_review?
+        [ event_name, event_time, event_type ].any?(&:blank?)
+    end
+
     def review_label
+        return "Needs review" if needs_review?
+
         confirmed? ? "Confirmed" : "Unconfirmed"
     end
 

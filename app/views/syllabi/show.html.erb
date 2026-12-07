@@ -6,3 +6,11 @@
   <p>We could not extract events from this syllabus. Please try again.</p>
   <%= button_to "Retry", retry_syllabus_path(@syllabus) %>
 <% end %>
+
+<% if @syllabus.completed? %>
+  <% if @syllabus.events.any? %>
+    <%= render "events/extracted_events", events: @syllabus.events %>
+  <% else %>
+    <p>No events found</p>
+  <% end %>
+<% end %>
