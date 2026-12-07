@@ -117,7 +117,7 @@ Feature: Syllabus Upload & Event Extraction
 
   # User Story 3: View Extracted Events
 
-  @wip @us3 @happy
+  @us3 @happy
   Scenario: Student views the events extracted from the syllabus
     Given I am signed in as a "free" student
     And Gemini will extract the following events:
@@ -135,7 +135,7 @@ Feature: Syllabus Upload & Event Extraction
       | Recitation           | 2026-09-05 | 2:00 PM  | recitation |
     And every event should be labeled "Unconfirmed"
 
-  @wip @us3 @sad
+  @us3 @sad
   Scenario: Student uploads a PDF that is not a syllabus
     Given I am signed in as a "free" student
     And Gemini will extract no events
@@ -144,7 +144,7 @@ Feature: Syllabus Upload & Event Extraction
     When I go to the status page for my latest syllabus
     Then I should see "No events found"
 
-  @wip @us3 @edge
+  @us3 @edge
   Scenario: An extracted event with missing fields is marked for review
     Given I am signed in as a "free" student
     And Gemini will extract the following events:
