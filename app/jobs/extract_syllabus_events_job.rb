@@ -2,9 +2,13 @@ class ExtractSyllabusEventsJob < ApplicationJob
   queue_as :default
 
   def perform(syllabus)
-    save_events(syllabus, GeminiSyllabusExtractor.extract(syllabus))
-    syllabus.update!(status: "completed")
+    events = GeminiSyllabusExtractor.extract(syllabus)
+    ActiveRecord::Base.transaction do
+      save_events(syllabus, events)
+      syllabus.update!(status: "completed")
+    end
   rescue StandardError => error
+    syllabus.events.reset
     syllabus.update!(status: "failed", error_message: error.message)
   end
 
