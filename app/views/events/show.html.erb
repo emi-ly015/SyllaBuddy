@@ -5,7 +5,7 @@
 <p><%= link_to "Invite Friend", new_meeting_invitation_path(event_id: @event.id) %></p>
 <p><%= link_to "Edit Event", edit_event_path(@event) %></p>
 <p><%= link_to "Back to timetable", user_timetable_path(current_user) %></p>
-<% if @event.respond_to?(:confirmed?) && @event.confirmed? %>
+<% if @event.eligible_for_google_calendar_sync? %>
     <%= button_to 'Sync with Google Calendar',
         event_calendar_sync_path(@event),
         method: :post %>

@@ -41,6 +41,10 @@ class Event < ApplicationRecord
         google_calendar_event_id.present?
     end
 
+    def eligible_for_google_calendar_sync?
+        respond_to?(:confirmed?) && confirmed?
+    end
+
     private
 
     def reminder_schedule_changed?

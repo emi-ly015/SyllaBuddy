@@ -53,10 +53,10 @@ class GoogleCalendarService
     end
 
     def build_calendar_client
-        client = Google::Apis::CalendarV3::CalendarService.new
-        client.authorization = Signet::OAuth2::Client.new
-
-        client
+        # tap returns the original object after executing the block allowing me to initialize and configure the client without explicitly returning it
+        Google::Apis::CalendarV3::CalendarService.new.tap do |client|
+            client.authorization = Signet::OAuth2::Client.new
+        end
     end
 
     def authorize_calendar_client
