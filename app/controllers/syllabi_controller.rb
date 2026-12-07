@@ -1,6 +1,7 @@
 class SyllabiController < ApplicationController
   before_action :authenticate_user!
   before_action :enforce_upload_limit, only: :create
+  before_action :set_syllabus, only: %i[show retry_extraction]
 
   def new
     @syllabus = current_user.syllabi.new
@@ -18,10 +19,21 @@ class SyllabiController < ApplicationController
   end
 
   def show
-    @syllabus = current_user.syllabi.find(params[:id])
+  end
+
+  def retry_extraction
+    if @syllabus.retry_extraction
+      redirect_to @syllabus
+    else
+      redirect_to @syllabus, alert: "This syllabus is already being processed."
+    end
   end
 
   private
+
+  def set_syllabus
+    @syllabus = current_user.syllabi.find(params[:id])
+  end
 
   def syllabus_params
     params.expect(syllabus: [ :course_id, :file ])

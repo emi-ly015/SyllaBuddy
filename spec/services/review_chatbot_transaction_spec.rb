@@ -12,7 +12,7 @@ RSpec.describe "ReviewChatbot#reply_to with several event changes" do
   let(:actions) do
     [
       { action: "update", event_name: "Midterm Exam", event_time: Time.zone.parse("2026-10-20 10:00") },
-      { action: "add", event_name: nil, event_type: "exam" }
+      { action: "add", event_name: "Final Exam", event_type: "exam", event_time: midterm_time, end_time: midterm_time - 1.hour }
     ]
   end
 

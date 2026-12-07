@@ -20,6 +20,9 @@ Rails.application.routes.draw do
 
   resources :syllabi do
     resources :chat_messages, only: %i[index create]
+    member do
+      post :retry, action: :retry_extraction
+    end
   end
   resources :events
   resources :meeting_invitations, only: %i[index new create update]
