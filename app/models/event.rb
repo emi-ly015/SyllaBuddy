@@ -43,7 +43,7 @@ class Event < ApplicationRecord
     end
 
     def eligible_for_google_calendar_sync?
-        confirmed?
+        confirmed? || syllabus_id.nil?
     end
 
     def date_label
