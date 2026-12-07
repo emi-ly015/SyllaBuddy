@@ -16,11 +16,11 @@ RSpec.describe User, type: :model do
         academic_year: 'Junior'
       )
 
-      user.reload
-
-      expect(user.school).to eq('NYU')
-      expect(user.major).to eq('CS')
-      expect(user.academic_year).to eq('Junior')
+      expect(user.reload).to have_attributes(
+        school: 'NYU',
+        major: 'CS',
+        academic_year: 'Junior'
+      )
     end
   end
 end
