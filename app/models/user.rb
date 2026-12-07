@@ -5,7 +5,30 @@ class User < ApplicationRecord
         :omniauthable,
         omniauth_providers: [ :google_oauth2, :github ]
 
+    has_many :notifications
+    has_many :sent_private_messages,
+        class_name: "PrivateMessage",
+        foreign_key: :sender_id
+    has_many :received_private_messages,
+        class_name: "PrivateMessage",
+        foreign_key: :recipient_id
+
+    validates :tier, inclusion: { in: PLAN_LIMITS.keys.map(&:to_s) }
+
     validate :password_byte_length
+
+    def can?(feature)
+        PLAN_LIMITS.fetch(tier.to_s.to_sym, {}).fetch(feature, false)
+    end
+
+    def events_for_week(week_start)
+        week_end = week_start + 7.days
+
+        events.where(
+            status: "active",
+            event_time: week_start.beginning_of_day...week_end.beginning_of_day
+        ).order(:event_time)
+    end
 
     def self.find_or_create_from_omniauth(auth)
         validate_oauth_identity!(auth)

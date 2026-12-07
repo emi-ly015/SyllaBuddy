@@ -670,4 +670,17 @@ RSpec.describe User, type: :model do
             end
         end
     end
+
+    describe 'subscription tier database constraint' do
+        it 'prevents a null subscription tier at the database level' do
+            user = User.create!(
+                email: 'tier-test@nyu.edu',
+                password: 'password123'
+            )
+
+            expect {
+                user.update_column(:tier, nil)
+            }.to raise_error(ActiveRecord::NotNullViolation)
+        end
+    end
 end

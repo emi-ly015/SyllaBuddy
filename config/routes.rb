@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   # Devise routes must come before `resources :users`, otherwise
   # /users/sign_in is matched as /users/:id and sent to users#show.
-  devise_for :users, only: [ :sessions,  :omniauth_callbacks ],
+  devise_for :users, only: [ :sessions, :omniauth_callbacks ],
       controllers: {
         registrations: "registrations",
         omniauth_callbacks: "omniauth_callbacks"
@@ -21,9 +21,19 @@ Rails.application.routes.draw do
   resources :events
   resources :friends
   resources :courses
+
   resources :users do
     resource :timetable, only: :show
   end
+
+  get "notifications/settings",
+    to: "notifications#settings",
+    as: "notifications_settings"
+
+  patch "notifications/settings",
+    to: "notifications#update"
+
+  resources :private_messages, only: [ :show ]
 
   devise_scope :user do
     get "register", to: "registrations#new", as: :new_user_registration
