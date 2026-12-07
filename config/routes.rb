@@ -20,11 +20,24 @@ Rails.application.routes.draw do
 
   resources :syllabi do
     resources :chat_messages, only: %i[index create]
+    member do
+      post :retry, action: :retry_extraction
+    end
   end
-  resources :events
+
+  resources :events do
+    resource :calendar_sync, only: :create
+  end
+
+  resource :google_calendar_connection,
+    only: [ :new, :create, :show ],
+    controller: "google_calendar_connections"
+  get "google_calendar/callback", to: "google_calendar_connections#callback", as: :google_calendar_callback
+  post "google_calendar/webhook", to: "google_calendar_webhooks#create", as: :google_calendar_webhook
   resources :meeting_invitations, only: %i[index new create update]
   resources :friends
   resources :courses
+  resources :peer_connections, only: :index
 
   resource :assistant, only: :show do
     resources :recommendations, only: :create

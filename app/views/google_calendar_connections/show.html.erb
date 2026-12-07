@@ -1,0 +1,13 @@
+<h1>Google Calendar Connection</h1>
+
+<p>Your Google Calendar account is connected.</p>
+<p>
+    Connected account:
+    <%= @connection.google_account_email %>
+</p>
+<p>
+    You can synchronize your confirmed academic events
+    with Google Calendar.
+</p>
+<%= link_to 'Back to Timetable',
+    user_timetable_path(current_user) %>

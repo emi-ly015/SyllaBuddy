@@ -1,3 +1,10 @@
 <h1><%= @syllabus.course.course_code %> Syllabus</h1>
 
 <p>Status: <span id="syllabus-status"><%= @syllabus.status.capitalize %></span></p>
+
+<% if @syllabus.failed? %>
+  <p>We could not extract events from this syllabus. Please try again.</p>
+  <%= button_to "Retry", retry_syllabus_path(@syllabus) %>
+<% end %>
+
+<%= render "syllabi/events", events: @syllabus.events if @syllabus.completed? %>
