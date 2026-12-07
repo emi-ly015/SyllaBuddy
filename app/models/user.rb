@@ -110,6 +110,7 @@ class User < ApplicationRecord
     has_many :sent_requests, class_name: "Friend", foreign_key: :user_id, dependent: :destroy
     has_many :received_requests, class_name: "Friend", foreign_key: :friend_id, dependent: :destroy
     has_many :events, dependent: :destroy
+    has_one :google_calendar_connection, dependent: :destroy
     has_many :syllabi, dependent: :destroy
     has_many :received_invitations, class_name: "MeetingInvitation", foreign_key: :recipient_id, dependent: :destroy
     has_many :chat_messages, dependent: :destroy

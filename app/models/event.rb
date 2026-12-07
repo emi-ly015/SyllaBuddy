@@ -3,7 +3,6 @@ class Event < ApplicationRecord
     belongs_to :syllabus, optional: true
     belongs_to :course, optional: true
     has_many :meeting_invitations, dependent: :destroy
-
     alias_attribute :start_time, :event_time
 
     scope :in_week, ->(date) { where(event_time: date.in_time_zone.all_week) }
@@ -15,6 +14,7 @@ class Event < ApplicationRecord
         allow_nil: true,
         if: -> { start_time.present? }
 
+    validates :google_calendar_event_id, uniqueness: { scope: :user_id }, allow_nil: true
     after_save_commit :schedule_reminder,
         if: :reminder_schedule_changed?
 
@@ -37,6 +37,13 @@ class Event < ApplicationRecord
 
     def reminder_time
         event_time - 24.hours
+    end
+    def google_calendar_synced?
+        google_calendar_event_id.present?
+    end
+
+    def eligible_for_google_calendar_sync?
+        confirmed? || syllabus_id.nil?
     end
 
     def date_label
