@@ -4,6 +4,7 @@ class Syllabus < ApplicationRecord
   has_one_attached :file
 
   scope :this_month, -> { where(created_at: Time.current.all_month) }
+  scope :completed, -> { where(status: "completed") }
 
   validate :file_must_be_a_readable_pdf
   validate :within_monthly_upload_limit, on: :create

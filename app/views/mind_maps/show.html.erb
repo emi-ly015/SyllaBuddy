@@ -5,19 +5,7 @@
 <% else %>
   <% if @mind_map %>
     <section id="mind-map">
-      <% @mind_map.courses.each do |course| %>
-        <div class="mind-map-course">
-          <h2><%= course["course"] %></h2>
-          <ul>
-            <% course["concepts"].each do |concept| %>
-              <li><%= concept %></li>
-            <% end %>
-          </ul>
-          <% unless course["has_syllabus"] %>
-            <p>Upload a syllabus for <%= course["course"] %> to see more detailed concepts.</p>
-          <% end %>
-        </div>
-      <% end %>
+      <%= render partial: "mind_maps/course", collection: @mind_map.courses, as: :course %>
 
       <% if @mind_map.links.any? %>
         <h2>Connections</h2>

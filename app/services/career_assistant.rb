@@ -2,17 +2,23 @@ class CareerAssistant
   cattr_accessor :client
 
   def self.build_mind_map(user)
-    courses = user.courses.map do |course|
-      { course: course.course_code, has_syllabus: user.syllabi.exists?(course: course, status: "completed") }
-    end
+    courses = course_list(user)
     response = client.build_mind_map(courses: courses)
-    concepts = response[:courses].to_h { |entry| [ entry[:course], entry[:concepts] ] }
 
     mind_map = user.mind_map || user.build_mind_map
-    mind_map.update!(data: {
-      courses: courses.map { |course| course.merge(concepts: concepts.fetch(course[:course], [])) },
-      links: response[:links]
-    })
+    mind_map.update!(data: { courses: with_concepts(courses, response[:courses]), links: response[:links] })
     mind_map
   end
+
+  def self.course_list(user)
+    courses_with_syllabus = user.syllabi.completed.pluck(:course_id)
+    user.courses.map { |course| { course: course.course_code, has_syllabus: courses_with_syllabus.include?(course.id) } }
+  end
+
+  def self.with_concepts(courses, found)
+    concepts = found.to_h { |entry| [ entry[:course], entry[:concepts] ] }
+    courses.map { |course| course.merge(concepts: concepts.fetch(course[:course], [])) }
+  end
+
+  private_class_method :course_list, :with_concepts
 end
