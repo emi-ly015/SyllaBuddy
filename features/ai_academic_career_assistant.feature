@@ -130,7 +130,7 @@ Feature: AI Academic & Career Assistant
 
   # User Story 3: Draft a Networking Cold Email
 
-  @wip @us3 @happy
+  @us3 @happy
   Scenario: Student drafts a cold email to a professor
     Given I am signed in as a "pro" student
     And the assistant will draft an email with the subject "Research Opportunity in Your Lab" and the body "Dear Professor Smith, I am a student in CS-UY 4513."
@@ -140,7 +140,7 @@ Feature: AI Academic & Career Assistant
     And I should see the draft body "Dear Professor Smith, I am a student in CS-UY 4513."
     And I should see "199 messages left this month"
 
-  @wip @us3 @happy
+  @us3 @happy
   Scenario: Student can edit and copy the draft email
     Given I am signed in as a "pro" student
     And the assistant will draft an email with the subject "Research Opportunity in Your Lab" and the body "Dear Professor Smith, I am a student in CS-UY 4513."
@@ -149,7 +149,7 @@ Feature: AI Academic & Career Assistant
     Then the draft subject and body should be editable
     And I should see a "Copy" button
 
-  @wip @us3 @sad
+  @us3 @sad
   Scenario: Student does not enter the purpose of the email
     Given I am signed in as a "pro" student
     And I am on the cold email page
@@ -157,7 +157,7 @@ Feature: AI Academic & Career Assistant
     Then I should see "Purpose can't be blank"
     And the assistant should not have been called
 
-  @wip @us3 @edge
+  @us3 @edge
   Scenario: Pro student reaches the monthly AI message limit
     Given I am signed in as a "pro" student
     And I have already used 200 AI messages this month
