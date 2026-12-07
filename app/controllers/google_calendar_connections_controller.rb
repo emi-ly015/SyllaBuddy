@@ -44,7 +44,9 @@ class GoogleCalendarConnectionsController < ApplicationController
         return redirect_already_connected if current_user.google_calendar_connection.present?
 
         credentials = oauth_service.exchange_code(code: params[:code])
-        current_user.create_google_calendar_connection!(credentials)
+        connection = current_user.create_google_calendar_connection!(credentials)
+
+RenewGoogleCalendarChannelsJob.perform_later(connection)
 
         redirect_to google_calendar_connection_path,
             notice: "Google Calendar connected successfully."

@@ -3,6 +3,7 @@ class GoogleCalendarConnection < ApplicationRecord
 
     encrypts :access_token
     encrypts :refresh_token
+    encrypts :channel_token
 
     validates :user_id, uniqueness: true
     validates :google_account_email,
