@@ -3,6 +3,7 @@ require 'uri'
 
 RSpec.describe 'Google Calendar connections', type: :request do
     include Devise::Test::IntegrationHelpers
+    include ActiveJob::TestHelper
     let(:user) do
         User.create!(
             email: 'student@nyu.edu',
@@ -229,6 +230,34 @@ RSpec.describe 'Google Calendar connections', type: :request do
                 }.to change(GoogleCalendarConnection, :count).by(1)
 
                 expect(response).to redirect_to(google_calendar_connection_path)
+            end
+
+            it 'schedules notification channel registration after successful authorization' do
+                state = initiate_authorization
+
+                expect do
+                    get '/google_calendar/callback', params: {
+                        code: 'test_authorization_code',
+                        state: state
+                    }
+                end.to have_enqueued_job(
+                    RenewGoogleCalendarChannelsJob
+                )
+
+                connection = user.reload.google_calendar_connection
+
+                expect(RenewGoogleCalendarChannelsJob).to have_been_enqueued.with(connection)
+            end
+
+            it 'does not schedule channel registration when authorization is denied' do
+                state = initiate_authorization
+
+                expect do
+                    get '/google_calendar/callback', params: {
+                        error: 'access_denied',
+                        state: state
+                    }
+                end.not_to have_enqueued_job(RenewGoogleCalendarChannelsJob)
             end
 
             it 'stores the authorized credentials for the current user' do
