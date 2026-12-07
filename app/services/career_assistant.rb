@@ -1,4 +1,6 @@
 class CareerAssistant
+  class Error < StandardError; end
+
   cattr_accessor :client
 
   def self.build_mind_map(user)
@@ -8,6 +10,18 @@ class CareerAssistant
     mind_map = user.mind_map || user.build_mind_map
     mind_map.update!(data: { courses: with_concepts(courses, response[:courses]), links: response[:links] })
     mind_map
+  end
+
+  def self.draft_cold_email(user, request)
+    begin
+      draft = client.draft_cold_email(name: request.name, role: request.role, purpose: request.purpose)
+    rescue StandardError
+      user.assistant_requests.create!(kind: "cold_email", status: "failed")
+      raise Error
+    end
+
+    user.assistant_requests.create!(kind: "cold_email", status: "answered")
+    draft
   end
 
   def self.course_list(user)

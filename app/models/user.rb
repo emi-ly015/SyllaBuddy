@@ -114,6 +114,7 @@ class User < ApplicationRecord
     has_many :enrollments, dependent: :destroy
     has_many :courses, through: :enrollments
     has_one :mind_map, dependent: :destroy
+    has_many :assistant_requests, dependent: :destroy
 
     def pro?
         tier == "pro"
@@ -121,6 +122,15 @@ class User < ApplicationRecord
 
     def can_upload_syllabus?
         syllabi.this_month.count < PLAN_LIMITS.fetch(tier.to_sym).fetch(:syllabus_uploads)
+    end
+
+    def ai_messages_left
+        used = assistant_requests.where(status: "answered", created_at: Time.current.all_month).count
+        PLAN_LIMITS.fetch(tier.to_sym).fetch(:ai_messages) - used
+    end
+
+    def can_send_ai_message?
+        ai_messages_left > 0
     end
 
     def upload_limit_resets_on

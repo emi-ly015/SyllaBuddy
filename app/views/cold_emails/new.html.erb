@@ -1,0 +1,52 @@
+<h1>Cold Email</h1>
+
+<% if current_user.can_send_ai_message? %>
+  <p><%= current_user.ai_messages_left %> messages left this month</p>
+<% else %>
+  <p>You have reached your monthly AI message limit.</p>
+  <p>Your AI message limit resets on <%= current_user.upload_limit_resets_on.strftime("%B %-d, %Y") %>.</p>
+<% end %>
+
+<% if @cold_email_request.errors.any? %>
+  <div role="alert">
+    <ul>
+      <% @cold_email_request.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: @cold_email_request, url: assistant_cold_emails_path do |form| %>
+  <div>
+    <%= form.label :name, "Recipient name" %>
+    <%= form.text_field :name %>
+  </div>
+
+  <div>
+    <%= form.label :role, "Role" %>
+    <%= form.text_field :role %>
+  </div>
+
+  <div>
+    <%= form.label :purpose, "Purpose" %>
+    <%= form.text_area :purpose %>
+  </div>
+
+  <%= form.submit "Draft Email" %>
+<% end %>
+
+<% if @draft %>
+  <section id="draft-email" data-controller="clipboard">
+    <h2>Draft</h2>
+    <div>
+      <%= label_tag :subject, "Subject" %>
+      <%= text_field_tag :subject, @draft[:subject], data: { clipboard_target: "subject" } %>
+    </div>
+    <div>
+      <%= label_tag :body, "Body" %>
+      <%= text_area_tag :body, @draft[:body], rows: 10, data: { clipboard_target: "body" } %>
+    </div>
+    <button type="button" data-action="clipboard#copy">Copy</button>
+  </section>
+<% end %>
