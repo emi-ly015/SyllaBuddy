@@ -7,6 +7,7 @@ Rails.application.routes.draw do
         omniauth_callbacks: "omniauth_callbacks"
       }
 
+  get "feed", to: "posts#index", as: :feed
   resources :posts do
     resources :comments
   end
