@@ -108,7 +108,20 @@ class User < ApplicationRecord
     has_many :sent_requests, class_name: "Friend", foreign_key: :user_id, dependent: :destroy
     has_many :received_requests, class_name: "Friend", foreign_key: :friend_id, dependent: :destroy
     has_many :events, dependent: :destroy
+    has_many :syllabi, dependent: :destroy
     has_many :received_invitations, class_name: "MeetingInvitation", foreign_key: :recipient_id, dependent: :destroy
+
+    def pro?
+        tier == "pro"
+    end
+
+    def can_upload_syllabus?
+        syllabi.this_month.count < PLAN_LIMITS.fetch(tier.to_sym).fetch(:syllabus_uploads)
+    end
+
+    def upload_limit_resets_on
+        Date.current.next_month.beginning_of_month
+    end
 
     def friends
         User.where(id: Friend.active.where(user_id: id).select(:friend_id))
