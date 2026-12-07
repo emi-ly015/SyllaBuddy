@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_202939) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_030000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -140,6 +140,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_202939) do
     t.index ["sender_id"], name: "index_private_messages_on_sender_id"
   end
 
+  create_table "saved_projects", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.string "skills"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_saved_projects_on_user_id"
+  end
+
   create_table "syllabi", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "course_id", null: false
@@ -181,6 +191,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_202939) do
   add_foreign_key "posts", "users"
   add_foreign_key "private_messages", "users", column: "recipient_id"
   add_foreign_key "private_messages", "users", column: "sender_id"
+  add_foreign_key "saved_projects", "users"
   add_foreign_key "syllabi", "courses"
   add_foreign_key "syllabi", "users"
 end

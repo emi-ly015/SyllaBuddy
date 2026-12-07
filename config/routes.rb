@@ -23,6 +23,11 @@ Rails.application.routes.draw do
   resources :friends
   resources :courses
 
+  resource :assistant, only: :show do
+    resources :recommendations, only: :create
+    resources :saved_projects, only: :create
+  end
+
   resources :users do
     resource :timetable, only: :show
   end
