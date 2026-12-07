@@ -109,6 +109,7 @@ class User < ApplicationRecord
     has_many :received_requests, class_name: "Friend", foreign_key: :friend_id, dependent: :destroy
     has_many :events, dependent: :destroy
     has_many :received_invitations, class_name: "MeetingInvitation", foreign_key: :recipient_id, dependent: :destroy
+    has_many :posts
 
     def friends
         User.where(id: Friend.active.where(user_id: id).select(:friend_id))
