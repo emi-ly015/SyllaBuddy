@@ -1,6 +1,12 @@
 class PostsController < ApplicationController
   before_action :authenticate_user!
 
+  def index
+    @posts = Post.visible_to(current_user)
+                 .includes(:user)
+                 .order(created_at: :desc)
+  end
+
   def new
     @post = current_user.posts.build
   end

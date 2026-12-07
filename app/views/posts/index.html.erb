@@ -1,0 +1,15 @@
+<h1>Peer Feed</h1>
+
+<%= link_to "Create Post", new_post_path %>
+
+<% if @posts.empty? %>
+  <p>No posts available</p>
+<% else %>
+  <% @posts.each do |post| %>
+    <article>
+      <h3><%= post.user.full_name %></h3>
+      <p><%= post.content %></p>
+      <span><%= post.visibility %></span>
+    </article>
+  <% end %>
+<% end %>
