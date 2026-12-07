@@ -34,6 +34,12 @@ RSpec.describe 'User Profile', type: :request do
             expect(response).to have_http_status(:ok)
             expect(response.body).to include('NYU', 'CS', 'Junior')
         end
+
+        it 'displays an edit profile link to the profile owner' do
+            get user_path(user)
+
+            expect(response.body).to include('Edit Profile')
+        end
     end
 
     describe 'GET /users/:id/edit' do
