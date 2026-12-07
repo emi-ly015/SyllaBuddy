@@ -1,0 +1,20 @@
+<table>
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Date</th>
+      <th>Time</th>
+      <th>Type</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% events.each do |event| %>
+      <tr class="extracted-event">
+        <td><%= event.event_name %></td>
+        <td><%= event.date_label %></td>
+        <td><%= event.time_label %></td>
+        <td><%= event.event_type %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

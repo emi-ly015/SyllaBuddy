@@ -39,6 +39,14 @@ class Event < ApplicationRecord
         event_time - 24.hours
     end
 
+    def date_label
+        event_time&.strftime("%Y-%m-%d")
+    end
+
+    def time_label
+        event_time&.strftime("%-l:%M %p")
+    end
+
     private
 
     def reminder_schedule_changed?
