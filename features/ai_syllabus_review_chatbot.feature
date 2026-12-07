@@ -22,7 +22,7 @@ Feature: AI Syllabus Review Chatbot
       | Midterm Exam         | 2026-10-15 | 10:00 AM | exam     |
       | Project Proposal Due | 2026-09-30 | 11:59 PM | deadline |
 
-  @wip @us1 @happy
+  @us1 @happy
   Scenario: Student confirms that all events are correct
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -62,7 +62,7 @@ Feature: AI Syllabus Review Chatbot
 
   # User Story 2: Fix Incorrect Events Through the Chat
 
-  @wip @us2 @happy
+  @us2 @happy
   Scenario: Student asks the chatbot to change an event's date and time
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -78,7 +78,7 @@ Feature: AI Syllabus Review Chatbot
       | title        | date       | time    | type |
       | Midterm Exam | 2026-10-20 | 2:00 PM | exam |
 
-  @wip @us2 @happy
+  @us2 @happy
   Scenario: Student asks the chatbot to delete an event
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -94,7 +94,7 @@ Feature: AI Syllabus Review Chatbot
     And I should not see the event "Recitation"
     And I should see the event "Midterm Exam"
 
-  @wip @us2 @happy
+  @us2 @happy
   Scenario: Student asks the chatbot to add a missing event
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -111,7 +111,7 @@ Feature: AI Syllabus Review Chatbot
       | Midterm Exam | 2026-10-15 | 10:00 AM | exam |
       | Final Exam   | 2026-12-15 | 9:00 AM  | exam |
 
-  @wip @us2 @sad
+  @us2 @sad
   Scenario: Chatbot asks for clarification when the request does not match any event
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
