@@ -1,4 +1,3 @@
-@wip
 Feature: AI Syllabus Review Chatbot
   As a student
   I want to review and fix the events extracted from my syllabus by chatting with a chatbot
@@ -23,7 +22,7 @@ Feature: AI Syllabus Review Chatbot
       | Midterm Exam         | 2026-10-15 | 10:00 AM | exam     |
       | Project Proposal Due | 2026-09-30 | 11:59 PM | deadline |
 
-  @us1 @happy
+  @wip @us1 @happy
   Scenario: Student confirms that all events are correct
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -63,7 +62,7 @@ Feature: AI Syllabus Review Chatbot
 
   # User Story 2: Fix Incorrect Events Through the Chat
 
-  @us2 @happy
+  @wip @us2 @happy
   Scenario: Student asks the chatbot to change an event's date and time
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -79,7 +78,7 @@ Feature: AI Syllabus Review Chatbot
       | title        | date       | time    | type |
       | Midterm Exam | 2026-10-20 | 2:00 PM | exam |
 
-  @us2 @happy
+  @wip @us2 @happy
   Scenario: Student asks the chatbot to delete an event
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -95,7 +94,7 @@ Feature: AI Syllabus Review Chatbot
     And I should not see the event "Recitation"
     And I should see the event "Midterm Exam"
 
-  @us2 @happy
+  @wip @us2 @happy
   Scenario: Student asks the chatbot to add a missing event
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -112,7 +111,7 @@ Feature: AI Syllabus Review Chatbot
       | Midterm Exam | 2026-10-15 | 10:00 AM | exam |
       | Final Exam   | 2026-12-15 | 9:00 AM  | exam |
 
-  @us2 @sad
+  @wip @us2 @sad
   Scenario: Chatbot asks for clarification when the request does not match any event
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -128,7 +127,7 @@ Feature: AI Syllabus Review Chatbot
       | title        | date       | time     | type |
       | Midterm Exam | 2026-10-15 | 10:00 AM | exam |
 
-  @us2 @edge
+  @wip @us2 @edge
   Scenario: Student sends an empty message
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -142,7 +141,7 @@ Feature: AI Syllabus Review Chatbot
 
   # User Story 3: Message Limits and Chat History
 
-  @us3 @happy
+  @wip @us3 @happy
   Scenario: Chat history is saved when the student opens the chat again
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -155,7 +154,7 @@ Feature: AI Syllabus Review Chatbot
     Then I should see my message "Looks good to me" in the chat
     And the chatbot should say "Thanks, I will remember that."
 
-  @us3 @happy
+  @wip @us3 @happy
   Scenario: Student sees how many messages are left this month
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -167,7 +166,7 @@ Feature: AI Syllabus Review Chatbot
     When I send the message "Everything looks right"
     Then I should see "9 messages left this month"
 
-  @us3 @sad
+  @wip @us3 @sad
   Scenario: Chatbot fails to respond and the student tries again
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -183,7 +182,7 @@ Feature: AI Syllabus Review Chatbot
     Then the chatbot should say "Yes, your events look correct."
     And I should see "9 messages left this month"
 
-  @us3 @edge
+  @wip @us3 @edge
   Scenario: Free student reaches the monthly message limit
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -195,7 +194,7 @@ Feature: AI Syllabus Review Chatbot
     And I should see "Upgrade to Pro"
     And the message box should be disabled
 
-  @us3 @edge
+  @wip @us3 @edge
   Scenario: Pro student reaches the monthly message limit
     Given I am signed in as a "pro" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
