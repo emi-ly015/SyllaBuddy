@@ -72,11 +72,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_224823) do
     t.string "event_type"
     t.datetime "event_time"
     t.string "location"
-    t.string "notifications_enabled"
+    t.boolean "notifications_enabled", default: false, null: false
     t.string "notification_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.string "status", default: "active", null: false
     t.index ["user_id"], name: "index_events_on_user_id"
   end
 
@@ -100,6 +101,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_224823) do
     t.index ["user_id"], name: "index_google_calendar_connections_on_user_id", unique: true
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "notification_type", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "event_id"
+    t.datetime "scheduled_event_time"
+    t.date "summary_week_start"
+    t.bigint "message_id"
+    t.index ["user_id", "notification_type", "event_id", "scheduled_event_time"], name: "index_notifications_on_event_occurrence", unique: true
+    t.index ["user_id", "notification_type", "message_id"], name: "index_notifications_on_private_message", unique: true
+    t.index ["user_id", "notification_type", "summary_week_start"], name: "index_notifications_on_summary_week", unique: true
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
   create_table "posts", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "title"
@@ -108,6 +126,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_224823) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_posts_on_user_id"
+  end
+
+  create_table "private_messages", force: :cascade do |t|
+    t.integer "sender_id", null: false
+    t.integer "recipient_id", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recipient_id"], name: "index_private_messages_on_recipient_id"
+    t.index ["sender_id"], name: "index_private_messages_on_sender_id"
   end
 
   create_table "syllabi", force: :cascade do |t|
@@ -130,6 +158,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_224823) do
     t.string "encrypted_password"
     t.string "provider"
     t.string "uid"
+    t.string "tier", default: "free", null: false
+    t.boolean "weekly_summaries_enabled", default: false, null: false
+    t.boolean "message_email_notifications_enabled", default: false, null: false
     t.index "LOWER(email)", name: "index_users_on_lower_email", unique: true
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
@@ -141,7 +172,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_224823) do
   add_foreign_key "comments", "users"
   add_foreign_key "events", "users"
   add_foreign_key "google_calendar_connections", "users"
+  add_foreign_key "notifications", "users"
   add_foreign_key "posts", "users"
+  add_foreign_key "private_messages", "users", column: "recipient_id"
+  add_foreign_key "private_messages", "users", column: "sender_id"
   add_foreign_key "syllabi", "courses"
   add_foreign_key "syllabi", "users"
 end

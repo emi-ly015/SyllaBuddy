@@ -715,4 +715,17 @@ RSpec.describe User, type: :model do
             expect(GoogleCalendarConnection.exists?(connection.id)).to be false
         end
     end
+
+    describe 'subscription tier database constraint' do
+        it 'prevents a null subscription tier at the database level' do
+            user = User.create!(
+                email: 'tier-test@nyu.edu',
+                password: 'password123'
+            )
+
+            expect {
+                user.update_column(:tier, nil)
+            }.to raise_error(ActiveRecord::NotNullViolation)
+        end
+    end
 end

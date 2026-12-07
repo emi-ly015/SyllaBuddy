@@ -1,0 +1,10 @@
+This is a reminder about your upcoming event.
+
+Event: <%= @event.event_name %>
+Date: <%= @event.event_time.strftime("%Y-%m-%d") %>
+Time: <%= @event.event_time.strftime("%I:%M %p") %>
+<% if @event.location.present? %>
+Location: <%= @event.location %>
+<% end %>
+
+SyllaBuddy
