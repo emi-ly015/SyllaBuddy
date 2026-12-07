@@ -64,7 +64,7 @@ RSpec.describe MeetingInvitation, type: :model do
     end
 
     describe "#respond" do
-        let(:invitation) { MeetingInvitation.create!(event: event, sender: alice, recipient: bob) }
+        let!(:invitation) { MeetingInvitation.create!(event: event, sender: alice, recipient: bob) }
 
         it "gives the recipient their own copy of the event when accepted" do
             expect { invitation.respond("accepted") }.to change(bob.events, :count).by(1)
