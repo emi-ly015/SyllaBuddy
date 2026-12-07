@@ -127,7 +127,7 @@ Feature: AI Syllabus Review Chatbot
       | title        | date       | time     | type |
       | Midterm Exam | 2026-10-15 | 10:00 AM | exam |
 
-  @wip @us2 @edge
+  @us2 @edge
   Scenario: Student sends an empty message
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -141,7 +141,7 @@ Feature: AI Syllabus Review Chatbot
 
   # User Story 3: Message Limits and Chat History
 
-  @wip @us3 @happy
+  @us3 @happy
   Scenario: Chat history is saved when the student opens the chat again
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -154,7 +154,7 @@ Feature: AI Syllabus Review Chatbot
     Then I should see my message "Looks good to me" in the chat
     And the chatbot should say "Thanks, I will remember that."
 
-  @wip @us3 @happy
+  @us3 @happy
   Scenario: Student sees how many messages are left this month
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -166,7 +166,7 @@ Feature: AI Syllabus Review Chatbot
     When I send the message "Everything looks right"
     Then I should see "9 messages left this month"
 
-  @wip @us3 @sad
+  @us3 @sad
   Scenario: Chatbot fails to respond and the student tries again
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -182,7 +182,7 @@ Feature: AI Syllabus Review Chatbot
     Then the chatbot should say "Yes, your events look correct."
     And I should see "9 messages left this month"
 
-  @wip @us3 @edge
+  @us3 @edge
   Scenario: Free student reaches the monthly message limit
     Given I am signed in as a "free" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
@@ -194,7 +194,7 @@ Feature: AI Syllabus Review Chatbot
     And I should see "Upgrade to Pro"
     And the message box should be disabled
 
-  @wip @us3 @edge
+  @us3 @edge
   Scenario: Pro student reaches the monthly message limit
     Given I am signed in as a "pro" student
     And I have a completed syllabus for "CS-UY 4513" with these events:
