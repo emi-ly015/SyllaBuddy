@@ -14,8 +14,12 @@ class Syllabus < ApplicationRecord
     status == "completed"
   end
 
+  def failed?
+    status == "failed"
+  end
+
   def retry_extraction
-    return false unless status == "failed"
+    return false unless failed?
 
     update!(status: "processing", error_message: nil)
     ExtractSyllabusEventsJob.perform_later(self)

@@ -2,7 +2,7 @@
 
 <p>Status: <span id="syllabus-status"><%= @syllabus.status.capitalize %></span></p>
 
-<% if @syllabus.status == "failed" %>
+<% if @syllabus.failed? %>
   <p>We could not extract events from this syllabus. Please try again.</p>
   <%= button_to "Retry", retry_syllabus_path(@syllabus) %>
 <% end %>
