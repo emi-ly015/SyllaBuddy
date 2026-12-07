@@ -58,14 +58,6 @@ RSpec.describe "Peer Connections", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("No peers found")
     end
-  end
-
-  context "when signed out" do
-    it "redirects to the sign-in page" do
-      get "/peer_connections"
-
-      expect(response).to redirect_to(new_user_session_path)
-    end
 
     it "displays friendship status for existing friends" do
       Enrollment.create!(user: steven, course: course, status: "current")
@@ -87,6 +79,14 @@ RSpec.describe "Peer Connections", type: :request do
       result = Nokogiri::HTML(response.body).at_css("#peer_#{steven.id}")
 
       expect(result.text).to include("Add Friend")
+    end
+  end
+
+  context "when signed out" do
+    it "redirects to the sign-in page" do
+      get "/peer_connections"
+
+      expect(response).to redirect_to(new_user_session_path)
     end
   end
 end
