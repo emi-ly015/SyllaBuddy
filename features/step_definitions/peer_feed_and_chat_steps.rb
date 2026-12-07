@@ -14,7 +14,7 @@ end
 # check whether a friend can view the post
 Then('the post {string} should be visible to {string}') do |string, string2|
     Capybara.reset_sessions!
-    step "I am logged in as \"#{string2}\""
+    step "I am signed in as \"#{string2}\""
     visit feed_path
     expect(page).to have_content(string)
 end
@@ -60,7 +60,7 @@ Then('the message {string} should be visible to {string}') do |string, string2|
     message = Message.find_by(content: string, sender: student(string2))
 
     Capybara.reset_sessions!
-    step "I am logged in as \"#{string2}\""
+    step "I am signed in as \"#{string2}\""
     user = student(string2)
     visit user_messages_path(user)
     expect(page).to have_content(string)

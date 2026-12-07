@@ -112,6 +112,7 @@ class User < ApplicationRecord
     has_many :events, dependent: :destroy
     has_many :syllabi, dependent: :destroy
     has_many :received_invitations, class_name: "MeetingInvitation", foreign_key: :recipient_id, dependent: :destroy
+    has_many :posts, dependent: :destroy
 
     def pro?
         tier == "pro"
