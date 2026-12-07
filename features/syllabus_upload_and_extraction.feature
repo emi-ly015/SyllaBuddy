@@ -78,7 +78,7 @@ Feature: Syllabus Upload & Event Extraction
 
   # User Story 2: View Extraction Status
 
-  @wip @us2 @happy
+  @us2 @happy
   Scenario: Student sees the Processing status while extraction is running
     Given I am signed in as a "free" student
     And I have uploaded "syllabus.pdf" for "CS-UY 4513"
@@ -86,7 +86,7 @@ Feature: Syllabus Upload & Event Extraction
     When I go to the status page for my latest syllabus
     Then I should see the status "Processing"
 
-  @wip @us2 @happy
+  @us2 @happy
   Scenario: Student sees the Completed status when extraction succeeds
     Given I am signed in as a "free" student
     And I have uploaded "syllabus.pdf" for "CS-UY 4513"
@@ -94,7 +94,7 @@ Feature: Syllabus Upload & Event Extraction
     When I go to the status page for my latest syllabus
     Then I should see the status "Completed"
 
-  @wip @us2 @sad
+  @us2 @sad
   Scenario: Student sees the Failed status and can retry when extraction fails
     Given I am signed in as a "free" student
     And I have uploaded "syllabus.pdf" for "CS-UY 4513"
@@ -104,7 +104,7 @@ Feature: Syllabus Upload & Event Extraction
     And I should see "We could not extract events from this syllabus"
     And I should see a "Retry" button
 
-  @wip @us2 @edge
+  @us2 @edge
   Scenario: Retry button is hidden while a retried extraction is processing
     Given I am signed in as a "free" student
     And I have uploaded "syllabus.pdf" for "CS-UY 4513"
