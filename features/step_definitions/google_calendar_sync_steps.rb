@@ -28,6 +28,8 @@ Then('the event {string} should be added to my Google Calendar') do |event_name|
     event[:summary] == event_name
   end
   expect(@synced_event).not_to be_nil
+  expect(@event.reload.google_calendar_event_id).to eq(@synced_event[:id])
+  expect(@event.google_calendar_synced?).to be true
 end
 
 Then('the synchronized event should have the date {string}, time {string}, and location {string}') do |date, time, location|
@@ -46,9 +48,14 @@ Then('the event should not be synchronized to Google Calendar') do
 end
 
 Given('the event has already been synchronized with Google Calendar') do
-  @synced_event = @fake_google_calendar.create_event(summary: @event.event_name,
-    start_time: @event.event_time, location: @event.location)
-    @event.update!(google_calendar_event_id: @synced_event[:id])
+  @synced_event = @fake_google_calendar.create_event(
+    summary: @event.event_name,
+    start_time: @event.event_time,
+    end_time: @event.end_time,
+    location: @event.location
+  )
+
+  @event.update!(google_calendar_event_id: @synced_event[:id])
 end
 
 Then('no duplicate event should be created in Google Calendar') do
@@ -56,6 +63,8 @@ Then('no duplicate event should be created in Google Calendar') do
     event[:summary] == @event.event_name
   end
   expect(matching_events.size).to eq(1)
+  expect(matching_events.first[:id]).to eq(@synced_event[:id])
+  expect(@event.reload.google_calendar_event_id).to eq(@synced_event[:id])
 end
 
 When('I change the event time in Google Calendar to {string}') do |time|
@@ -72,15 +81,20 @@ When('the Google Calendar changes are synchronized with SyllaBuddy') do
 end
 
 When('I visit the SyllaBuddy timetable page') do
-  visit user_timetable_path(@user)
+  visit user_timetable_path(@user, date: @event.event_time.to_date)
 end
 
 Then('I should (still )see the event {string} scheduled for {string} at {string} in {string}') do |event_name, date, time, location|
   expected_time = Time.zone.parse("#{date} #{time}")
+
   expect(@event.reload.event_name).to eq(event_name)
   expect(@event.event_time).to eq(expected_time)
   expect(@event.location).to eq(location)
-  expect(page).to have_content(event_name)
+
+  formatted_time = I18n.l(expected_time, format: :short)
+  within('#timetable_events') do
+    expect(page).to have_content("#{event_name} (#{formatted_time}) - #{location}")
+  end
 end
 
 When('I do not save the changes') do
@@ -100,10 +114,26 @@ end
 
 When('I visit the Google Calendar connection page') do
   visit new_google_calendar_connection_path
+  unless GoogleCalendarConnection.exists?(user: @user)
+        page.driver.options[:follow_redirects] = false
+  end
 end
 
 Then('I should be redirected to the Google authorization page') do
-  expect(page.current_url).to include("accounts.google.com")
+  expect(page.status_code).to eq(302)
+
+    authorization_url = URI.parse(page.response_headers.fetch('location'))
+
+    expect(authorization_url.scheme).to eq('https')
+    expect(authorization_url.host).to eq('accounts.google.com')
+
+    @oauth_state = URI.decode_www_form(
+        authorization_url.query
+    ).to_h.fetch('state')
+
+    expect(@oauth_state).not_to be_empty
+
+    page.driver.options[:follow_redirects] = true
 end
 
 When('I grant SyllaBuddy permission to access my Google Calendar') do
@@ -111,7 +141,14 @@ When('I grant SyllaBuddy permission to access my Google Calendar') do
 end
 
 Then('I should be redirected back to SyllaBuddy') do
-  expect(page).to have_current_path(user_timetable_path(@user))
+  expected_path =
+        if GoogleCalendarConnection.exists?(user: @user)
+            google_calendar_connection_path
+        else
+            new_google_calendar_connection_path
+        end
+
+    expect(page).to have_current_path(expected_path)
 end
 
 Then('my Google Calendar account should be successfully connected to SyllaBuddy') do
@@ -133,4 +170,8 @@ Then('no duplicate Google Calendar connection should be created') do
   connections = GoogleCalendarConnection.where(user: @user)
   expect(connections.count).to eq(1)
   expect(connections.first.id).to eq(@calendar_connection.id)
+end
+
+After('@google_calendar_sync') do
+  travel_back
 end

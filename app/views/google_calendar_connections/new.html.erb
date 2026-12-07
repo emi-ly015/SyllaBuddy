@@ -1,0 +1,16 @@
+<h1>Connect Google Calendar</h1>
+
+<% if @connection.present? %>
+    <p>Your Google Calendar account is already connected.</p>
+<% else %>
+    <p>
+        Connect your Google Calendar account to synchronize
+        your confirmed academic events.
+    </p>
+<% end %>
+<%= button_to 'Connect Google Calendar',
+    google_calendar_connection_path,
+    method: :post,
+    form: { data: { turbo: false } } %>
+<%= link_to 'Back to Timetable',
+    user_timetable_path(current_user) %>
