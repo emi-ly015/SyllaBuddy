@@ -1,4 +1,3 @@
-@wip
 Feature: AI Syllabus Review Chatbot
   As a student
   I want to review and fix the events extracted from my syllabus by chatting with a chatbot

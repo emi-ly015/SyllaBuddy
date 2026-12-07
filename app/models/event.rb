@@ -1,5 +1,7 @@
 class Event < ApplicationRecord
     belongs_to :user
+    belongs_to :syllabus, optional: true
+    belongs_to :course, optional: true
     has_many :meeting_invitations, dependent: :destroy
 
     alias_attribute :start_time, :event_time
@@ -35,6 +37,18 @@ class Event < ApplicationRecord
 
     def reminder_time
         event_time - 24.hours
+    end
+
+    def date_label
+        event_time&.strftime("%Y-%m-%d")
+    end
+
+    def time_label
+        event_time&.strftime("%-l:%M %p")
+    end
+
+    def review_label
+        confirmed? ? "Confirmed" : "Unconfirmed"
     end
 
     private

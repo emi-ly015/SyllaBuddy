@@ -117,6 +117,8 @@ class User < ApplicationRecord
     has_many :courses, through: :enrollments
     has_one :mind_map, dependent: :destroy
     has_many :assistant_requests, dependent: :destroy
+    has_many :chat_messages, dependent: :destroy
+    has_many :posts, dependent: :destroy
 
     def pro?
         tier == "pro"
@@ -133,6 +135,15 @@ class User < ApplicationRecord
 
     def can_send_ai_message?
         ai_messages_left > 0
+    end
+
+    def chatbot_messages_left
+        used = chat_messages.where(sender: "student", status: "answered", created_at: Time.current.all_month).count
+        PLAN_LIMITS.fetch(tier.to_sym).fetch(:chatbot_messages) - used
+    end
+
+    def can_send_chatbot_message?
+        chatbot_messages_left > 0
     end
 
     def limit_resets_on

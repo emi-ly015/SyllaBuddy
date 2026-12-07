@@ -2,12 +2,18 @@ class Syllabus < ApplicationRecord
   belongs_to :user
   belongs_to :course
   has_one_attached :file
+  has_many :events, -> { order(:event_time) }, dependent: :destroy
+  has_many :chat_messages, -> { order(:created_at, :id) }, dependent: :destroy
 
   scope :this_month, -> { where(created_at: Time.current.all_month) }
   scope :completed, -> { where(status: "completed") }
 
   validate :file_must_be_a_readable_pdf
   validate :within_monthly_upload_limit, on: :create
+
+  def completed?
+    status == "completed"
+  end
 
   private
 
