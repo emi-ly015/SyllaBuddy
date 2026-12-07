@@ -10,7 +10,7 @@ class CreateGoogleCalendarConnections < ActiveRecord::Migration[8.1]
       t.text :refresh_token, null: false
       t.datetime :token_expires_at, null: false
       t.string :sync_token
-      
+
       t.timestamps
     end
   end

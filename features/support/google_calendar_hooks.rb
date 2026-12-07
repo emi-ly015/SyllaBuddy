@@ -1,16 +1,15 @@
 require 'rspec/mocks'
 require 'net/http'
 require 'json'
+require 'uri'
 
+World(RSpec::Mocks::ExampleMethods)
 Around do |scenario, block|
     if scenario.location.file.include?('google_calendar_sync.feature')
         RSpec::Mocks.with_temporary_scope do
-            RSpec::Mocks.allow_message(
-                Net::HTTP,
-                :post_form
-            ).and_return(
-                RSpec::Mocks::Double.new(
-                    'Google token response',
+            allow(Net::HTTP).to receive(:post_form).with(URI(GoogleCalendarOauthService::TOKEN_URL), anything).and_return(
+                instance_double(
+                    Net::HTTPOK,
                     code: '200',
                     body: {
                         access_token: 'fake_access_token',
@@ -22,12 +21,10 @@ Around do |scenario, block|
                 )
             )
 
-            RSpec::Mocks.allow_message(
-                Net::HTTP,
-                :get_response
+            allow(Net::HTTP).to receive(:get_response).with(URI(GoogleCalendarOauthService::USERINFO_URL), anything
             ).and_return(
-                RSpec::Mocks::Double.new(
-                    'Google account response',
+                instance_double(
+                    Net::HTTPOK,
                     code: '200',
                     body: {
                         email: 'student@gmail.com',
@@ -37,13 +34,11 @@ Around do |scenario, block|
             )
 
             allow_redirects = page.driver.options[:follow_redirects]
-
             begin
                 block.call
             ensure
                 page.driver.options[:follow_redirects] = allow_redirects
             end
-            block.call
         end
     else
         block.call

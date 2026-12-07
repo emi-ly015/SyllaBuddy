@@ -102,7 +102,7 @@ When('I visit the Google Calendar connection page') do
   visit new_google_calendar_connection_path
   unless GoogleCalendarConnection.exists?(user: @user)
         page.driver.options[:follow_redirects] = false
-    end
+  end
 end
 
 Then('I should be redirected to the Google authorization page') do

@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe 'GoogleCalendarConnection', type: :model do
     include ActiveSupport::Testing::TimeHelpers
     let(:described_class) { GoogleCalendarConnection }
-    
+
     let(:user) do
         User.create!(
             email: "student@nyu.edu",
@@ -67,7 +67,7 @@ RSpec.describe 'GoogleCalendarConnection', type: :model do
 
         it 'does not require a sync token before synchronization' do
             connection.sync_token = nil
-            
+
             expect(connection).to be_valid
         end
 

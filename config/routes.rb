@@ -21,8 +21,8 @@ Rails.application.routes.draw do
   resources :events
   resource :google_calendar_connection,
     only: [ :new, :create, :show ],
-    controller: 'google_calendar_connections'
-  get 'google_calendar/callback', to: 'google_calendar_connections#callback', as: :google_calendar_callback
+    controller: "google_calendar_connections"
+  get "google_calendar/callback", to: "google_calendar_connections#callback", as: :google_calendar_callback
   resources :friends
   resources :courses
   resources :users do
