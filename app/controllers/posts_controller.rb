@@ -11,7 +11,7 @@ class PostsController < ApplicationController
     if @post.save
       redirect_to new_post_path, notice: "Post published successfully"
     else
-      flash.now[:alert] = @post.content.blank? ? "Post cannot be empty" : @post.errors.full_messages.to_sentence
+      flash.now[:alert] = post_error_message
       render :new, status: :unprocessable_entity
     end
   end
@@ -20,5 +20,11 @@ class PostsController < ApplicationController
 
   def post_params
     params.require(:post).permit(:content, :visibility)
+  end
+
+  def post_error_message
+    return "Post cannot be empty" if @post.content.blank?
+
+    @post.errors.full_messages.to_sentence
   end
 end
