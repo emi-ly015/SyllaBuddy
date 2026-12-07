@@ -14,24 +14,32 @@ class ReviewChatbot
   end
 
   def reply_to(content)
-    @syllabus.chat_messages.create!(user: @syllabus.user, sender: "student", content: content)
+    add_message("student", content)
 
     response = self.class.client.respond(history: @syllabus.chat_messages.to_a, events: @syllabus.events.to_a)
+    response[:actions].each { |action| apply(action) }
 
-    response[:actions].each do |action|
-      if action[:action] == "confirm_all"
-        @syllabus.events.update_all(confirmed: true)
-      elsif action[:action] == "update"
-        event = @syllabus.events.find_by(event_name: action[:event_name])
-        event&.update!(action.except(:action, :event_name))
-      elsif action[:action] == "delete"
-        event = @syllabus.events.find_by(event_name: action[:event_name])
-        @syllabus.events.destroy(event) if event
-      elsif action[:action] == "add"
-        @syllabus.events.create!(action.except(:action).merge(user: @syllabus.user, course: @syllabus.course))
-      end
+    add_message("chatbot", response[:reply])
+  end
+
+  private
+
+  def add_message(sender, content)
+    @syllabus.chat_messages.create!(user: @syllabus.user, sender: sender, content: content)
+  end
+
+  def apply(action)
+    changes = action.except(:action, :event_name)
+
+    case action[:action]
+    when "confirm_all" then @syllabus.events.update_all(confirmed: true)
+    when "update" then find_event(action)&.update!(changes)
+    when "delete" then find_event(action)&.then { |event| @syllabus.events.destroy(event) }
+    when "add" then @syllabus.events.create!(changes.merge(event_name: action[:event_name], user: @syllabus.user, course: @syllabus.course))
     end
+  end
 
-    @syllabus.chat_messages.create!(user: @syllabus.user, sender: "chatbot", content: response[:reply])
+  def find_event(action)
+    @syllabus.events.find_by(event_name: action[:event_name])
   end
 end
