@@ -87,7 +87,7 @@ RSpec.describe "Courses", type: :request do
             it "saves a course without meeting times" do
                 post courses_path, params: valid_params
 
-                expect(Course.last.timings).to be_blank
+                expect(alice.enrollments.last.timings).to be_blank
             end
 
             it "rejects a blank course name" do
@@ -148,7 +148,7 @@ RSpec.describe "Courses", type: :request do
 
                 patch course_path(course), params: { course: { timings: "Mon 10:00-11:15" } }
 
-                expect(course.reload.timings).to eq("Mon 10:00-11:15")
+                expect(alice.enrollments.find_by(course: course).timings).to eq("Mon 10:00-11:15")
                 expect(response).to redirect_to(courses_path)
                 expect(flash[:notice]).to eq("Course was successfully updated.")
             end
@@ -166,8 +166,17 @@ RSpec.describe "Courses", type: :request do
             it "refuses a previous-semester course" do
                 patch course_path(past_course), params: { course: { timings: "Tue 9:00" } }
 
-                expect(past_course.reload.timings).to be_blank
+                expect(alice.enrollments.find_by(course: past_course).timings).to be_blank
                 expect(flash[:alert]).to eq("Courses from previous semesters cannot be changed.")
+            end
+
+            it "does not change a classmate's meeting times" do
+                course = Course.enroll(alice, course_attrs.merge(timings: "Mon 10:00")).course
+                Course.enroll(bob, course_attrs.merge(timings: "Wed 14:00"))
+
+                patch course_path(course), params: { course: { timings: "Fri 8:00" } }
+
+                expect(bob.enrollments.find_by(course: course).timings).to eq("Wed 14:00")
             end
         end
 

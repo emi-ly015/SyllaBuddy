@@ -10,10 +10,6 @@ RSpec.describe Course, type: :model do
         expect(Course.new(attrs)).to be_valid
     end
 
-    it "is valid without meeting times" do
-        expect(Course.new(attrs.merge(timings: nil))).to be_valid
-    end
-
     it "requires a course name" do
         course = Course.new(attrs.merge(course_name: ""))
 
@@ -96,6 +92,15 @@ RSpec.describe Course, type: :model do
 
             expect(enrollment).not_to be_persisted
             expect(enrollment.course.errors[:course_name]).to include("can't be blank")
+        end
+
+        it "keeps meeting times per student on a shared course" do
+            mine   = Course.enroll(user, course_attrs.merge(timings: "Mon 10:00"))
+            theirs = Course.enroll(other, course_attrs.merge(timings: "Wed 14:00"))
+
+            expect(theirs.course).to eq(mine.course)
+            expect(mine.reload.timings).to eq("Mon 10:00")
+            expect(theirs.reload.timings).to eq("Wed 14:00")
         end
     end
 
