@@ -43,7 +43,7 @@ class Event < ApplicationRecord
     end
 
     def eligible_for_google_calendar_sync?
-        respond_to?(:confirmed?) && confirmed?
+        confirmed?
     end
 
     def date_label
