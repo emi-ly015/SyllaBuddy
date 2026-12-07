@@ -17,7 +17,9 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :syllabi
+  resources :syllabi do
+    resources :chat_messages, only: :index
+  end
   resources :events
   resources :meeting_invitations, only: %i[index new create update]
   resources :friends
