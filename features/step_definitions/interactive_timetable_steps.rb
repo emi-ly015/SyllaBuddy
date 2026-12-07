@@ -49,7 +49,7 @@ Then("the page should show {string}") do |text|
 end
 
 Given("{string} owns the event {string}") do |name, title|
-  start = Time.zone.local(2026, 12, 1, 10)
+  start = Time.current.beginning_of_week + 1.day + 10.hours
   Event.create!(user: find_user(name), event_name: title,
                 start_time: start, end_time: start + 1.hour)
 end
@@ -99,4 +99,18 @@ end
 
 Given("{string} deletes the event {string}") do |name, title|
   Event.find_by!(user: find_user(name), event_name: title).destroy
+end
+
+When("I delete the event {string}") do |title|
+  visit event_path(find_event(title))
+  click_button "Delete Event"
+end
+
+When("I try to delete the event {string}") do |title|
+  page.driver.submit :delete, event_path(find_event(title)), {}
+end
+
+Given("{string} owns the event {string} from {string} to {string}") do |name, title, from, to|
+  Event.create!(user: find_user(name), event_name: title,
+                start_time: Time.zone.parse(from), end_time: Time.zone.parse(to))
 end
