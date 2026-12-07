@@ -1,0 +1,34 @@
+<h1>Course Mind Map</h1>
+
+<% if @courses.empty? %>
+  <p>Add courses to your course list first.</p>
+<% else %>
+  <% if @mind_map %>
+    <section id="mind-map">
+      <% @mind_map.courses.each do |course| %>
+        <div class="mind-map-course">
+          <h2><%= course["course"] %></h2>
+          <ul>
+            <% course["concepts"].each do |concept| %>
+              <li><%= concept %></li>
+            <% end %>
+          </ul>
+          <% unless course["has_syllabus"] %>
+            <p>Upload a syllabus for <%= course["course"] %> to see more detailed concepts.</p>
+          <% end %>
+        </div>
+      <% end %>
+
+      <% if @mind_map.links.any? %>
+        <h2>Connections</h2>
+        <ul>
+          <% @mind_map.links.each do |link| %>
+            <%= tag.li "#{link['from']} connects to #{link['to']}", class: "mind-map-link", data: { from: link["from"], to: link["to"] } %>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
+
+  <%= button_to @mind_map ? "Regenerate Mind Map" : "Build Mind Map", assistant_mind_map_path %>
+<% end %>

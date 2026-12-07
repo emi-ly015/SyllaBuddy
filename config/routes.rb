@@ -26,6 +26,7 @@ Rails.application.routes.draw do
   resource :assistant, only: :show do
     resources :recommendations, only: :create
     resources :saved_projects, only: :create
+    resource :mind_map, only: %i[show create]
   end
 
   resources :users do
