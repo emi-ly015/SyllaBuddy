@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_010000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -45,6 +45,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000000) do
     t.text "content"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "syllabus_id"
+    t.index ["syllabus_id"], name: "index_chat_messages_on_syllabus_id"
     t.index ["user_id"], name: "index_chat_messages_on_user_id"
   end
 
@@ -81,6 +83,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000000) do
     t.datetime "end_time"
     t.integer "syllabus_id"
     t.integer "course_id"
+    t.boolean "confirmed", default: false, null: false
     t.index ["course_id"], name: "index_events_on_course_id"
     t.index ["syllabus_id"], name: "index_events_on_syllabus_id"
     t.index ["user_id"], name: "index_events_on_user_id"
@@ -174,6 +177,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "chat_messages", "syllabi"
   add_foreign_key "chat_messages", "users"
   add_foreign_key "comments", "posts"
   add_foreign_key "comments", "users"

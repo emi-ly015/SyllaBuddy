@@ -5,6 +5,16 @@ class ChatMessagesController < ApplicationController
   def index
     @events = @syllabus.events
     @greeting = ReviewChatbot.greeting_for(@syllabus)
+    @messages = @syllabus.chat_messages
+  end
+
+  def create
+    if @syllabus.completed?
+      ReviewChatbot.new(@syllabus).reply_to(params[:content])
+      redirect_to syllabus_chat_messages_path(@syllabus)
+    else
+      redirect_to syllabus_chat_messages_path(@syllabus), alert: "The review chat will be available after extraction finishes."
+    end
   end
 
   private

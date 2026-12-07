@@ -3,6 +3,9 @@
 <% if @syllabus.completed? %>
   <div class="chat">
     <p class="chat-message chatbot"><%= @greeting %></p>
+    <% @messages.each do |message| %>
+      <p class="chat-message <%= message.sender %>"><%= message.content %></p>
+    <% end %>
   </div>
 
   <%= render "events/extracted_events", events: @events if @events.any? %>

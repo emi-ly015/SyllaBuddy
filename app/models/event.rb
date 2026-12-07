@@ -47,6 +47,10 @@ class Event < ApplicationRecord
         event_time&.strftime("%-l:%M %p")
     end
 
+    def review_label
+        confirmed? ? "Confirmed" : "Unconfirmed"
+    end
+
     private
 
     def reminder_schedule_changed?
