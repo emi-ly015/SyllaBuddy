@@ -33,6 +33,6 @@ RSpec.describe User, type: :model do
   end
 
   it "resets the upload limit on the first day of next month" do
-    expect(student("free").upload_limit_resets_on).to eq(Date.current.next_month.beginning_of_month)
+    expect(student("free").limit_resets_on).to eq(Date.current.next_month.beginning_of_month)
   end
 end

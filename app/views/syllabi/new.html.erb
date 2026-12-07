@@ -2,7 +2,7 @@
 
 <% if @limit_reached %>
   <% if current_user.pro? %>
-    <p>Your upload limit resets on <%= current_user.upload_limit_resets_on.strftime("%B %-d, %Y") %>.</p>
+    <p>Your upload limit resets on <%= current_user.limit_resets_on.strftime("%B %-d, %Y") %>.</p>
   <% else %>
     <p>Upgrade to Pro to upload up to 15 syllabi a month.</p>
   <% end %>

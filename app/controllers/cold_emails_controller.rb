@@ -7,18 +7,22 @@ class ColdEmailsController < ApplicationController
   end
 
   def create
-    @cold_email_request = ColdEmailRequest.new(params.expect(cold_email_request: %i[name role purpose]))
+    @cold_email_request = ColdEmailRequest.new(cold_email_params)
 
-    if !current_user.can_send_ai_message?
-      render :new, status: :unprocessable_content
-    elsif @cold_email_request.invalid?
-      render :new, status: :unprocessable_content
-    else
+    if current_user.can_send_ai_message? && @cold_email_request.valid?
       @draft = CareerAssistant.draft_cold_email(current_user, @cold_email_request)
       render :new
+    else
+      render :new, status: :unprocessable_content
     end
   rescue CareerAssistant::Error
     flash.now[:alert] = "The assistant could not respond. Please try again."
     render :new, status: :service_unavailable
+  end
+
+  private
+
+  def cold_email_params
+    params.expect(cold_email_request: %i[name role purpose])
   end
 end

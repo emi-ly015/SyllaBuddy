@@ -1,10 +1,12 @@
 <h1>Cold Email</h1>
 
-<% if current_user.can_send_ai_message? %>
-  <p><%= current_user.ai_messages_left %> messages left this month</p>
+<% messages_left = current_user.ai_messages_left %>
+
+<% if messages_left > 0 %>
+  <p><%= messages_left %> messages left this month</p>
 <% else %>
   <p>You have reached your monthly AI message limit.</p>
-  <p>Your AI message limit resets on <%= current_user.upload_limit_resets_on.strftime("%B %-d, %Y") %>.</p>
+  <p>Your AI message limit resets on <%= current_user.limit_resets_on.strftime("%B %-d, %Y") %>.</p>
 <% end %>
 
 <% if @cold_email_request.errors.any? %>
