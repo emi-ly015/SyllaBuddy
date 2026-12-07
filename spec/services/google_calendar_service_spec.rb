@@ -334,4 +334,199 @@ RSpec.describe 'GoogleCalendarService' do
             end.to raise_error(GoogleCalendarService::Error)
         end
     end
+
+    describe '#fetch_changes' do
+        let(:changed_event) do
+            Google::Apis::CalendarV3::Event.new(
+                id: 'google_event_123',
+                summary: 'Software Engineering Exam',
+                start: Google::Apis::CalendarV3::EventDateTime.new(
+                    date_time: (start_time + 1.hour).iso8601
+                ),
+                end: Google::Apis::CalendarV3::EventDateTime.new(
+                    date_time: (end_time + 1.hour).iso8601
+                ),
+                location: '2 MTC'
+            )
+        end
+
+        let(:calendar_response) do
+            Google::Apis::CalendarV3::Events.new(
+                items: [changed_event],
+                next_sync_token: 'new_sync_token'
+            )
+        end
+
+        before do
+            allow(calendar_client).to receive(:list_events).and_return(calendar_response)
+        end
+
+        it 'obtains a valid access token before retrieving changes' do
+            expect(oauth_service).to receive(:refresh_access_token)
+                .with(connection)
+                .and_return('fake_access_token')
+
+            expect(authorization).to receive(:access_token=).with('fake_access_token')
+
+            service.fetch_changes
+        end
+
+        it 'retrieves events from the primary Google Calendar' do
+            expect(calendar_client).to receive(:list_events)
+                .with('primary', show_deleted: true)
+                .and_return(calendar_response)
+
+            service.fetch_changes
+        end
+
+        it 'returns the retrieved Google Calendar events' do
+            result = service.fetch_changes
+
+            expect(result[:events]).to eq([changed_event])
+        end
+
+        it 'uses the existing sync token to retrieve incremental changes' do
+            connection.update!(sync_token: 'existing_sync_token')
+
+            expect(calendar_client).to receive(:list_events)
+                .with(
+                    'primary',
+                    show_deleted: true,
+                    sync_token: 'existing_sync_token'
+                )
+                .and_return(calendar_response)
+
+            service.fetch_changes
+        end
+
+        it 'returns the next synchronization token' do
+            result = service.fetch_changes
+
+            expect(result[:next_sync_token]).to eq('new_sync_token')
+        end
+
+        it 'does not persist the next sync token before changes are processed' do
+            connection.update!(sync_token: 'existing_sync_token')
+
+            service.fetch_changes
+
+            expect(connection.reload.sync_token).to eq('existing_sync_token')
+        end
+
+        it 'retrieves changes across multiple response pages' do
+            another_event = Google::Apis::CalendarV3::Event.new(
+                id: 'google_event_456',
+                summary: 'Study Group'
+            )
+
+            first_page = Google::Apis::CalendarV3::Events.new(
+                items: [changed_event],
+                next_page_token: 'second_page'
+            )
+
+            second_page = Google::Apis::CalendarV3::Events.new(
+                items: [another_event],
+                next_sync_token: 'new_sync_token'
+            )
+
+            expect(calendar_client).to receive(:list_events)
+                .with('primary', show_deleted: true)
+                .ordered
+                .and_return(first_page)
+
+            expect(calendar_client).to receive(:list_events)
+                .with(
+                    'primary',
+                    show_deleted: true,
+                    page_token: 'second_page'
+                )
+                .ordered
+                .and_return(second_page)
+
+            result = service.fetch_changes
+
+            expect(result[:events]).to eq([changed_event, another_event])
+            expect(result[:next_sync_token]).to eq('new_sync_token')
+        end
+
+        it 'returns an empty collection when no changes are available' do
+            allow(calendar_client).to receive(:list_events)
+                .and_return(
+                    Google::Apis::CalendarV3::Events.new(
+                        items: [],
+                        next_sync_token: 'new_sync_token'
+                    )
+                )
+
+            result = service.fetch_changes
+
+            expect(result[:events]).to be_empty
+            expect(result[:next_sync_token]).to eq('new_sync_token')
+        end
+
+        it 'performs a full synchronization when the sync token expires' do
+            connection.update!(sync_token: 'expired_sync_token')
+
+            expect(calendar_client).to receive(:list_events)
+                .with(
+                    'primary',
+                    show_deleted: true,
+                    sync_token: 'expired_sync_token'
+                )
+                .ordered
+                .and_raise(
+                    Google::Apis::ClientError.new(
+                        'Sync token expired',
+                        status_code: 410
+                    )
+                )
+
+            expect(calendar_client).to receive(:list_events)
+                .with('primary', show_deleted: true)
+                .ordered
+                .and_return(calendar_response)
+
+            result = service.fetch_changes
+
+            expect(result[:events]).to eq([changed_event])
+            expect(result[:next_sync_token]).to eq('new_sync_token')
+        end
+
+        it 'handles an unsuccessful Google Calendar API request' do
+            allow(calendar_client).to receive(:list_events)
+                .and_raise(
+                    Google::Apis::ClientError.new(
+                        'Forbidden',
+                        status_code: 403
+                    )
+                )
+
+            expect do
+                service.fetch_changes
+            end.to raise_error(GoogleCalendarService::Error)
+        end
+
+        it 'handles a connection timeout when retrieving changes' do
+            allow(calendar_client).to receive(:list_events).and_raise(Timeout::Error)
+
+            expect do
+                service.fetch_changes
+            end.to raise_error(GoogleCalendarService::Error)
+        end
+
+        it 'does not retrieve changes when authorization fails' do
+            allow(oauth_service).to receive(:refresh_access_token)
+                .with(connection)
+                .and_raise(
+                    GoogleCalendarOauthService::Error,
+                    'Unable to refresh access token'
+                )
+
+            expect(calendar_client).not_to receive(:list_events)
+
+            expect do
+                service.fetch_changes
+            end.to raise_error(GoogleCalendarService::Error)
+        end
+    end
 end

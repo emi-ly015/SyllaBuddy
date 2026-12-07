@@ -76,15 +76,20 @@ When('the Google Calendar changes are synchronized with SyllaBuddy') do
 end
 
 When('I visit the SyllaBuddy timetable page') do
-  visit user_timetable_path(@user)
+  visit user_timetable_path(@user, date: @event.event_time.to_date)
 end
 
 Then('I should (still )see the event {string} scheduled for {string} at {string} in {string}') do |event_name, date, time, location|
   expected_time = Time.zone.parse("#{date} #{time}")
+
   expect(@event.reload.event_name).to eq(event_name)
   expect(@event.event_time).to eq(expected_time)
   expect(@event.location).to eq(location)
-  expect(page).to have_content(event_name)
+
+  formatted_time = I18n.l(expected_time, format: :short)
+  within('#timetable_events') do
+    expect(page).to have_content("#{event_name} (#{formatted_time}) - #{location}")
+  end
 end
 
 When('I do not save the changes') do
@@ -160,4 +165,8 @@ Then('no duplicate Google Calendar connection should be created') do
   connections = GoogleCalendarConnection.where(user: @user)
   expect(connections.count).to eq(1)
   expect(connections.first.id).to eq(@calendar_connection.id)
+end
+
+After('@google_calendar_sync') do
+  travel_back
 end
