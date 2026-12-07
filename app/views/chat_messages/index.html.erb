@@ -10,10 +10,21 @@
 
   <%= render "events/extracted_events", events: @events if @events.any? %>
 
+  <% if current_user.can_send_chatbot_message? %>
+    <p><%= current_user.chatbot_messages_left %> messages left this month</p>
+  <% else %>
+    <p>You have reached your monthly message limit.</p>
+    <% if current_user.pro? %>
+      <p>Your message limit resets on <%= current_user.upload_limit_resets_on.strftime("%B %-d, %Y") %>.</p>
+    <% else %>
+      <p>Upgrade to Pro to send up to 200 messages a month.</p>
+    <% end %>
+  <% end %>
+
   <%= form_with url: syllabus_chat_messages_path(@syllabus) do |form| %>
     <%= form.label :content, "Message" %>
-    <%= form.text_field :content %>
-    <%= form.submit "Send" %>
+    <%= form.text_field :content, disabled: !current_user.can_send_chatbot_message? %>
+    <%= form.submit "Send", disabled: !current_user.can_send_chatbot_message? %>
   <% end %>
 <% else %>
   <p>The review chat will be available after extraction finishes.</p>

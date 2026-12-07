@@ -9,11 +9,19 @@ class ChatMessagesController < ApplicationController
   end
 
   def create
-    if @syllabus.completed?
-      ReviewChatbot.new(@syllabus).reply_to(params[:content])
-      redirect_to syllabus_chat_messages_path(@syllabus)
-    else
+    if !@syllabus.completed?
       redirect_to syllabus_chat_messages_path(@syllabus), alert: "The review chat will be available after extraction finishes."
+    elsif params[:content].blank?
+      redirect_to syllabus_chat_messages_path(@syllabus), alert: "Message cannot be empty"
+    elsif !current_user.can_send_chatbot_message?
+      redirect_to syllabus_chat_messages_path(@syllabus), alert: "You have reached your monthly message limit"
+    else
+      begin
+        ReviewChatbot.new(@syllabus).reply_to(params[:content])
+        redirect_to syllabus_chat_messages_path(@syllabus)
+      rescue ReviewChatbot::Error
+        redirect_to syllabus_chat_messages_path(@syllabus), alert: "The chatbot could not respond. Please try again."
+      end
     end
   end
 

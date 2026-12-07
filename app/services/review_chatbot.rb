@@ -1,4 +1,6 @@
 class ReviewChatbot
+  class Error < StandardError; end
+
   cattr_accessor :client
 
   def self.greeting_for(syllabus)
@@ -14,11 +16,17 @@ class ReviewChatbot
   end
 
   def reply_to(content)
-    add_message("student", content)
+    question = add_message("student", content)
 
-    response = self.class.client.respond(history: @syllabus.chat_messages.to_a, events: @syllabus.events.to_a)
+    begin
+      response = self.class.client.respond(history: @syllabus.chat_messages.to_a, events: @syllabus.events.to_a)
+    rescue StandardError
+      question.update!(status: "failed")
+      raise Error
+    end
+
     response[:actions].each { |action| apply(action) }
-
+    question.update!(status: "answered")
     add_message("chatbot", response[:reply])
   end
 
