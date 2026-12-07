@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_032242) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -172,6 +172,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_020000) do
     t.string "tier", default: "free", null: false
     t.boolean "weekly_summaries_enabled", default: false, null: false
     t.boolean "message_email_notifications_enabled", default: false, null: false
+    t.string "school"
+    t.string "major"
+    t.string "academic_year"
     t.index "LOWER(email)", name: "index_users_on_lower_email", unique: true
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
