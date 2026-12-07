@@ -24,8 +24,7 @@
         <div class="course">
             <strong><%= course.course_name %></strong> (<%= course.course_code %>)
             <%= course.subject %> | <%= course.semester %>
-            <% if course.timings.present? %> | <%= course.timings %><% end %>
-            <% if course.current? %>
+            <% if @timings[course.id].present? %> | <%= @timings[course.id] %><% end %>            <% if course.current? %>
                 <%= link_to "Edit", edit_course_path(course) %>
                 <%= button_to "Remove", course_path(course), method: :delete,
                     form: { data: { turbo_confirm: "Remove #{course.course_name} from your list?" } } %>

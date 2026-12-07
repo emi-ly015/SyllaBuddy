@@ -10,7 +10,6 @@
     <div><%= f.label :course_name, "Course name" %> <%= f.text_field :course_name %></div>
     <div><%= f.label :course_code, "Course code" %> <%= f.text_field :course_code %></div>
     <div><%= f.label :subject, "Subject" %> <%= f.text_field :subject %></div>
-    <div><%= f.label :timings, "Timings" %> <%= f.text_field :timings %></div>
-
+    <div><%= f.label :timings, "Timings" %> <%= text_field_tag "course[timings]", timings, id: "course_timings" %></div>
     <%= f.submit(course.persisted? ? "Update Course" : "Save Course") %>
 <% end %>

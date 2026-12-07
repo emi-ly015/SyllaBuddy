@@ -100,6 +100,10 @@ class User < ApplicationRecord
         )
     end
 
+    def timings_by_course
+        enrollments.pluck(:course_id, :timings).to_h
+    end
+
     private_class_method :validate_oauth_identity!,
         :valid_oauth_identity?,
         :validate_oauth_email!,

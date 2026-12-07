@@ -16,9 +16,9 @@ class Course < ApplicationRecord
 
     def self.enroll(user, attrs)
         course = find_or_initialize_by(course_code: attrs[:course_code], semester: current_semester)
-        course.assign_attributes(attrs.slice(:course_name, :subject, :timings)) if course.new_record?
+        course.assign_attributes(attrs.slice(:course_name, :subject)) if course.new_record?
 
-        enrollment = Enrollment.new(user: user, course: course)
+        enrollment = Enrollment.new(user: user, course: course, timings: attrs[:timings])
         return enrollment unless course.save
 
         enrollment.save

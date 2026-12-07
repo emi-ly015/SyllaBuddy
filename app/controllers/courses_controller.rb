@@ -10,6 +10,7 @@ class CoursesController < ApplicationController
         @semesters = current_user.semesters
         @subjects = current_user.subjects
         @empty_message = @subject ? "No courses found." : "No courses this semester."
+        @timings = current_user.timings_by_course
     end
 
     def new
@@ -31,7 +32,8 @@ class CoursesController < ApplicationController
     def edit; end
 
     def update
-        if @course.update(course_params)
+        if @course.update(course_params.except(:timings))
+            @enrollment.update(timings: course_params[:timings]) if course_params.key?(:timings)
             redirect_to courses_path, notice: "Course was successfully updated."
         else
             render :edit, status: 422
@@ -39,7 +41,7 @@ class CoursesController < ApplicationController
     end
 
     def destroy
-        current_user.enrollments.find_by!(course: @course).destroy
+        @enrollment.destroy
         redirect_to courses_path, notice: "Course was removed from your list."
     end
 
@@ -50,8 +52,10 @@ class CoursesController < ApplicationController
     end
 
     def set_course
-        @course = current_user.courses.find_by(id: params[:id])
-        redirect_to courses_path, alert: "Course not found." if @course.nil?
+        @enrollment = current_user.enrollments.find_by(course_id: params[:id])
+        return redirect_to courses_path, alert: "Course not found." if @enrollment.nil?
+
+        @course = @enrollment.course
     end
 
     def require_current_semester
