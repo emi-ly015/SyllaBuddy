@@ -6,7 +6,7 @@ RSpec.describe "Syllabi", type: :request do
   let(:course) { Course.create!(course_code: "CS-UY 4513", course_name: "Software Engineering") }
 
   def student(tier = "free")
-    User.create!(first_name: "Test", last_name: "Student", email: "student@nyu.edu", password: "password123", subscription_tier: tier)
+    User.create!(first_name: "Test", last_name: "Student", email: "student@nyu.edu", password: "password123", tier: tier)
   end
 
   def upload(filename, content_type = "application/pdf")

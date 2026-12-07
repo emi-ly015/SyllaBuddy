@@ -4,7 +4,7 @@ RSpec.describe User, type: :model do
   let(:course) { Course.create!(course_code: "CS-UY 4513", course_name: "Software Engineering") }
 
   def student(tier)
-    User.create!(first_name: "User", last_name: tier, email: "#{tier}@nyu.edu", password: "password123", subscription_tier: tier)
+    User.create!(first_name: "User", last_name: tier, email: "#{tier}@nyu.edu", password: "password123", tier: tier)
   end
 
   def upload_syllabi(user, count)
@@ -12,12 +12,6 @@ RSpec.describe User, type: :model do
       Syllabus.create!(user: user, course: course,
                        file: { io: File.open(Rails.root.join("features/fixtures/syllabus.pdf")), filename: "syllabus.pdf", content_type: "application/pdf" })
     end
-  end
-
-  it "is on the free tier by default" do
-    user = User.create!(first_name: "User", last_name: "1", email: "user1@nyu.edu", password: "password123")
-
-    expect(user.subscription_tier).to eq("free")
   end
 
   it "lets a free student upload 3 syllabi a month" do

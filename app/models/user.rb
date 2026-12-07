@@ -110,9 +110,12 @@ class User < ApplicationRecord
     has_many :events, dependent: :destroy
     has_many :syllabi, dependent: :destroy
 
+    def pro?
+        tier == "pro"
+    end
+
     def can_upload_syllabus?
-        limit = subscription_tier == "pro" ? 15 : 3
-        syllabi.this_month.count < limit
+        syllabi.this_month.count < PLAN_LIMITS.fetch(tier.to_sym).fetch(:syllabus_uploads)
     end
 
     def upload_limit_resets_on
