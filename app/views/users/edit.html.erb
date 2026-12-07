@@ -1,10 +1,8 @@
 <h1>Edit Profile</h1>
 
 <% if @user.errors.any? %>
-    <% @user.errors.each do |error| %>
-        <p role="alert">
-            <%= error.attribute == :school && error.type == :blank ? "School cannot be blank!" : error.full_message %>
-        </p>
+    <% @user.errors.full_messages.each do |message| %>
+        <p role="alert"><%= message %></p>
     <% end %>
 <% end %>
 
