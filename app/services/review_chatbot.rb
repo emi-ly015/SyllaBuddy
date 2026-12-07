@@ -20,14 +20,16 @@ class ReviewChatbot
 
     begin
       response = self.class.client.respond(history: @syllabus.chat_messages.to_a, events: @syllabus.events.to_a)
+
+      ActiveRecord::Base.transaction do
+        response[:actions].each { |action| apply(action) }
+        question.update!(status: "answered")
+        add_message("chatbot", response[:reply])
+      end
     rescue StandardError
       question.update!(status: "failed")
       raise Error
     end
-
-    response[:actions].each { |action| apply(action) }
-    question.update!(status: "answered")
-    add_message("chatbot", response[:reply])
   end
 
   private
