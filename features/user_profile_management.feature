@@ -1,7 +1,6 @@
 # User Profile Management
 # Charlotte Shi
 
-@wip
 Feature: User Profile Management
     As a student
     I want to manage my personal profile
@@ -38,11 +37,13 @@ Scenario: Successfully update profile without academic year
     And I should see the message "Profile updated successfully"
 
 # User Story 2
+@wip
 Scenario: Successfully update display name
     Given my display name is "Charlotte"
     When I update my display name to "CharlotteCS"
     Then my profile should display the name "CharlotteCS"
 
+@wip
 Scenario Outline: Successfully upload a profile picture
     When I upload a profile picture named "<filename>"
     Then my profile should display the uploaded profile picture
@@ -52,31 +53,35 @@ Scenario Outline: Successfully upload a profile picture
         | myPic.jpg |
         | myPic.png |
 
+@wip
 Scenario: Reject an empty display name
     Given my display name is "Charlotte"
     When I update my display name to ""
     Then I should see the error message "Display name cannot be blank"
     And my saved display name should remain "Charlotte"
 
+@wip
 Scenario: Reject a whitespace-only display name
     Given my display name is "Charlotte"
     When I update my display name to " "
     Then I should see the error message "Display name cannot be blank"
     And my saved display name should remain "Charlotte"
 
+@wip
 Scenario: Reject an unsupported profile picture file type
     Given my current profile picture is "myPic.jpg"
     When I upload a profile picture named "invalid.pdf"
     Then I should see the error message "Invalid file type"
     And my current profile picture should remain "myPic.jpg"
 
+@wip
 Scenario: Display a default avatar
     Given I have not uploaded a profile picture
     When I view my profile
     Then my profile should display the default avatar
 
 # User Story 3
-
+@wip
 Scenario: Display mutual friends when visibility is enabled
     Given a student "Charlotte Shi" exists
     And a student "Steven Li" exists
@@ -90,6 +95,7 @@ Scenario: Display mutual friends when visibility is enabled
     Then I should see "Steven Li" in the "mutual friends" list
     And I should not see "Emily Feng" in the "mutual friends" list
 
+@wip
 Scenario: Hide mutual friends when visibility is disabled
     Given a student "Charlotte Shi" exists
     And a student "Steven Li" exists
@@ -100,6 +106,7 @@ Scenario: Hide mutual friends when visibility is disabled
     And I visit the profile page of "Alice Smith"
     Then I should not see the mutual friends list
 
+@wip
 Scenario: Update mutual friends visibility settings
     Given "Alice Smith" has enabled mutual friends visibility 
     When I open my profile edit form
@@ -107,6 +114,7 @@ Scenario: Update mutual friends visibility settings
     When I disable mutual friends visibility
     Then my mutual friends visibility preference should be disabled
 
+@wip
 Scenario: Reject unauthorized visibility updates
     Given a student "Charlotte Shi" exists
     And "Alice Smith" has enabled mutual friends visibility
@@ -115,6 +123,7 @@ Scenario: Reject unauthorized visibility updates
     Then the request should be denied
     And "Alice Smith" should still have mutual friends visibility enabled
 
+@wip
 Scenario: Display a message when there are no mutual friends
     Given a student "Charlotte Shi" exists
     And "Alice Smith" has enabled mutual friends visibility

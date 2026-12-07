@@ -1,4 +1,3 @@
-@wip
 Feature: Syllabus Upload & Event Extraction
   As a student
   I want to upload my course syllabus as a PDF and see the events extracted from it
@@ -157,3 +156,15 @@ Feature: Syllabus Upload & Event Extraction
     When I go to the status page for my latest syllabus
     Then the event "Final Exam" should be labeled "Needs review"
     And the event "Midterm Exam" should not be labeled "Needs review"
+
+  @us3 @edge
+  Scenario: An extracted event without a title is still shown for review
+    Given I am signed in as a "free" student
+    And Gemini will extract the following events:
+      | title | date       | time     | type |
+      |       | 2026-11-20 | 10:00 AM | quiz |
+    And I have uploaded "syllabus.pdf" for "CS-UY 4513"
+    And the extraction finishes successfully
+    When I go to the status page for my latest syllabus
+    Then I should see "Completed"
+    And I should see "Needs review"

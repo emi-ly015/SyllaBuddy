@@ -5,7 +5,32 @@ class User < ApplicationRecord
         :omniauthable,
         omniauth_providers: [ :google_oauth2, :github ]
 
+    has_many :notifications
+    has_many :sent_private_messages,
+        class_name: "PrivateMessage",
+        foreign_key: :sender_id
+    has_many :received_private_messages,
+        class_name: "PrivateMessage",
+        foreign_key: :recipient_id
+
+    validates :tier, inclusion: { in: PLAN_LIMITS.keys.map(&:to_s) }
+
+    validates :school, presence: { message: "cannot be blank!" }, on: :profile_update
+
     validate :password_byte_length
+
+    def can?(feature)
+        PLAN_LIMITS.fetch(tier.to_s.to_sym, {}).fetch(feature, false)
+    end
+
+    def events_for_week(week_start)
+        week_end = week_start + 7.days
+
+        events.where(
+            status: "active",
+            event_time: week_start.beginning_of_day...week_end.beginning_of_day
+        ).order(:event_time)
+    end
 
     def self.find_or_create_from_omniauth(auth)
         validate_oauth_identity!(auth)
@@ -87,6 +112,32 @@ class User < ApplicationRecord
     has_many :events, dependent: :destroy
     has_many :enrollments, dependent: :destroy
     has_many :courses, through: :enrollments
+    has_one :google_calendar_connection, dependent: :destroy
+    has_many :syllabi, dependent: :destroy
+    has_many :received_invitations, class_name: "MeetingInvitation", foreign_key: :recipient_id, dependent: :destroy
+    has_many :chat_messages, dependent: :destroy
+    has_many :posts, dependent: :destroy
+
+    def pro?
+        tier == "pro"
+    end
+
+    def can_upload_syllabus?
+        syllabi.this_month.count < PLAN_LIMITS.fetch(tier.to_sym).fetch(:syllabus_uploads)
+    end
+
+    def chatbot_messages_left
+        used = chat_messages.where(sender: "student", status: "answered", created_at: Time.current.all_month).count
+        PLAN_LIMITS.fetch(tier.to_sym).fetch(:chatbot_messages) - used
+    end
+
+    def can_send_chatbot_message?
+        chatbot_messages_left > 0
+    end
+
+    def limit_resets_on
+        Date.current.next_month.beginning_of_month
+    end
 
     def friends
         User.where(id: Friend.active.where(user_id: id).select(:friend_id))
@@ -124,6 +175,15 @@ class User < ApplicationRecord
 
     def subjects
         courses.where.not(subject: [ nil, "" ]).distinct.order(:subject).pluck(:subject)
+    end
+
+    def full_name
+        "#{first_name} #{last_name}"
+    end
+
+    def timetable_events
+        Event.where(user_id: id)
+             .or(Event.where(id: MeetingInvitation.accepted.where(recipient_id: id).select(:event_id)))
     end
 
     private

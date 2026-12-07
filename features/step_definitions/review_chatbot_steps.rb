@@ -42,7 +42,7 @@ Given("another student has a completed syllabus for {string}") do |course_code|
     email: "other@nyu.edu",
     password: "password123",
     role: "student",
-    subscription_tier: "free"
+    tier: "free"
   )
   @other_syllabus = create_syllabus("syllabus.pdf", course_code, status: "completed", user: other_student)
   create_events(@other_syllabus, [ { "title" => "Midterm Exam", "date" => "2026-10-15", "time" => "10:00 AM", "type" => "exam" } ])

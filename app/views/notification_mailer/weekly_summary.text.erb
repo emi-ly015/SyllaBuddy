@@ -1,0 +1,9 @@
+Here is your schedule summary for the upcoming week.
+
+<% @events.each do |event| %>
+Event: <%= event.event_name %>
+Date: <%= event.event_time.strftime("%Y-%m-%d") %>
+Time: <%= event.event_time.strftime("%I:%M %p") %>
+
+<% end %>
+SyllaBuddy

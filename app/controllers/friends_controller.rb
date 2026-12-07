@@ -1,19 +1,9 @@
 class FriendsController < ApplicationController
     before_action :authenticate_user!
     before_action :set_recipient, only: :create
-    before_action :set_friend_request, only: %i[update]
-    before_action :require_recipient, only: %i[update]
+    before_action :set_friend_request, only: :update
+    before_action :require_recipient, only: :update
     before_action :set_other_student, only: :destroy
-
-    def create
-        friendship = current_user.sent_requests.build(friend: @recipient)
-
-        if friendship.save
-            redirect_to user_path(@recipient), notice: "Friend request sent to #{full_name(@recipient)}."
-        else
-            redirect_to user_path(@recipient), alert: error_message_for(friendship)
-        end
-    end
 
     def index
         @friends = current_user.friends
@@ -21,26 +11,36 @@ class FriendsController < ApplicationController
         @sent_requests = current_user.sent_requests.pending.includes(:friend)
     end
 
+    def create
+        friendship = current_user.sent_requests.build(friend: @recipient)
+
+        if friendship.save
+            redirect_to user_path(@recipient), notice: "Friend request sent to #{@recipient.full_name}."
+        else
+            redirect_to user_path(@recipient), alert: error_message_for(friendship)
+        end
+    end
+
     def update
         @friend_request.update!(status: "active")
-        redirect_to friends_path, notice: "You are now friends with #{full_name(@friend_request.user)}."
+        redirect_to friends_path, notice: "You are now friends with #{@friend_request.user.full_name}."
     end
 
     def destroy
         friendship = current_user.friendship_with(@other_student)
 
         if friendship.nil?
-            redirect_to friends_path, alert: "You are not friends with #{full_name(@other_student)}."
+            redirect_to friends_path, alert: "You are not friends with #{@other_student.full_name}."
         else
             friendship.destroy
-            redirect_to friends_path, notice: "You are no longer friends with #{full_name(@other_student)}."
+            redirect_to friends_path, notice: "You are no longer friends with #{@other_student.full_name}."
         end
     end
 
     private
 
-    def set_other_student
-        @other_student = User.find(params[:id])
+    def set_recipient
+        @recipient = User.find(params[:friend_id])
     end
 
     def set_friend_request
@@ -54,12 +54,8 @@ class FriendsController < ApplicationController
         redirect_to friends_path, alert: "You are not allowed to respond to this request."
     end
 
-    def set_recipient
-        @recipient = User.find(params[:friend_id])
-    end
-
-    def full_name(user)
-        "#{user.first_name} #{user.last_name}"
+    def set_other_student
+        @other_student = User.find(params[:id])
     end
 
     def error_message_for(friendship)

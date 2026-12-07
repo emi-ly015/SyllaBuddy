@@ -1,4 +1,4 @@
-@wip
+@google_calendar_sync
 Feature: Google Calendar Sync
     As a signed-in user,
     I want my confirmed events from my uploaded syllabi and timetable to be synced to Google Calendar
@@ -57,6 +57,7 @@ Scenario: User edits a Google Calendar event without saving the changes
     And the event has already been synchronized with Google Calendar
     When I change the event time in Google Calendar to '11:30 AM'
     But I do not save the changes
+    And the Google Calendar changes are synchronized with SyllaBuddy
     And I visit the SyllaBuddy timetable page
     Then I should still see the event 'Software Engineering Exam' scheduled for '2026-12-21' at '10:30 AM' in '2 MTC'
 

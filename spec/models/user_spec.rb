@@ -670,4 +670,62 @@ RSpec.describe User, type: :model do
             end
         end
     end
+
+    describe 'Google Calendar connection' do
+        let (:calendar_user) do
+            User.create!(
+                email: 'calendar-student@nyu.edu',
+                password: 'password123'
+            )
+        end
+
+        it 'has one Google Calendar connection' do
+            association = described_class.reflect_on_association(:google_calendar_connection)
+            expect(association).not_to be_nil
+            expect(association.macro).to eq(:has_one)
+        end
+
+        it 'returns nil when the user has not connected Google Calendar' do
+            expect(calendar_user.google_calendar_connection).to be_nil
+        end
+
+        it "returns the user's connected Google Calendar account" do
+            connection = GoogleCalendarConnection.create!(
+                user: calendar_user,
+                google_account_email: 'student@gmail.com',
+                access_token: 'test_access_token',
+                refresh_token: 'test_refresh_token',
+                token_expires_at: 1.hour.from_now
+            )
+
+            expect(calendar_user.reload.google_calendar_connection).to eq(connection)
+        end
+
+        it 'removes the Google Calendar connection when the user is deleted' do
+            connection = GoogleCalendarConnection.create!(
+                user: calendar_user,
+                google_account_email: 'student@gmail.com',
+                access_token: 'test_access_token',
+                refresh_token: 'test_refresh_token',
+                token_expires_at: 1.hour.from_now
+            )
+
+            calendar_user.destroy!
+
+            expect(GoogleCalendarConnection.exists?(connection.id)).to be false
+        end
+    end
+
+    describe 'subscription tier database constraint' do
+        it 'prevents a null subscription tier at the database level' do
+            user = User.create!(
+                email: 'tier-test@nyu.edu',
+                password: 'password123'
+            )
+
+            expect {
+                user.update_column(:tier, nil)
+            }.to raise_error(ActiveRecord::NotNullViolation)
+        end
+    end
 end

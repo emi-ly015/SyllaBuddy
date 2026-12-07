@@ -1,0 +1,16 @@
+<h1>Private Message</h1>
+
+<% if @message %>
+    <p>
+        From:
+        <%= @message.sender_name %>
+    </p>
+
+    <p>
+        <%= @message.content %>
+    </p>
+<% else %>
+    <p>This message has been deleted.</p>
+<% end %>
+
+<%= link_to "Home", root_path %>

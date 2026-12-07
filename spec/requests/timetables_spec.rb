@@ -62,6 +62,62 @@ RSpec.describe "Timetables", type: :request do
 
                 expect(flash[:alert]).to eq("You must be friends to view this timetable.")
             end
+
+            it "shows the week of the date param" do
+                Event.create!(user: alice, event_name: "Old Quiz", event_type: "personal",
+                              event_time: this_week - 3.weeks)
+
+                get user_timetable_path(alice, date: (this_week - 3.weeks).to_date.to_s)
+
+                expect(response.body).to include("Old Quiz")
+            end
+
+            it "falls back to the current week for an invalid date" do
+                get user_timetable_path(alice, date: "not-a-date")
+
+                expect(response).to have_http_status(:ok)
+            end
+
+            it "offers Add Event on my own timetable only" do
+                Friend.create!(user: alice, friend: bob, status: "active")
+
+                get user_timetable_path(alice)
+                expect(response.body).to include("Add Event")
+
+                get user_timetable_path(bob)
+                expect(response.body).not_to include("Add Event")
+            end
+
+            it "shows an event I accepted an invitation to" do
+                Friend.create!(user: alice, friend: bob, status: "active")
+                event = Event.create!(user: bob, event_name: "Group Project", event_type: "personal", event_time: this_week)
+                MeetingInvitation.create!(event: event, sender: bob, recipient: alice, status: "accepted")
+
+                get user_timetable_path(alice)
+
+                expect(response.body).to include("Group Project")
+            end
+
+            it "does not show an event I declined" do
+                Friend.create!(user: alice, friend: bob, status: "active")
+                event = Event.create!(user: bob, event_name: "Group Project", event_type: "personal", event_time: this_week)
+                MeetingInvitation.create!(event: event, sender: bob, recipient: alice, status: "declined")
+
+                get user_timetable_path(alice)
+
+                expect(response.body).not_to include("Group Project")
+            end
+
+            it "keeps an accepted meeting after the sender deletes the original" do
+                Friend.create!(user: alice, friend: bob, status: "active")
+                event = Event.create!(user: bob, event_name: "Group Project", event_type: "personal", event_time: this_week)
+                MeetingInvitation.create!(event: event, sender: bob, recipient: alice).respond("accepted")
+
+                event.destroy
+                get user_timetable_path(alice)
+
+                expect(response.body).to include("Group Project")
+            end
         end
 
         context "when signed out" do

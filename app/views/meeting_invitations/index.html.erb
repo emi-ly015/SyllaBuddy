@@ -1,0 +1,13 @@
+<h1>My invitations</h1>
+
+<% if @invitations.empty? %>
+    <p>No pending invitations</p>
+<% end %>
+
+<% @invitations.each do |invitation| %>
+    <div class="invitation">
+        <%= invitation.event.event_name %> from <%= invitation.sender.full_name %>
+        <%= button_to "Accept", meeting_invitation_path(invitation), method: :patch, params: { response: "accepted" } %>
+        <%= button_to "Decline", meeting_invitation_path(invitation), method: :patch, params: { response: "declined" } %>
+    </div>
+<% end %>

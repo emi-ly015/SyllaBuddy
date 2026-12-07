@@ -4,7 +4,8 @@ class TimetablesController < ApplicationController
     before_action :require_timetable_access
 
     def show
-        @events = @user.events.this_week.order(:event_time)
+        @date = parse_date(params[:date])
+        @events = @user.timetable_events.in_week(@date).order(:event_time)
     end
 
     private
@@ -17,5 +18,11 @@ class TimetablesController < ApplicationController
         return if current_user.can_view_timetable_of?(@user)
 
         redirect_to friends_path, alert: "You must be friends to view this timetable."
+    end
+
+    def parse_date(value)
+        value.present? ? Date.parse(value) : Date.current
+    rescue ArgumentError
+        Date.current
     end
 end
