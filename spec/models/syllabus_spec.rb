@@ -67,4 +67,57 @@ RSpec.describe Syllabus, type: :model do
 
     expect(Syllabus.this_month.count).to eq(1)
   end
+
+  describe "monthly upload limit" do
+    def student(tier)
+      User.create!(first_name: "User", last_name: tier, email: "#{tier}@nyu.edu", password: "password123", tier: tier)
+    end
+
+    def upload_for(owner, count)
+      count.times { Syllabus.create!(user: owner, course: course, file: pdf("syllabus.pdf")) }
+    end
+
+    def new_syllabus_for(owner)
+      Syllabus.new(user: owner, course: course, file: pdf("syllabus.pdf"))
+    end
+
+    it "rejects a fourth syllabus this month from a free student" do
+      free = student("free")
+      upload_for(free, 3)
+
+      syllabus = new_syllabus_for(free)
+
+      expect(syllabus).not_to be_valid
+      expect(syllabus.errors.full_messages).to include("You have reached your monthly upload limit")
+    end
+
+    it "lets a pro student upload more than the free limit" do
+      pro = student("pro")
+      upload_for(pro, 3)
+
+      expect(new_syllabus_for(pro)).to be_valid
+    end
+
+    it "rejects a sixteenth syllabus this month from a pro student" do
+      pro = student("pro")
+      upload_for(pro, 15)
+
+      expect(new_syllabus_for(pro)).not_to be_valid
+    end
+
+    it "does not count syllabi from last month" do
+      free = student("free")
+      upload_for(free, 3)
+      Syllabus.update_all(created_at: 1.month.ago)
+
+      expect(new_syllabus_for(free)).to be_valid
+    end
+
+    it "still lets a student update a syllabus they already uploaded" do
+      free = student("free")
+      upload_for(free, 3)
+
+      expect(free.syllabi.last.update(status: "completed")).to be(true)
+    end
+  end
 end
