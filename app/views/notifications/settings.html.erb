@@ -1,0 +1,72 @@
+<h1>Notification Settings</h1>
+
+<section>
+    <h2>Weekly Schedule Summaries</h2>
+
+    <p>
+        Receive an email summary of your upcoming week&apos;s events, deadlines, and classes.
+    </p>
+
+    <% unless @user.can?(:weekly_summary) %>
+        <p>A Pro subscription is required</p>
+    <% end %>
+
+    <% if @user.weekly_summaries_enabled? %>
+        <p>Weekly schedule summaries are enabled.</p>
+
+        <%= button_to "Disable weekly schedule summaries",
+            notifications_settings_path,
+            method: :patch,
+            params: {
+                user: {
+                    weekly_summaries_enabled: false
+                }
+            } %>
+    <% else %>
+        <p>Weekly schedule summaries are disabled.</p>
+
+        <%= button_to "Enable weekly schedule summaries",
+            notifications_settings_path,
+            method: :patch,
+            params: {
+                user: {
+                    weekly_summaries_enabled: true
+                }
+            } %>
+    <% end %>
+</section>
+
+<section>
+    <h2>Private Message Email Notifications</h2>
+
+    <p>
+        Receive an email notification when someone
+        sends you a private message.
+    </p>
+
+    <% if @user.message_email_notifications_enabled? %>
+        <p>Private message email notifications are enabled.</p>
+
+        <%= button_to "Disable private message email notifications",
+            notifications_settings_path,
+            method: :patch,
+            params: {
+                user: {
+                    message_email_notifications_enabled: false
+                }
+            } %>
+    <% else %>
+        <p>Private message email notifications are disabled.</p>
+
+        <%= button_to "Enable private message email notifications",
+            notifications_settings_path,
+            method: :patch,
+            params: {
+                user: {
+                    message_email_notifications_enabled: true
+                }
+            } %>
+    <% end %>
+</section>
+
+<%= link_to "Home", root_path %>
