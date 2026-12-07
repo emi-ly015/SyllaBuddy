@@ -155,6 +155,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_135813) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "status", default: "processing", null: false
+    t.text "error_message"
     t.index ["course_id"], name: "index_syllabi_on_course_id"
     t.index ["user_id"], name: "index_syllabi_on_user_id"
   end

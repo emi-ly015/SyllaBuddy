@@ -14,6 +14,14 @@ class Syllabus < ApplicationRecord
     status == "completed"
   end
 
+  def retry_extraction
+    return false unless status == "failed"
+
+    update!(status: "processing", error_message: nil)
+    ExtractSyllabusEventsJob.perform_later(self)
+    true
+  end
+
   private
 
   def within_monthly_upload_limit

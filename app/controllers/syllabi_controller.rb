@@ -21,6 +21,16 @@ class SyllabiController < ApplicationController
     @syllabus = current_user.syllabi.find(params[:id])
   end
 
+  def retry_extraction
+    syllabus = current_user.syllabi.find(params[:id])
+
+    if syllabus.retry_extraction
+      redirect_to syllabus
+    else
+      redirect_to syllabus, alert: "This syllabus is already being processed."
+    end
+  end
+
   private
 
   def syllabus_params
