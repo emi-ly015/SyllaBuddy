@@ -29,4 +29,13 @@ RSpec.describe ExtractSyllabusEventsJob, type: :job do
     expect(syllabus.events.map(&:user).uniq).to eq([ user ])
     expect(syllabus.events.map(&:course).uniq).to eq([ course ])
   end
+
+  it "saves an extracted event without a title so the student can review it" do
+    GeminiSyllabusExtractor.client = double("gemini client", extract_events: [ { event_name: nil, event_type: "exam", event_time: nil } ])
+
+    described_class.perform_now(syllabus)
+
+    expect(syllabus.reload).to be_completed
+    expect(syllabus.events.first).to be_needs_review
+  end
 end
