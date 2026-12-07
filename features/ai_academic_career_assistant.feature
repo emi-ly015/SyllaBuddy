@@ -75,7 +75,7 @@ Feature: AI Academic & Career Assistant
 
   # User Story 2: Build a Course Mind Map
 
-  @wip @us2 @happy
+  @us2 @happy
   Scenario: Student builds a mind map from their courses
     Given I am signed in as a "pro" student
     And I have added "CS-UY 4513" to my course list with a completed syllabus
@@ -93,14 +93,14 @@ Feature: AI Academic & Career Assistant
     And the mind map should show "CS-UY 2214" with the concepts "Linked Lists, Trees, Testing"
     And the mind map should link "Rails" and "Linked Lists"
 
-  @wip @us2 @sad
+  @us2 @sad
   Scenario: Student with no courses is asked to add courses first
     Given I am signed in as a "pro" student
     When I go to the mind map page
     Then I should see "Add courses to your course list first"
     And I should not see a "Build Mind Map" button
 
-  @wip @us2 @edge
+  @us2 @edge
   Scenario: Course without a syllabus is still shown on the mind map
     Given I am signed in as a "pro" student
     And I have added "CS-UY 4513" to my course list with a completed syllabus
@@ -114,7 +114,7 @@ Feature: AI Academic & Career Assistant
     And the mind map should show "CS-UY 2214"
     And I should see "Upload a syllabus for CS-UY 2214 to see more detailed concepts"
 
-  @wip @us2 @edge
+  @us2 @edge
   Scenario: Student regenerates the mind map after adding a new course
     Given I am signed in as a "pro" student
     And I have added "CS-UY 4513" to my course list with a completed syllabus
