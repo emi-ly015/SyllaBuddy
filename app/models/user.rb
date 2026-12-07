@@ -129,7 +129,7 @@ class User < ApplicationRecord
         chatbot_messages_left > 0
     end
 
-    def upload_limit_resets_on
+    def limit_resets_on
         Date.current.next_month.beginning_of_month
     end
 
