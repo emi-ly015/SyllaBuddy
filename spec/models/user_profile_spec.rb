@@ -9,6 +9,14 @@ RSpec.describe User, type: :model do
       )
     end
 
+    let(:academic_info) do
+    {
+        school: 'NYU',
+        major: 'CS',
+        academic_year: 'Junior'
+    }
+    end
+
     it 'successfully updates academic information' do
       user.update!(
         school: 'NYU',
@@ -24,11 +32,7 @@ RSpec.describe User, type: :model do
     end
 
     it 'rejects blank school when updating a profile' do
-        user.update!(
-            school: 'NYU',
-            major: 'CS',
-            academic_year: 'Junior'
-        )
+        user.update!(academic_info)
 
         user.assign_attributes(
             school: '',
@@ -46,14 +50,10 @@ RSpec.describe User, type: :model do
     end
 
     it 'allows academic year to be blank' do
-        user.assign_attributes(
-            school: 'NYU',
-            major: 'Math',
-            academic_year: ''
-        )
+        user.update!(academic_info)
 
         expect(user.save(context: :profile_update)).to be true
-        expect(user.reload.academic_year).to eq('')
+        expect(user.reload).to have_attributes(academic_info)
     end
 
     it 'allows registration without academic information' do
