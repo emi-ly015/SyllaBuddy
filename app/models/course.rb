@@ -20,7 +20,7 @@ class Course < ApplicationRecord
 
       enrollment = Enrollment.new(user: user, course: course, timings: attrs[:timings])
       return enrollment unless course.save
-      
+
       begin
         enrollment.save
       rescue ActiveRecord::RecordNotUnique

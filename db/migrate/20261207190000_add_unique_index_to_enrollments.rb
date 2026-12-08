@@ -6,9 +6,8 @@ class AddUniqueIndexToEnrollments < ActiveRecord::Migration[8.1]
       SQL
       add_index :enrollments, [ :user_id, :course_id ], unique: true
     end
-  
+
     def down
       remove_index :enrollments, [ :user_id, :course_id ]
     end
-  end
-  
+end
