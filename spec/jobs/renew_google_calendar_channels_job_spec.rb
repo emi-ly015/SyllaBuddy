@@ -45,14 +45,15 @@ RSpec.describe RenewGoogleCalendarChannelsJob, type: :job do
       end
     end
 
-    it "does not renew or synchronize channels that remain valid" do
+    it "synchronizes changes without renewing valid notification channels" do
       connection.update!(channel_id: "valid_channel", resource_id: "test_resource",
         channel_token: "test_token", channel_expires_at: 1.day.from_now)
 
       expect(GoogleCalendarService).not_to receive(:new)
-      expect(SyncGoogleCalendarChangesJob).not_to receive(:perform_later)
 
-      described_class.perform_now
+      expect do
+        described_class.perform_now
+      end.to have_enqueued_job(SyncGoogleCalendarChangesJob).with(connection)
     end
 
     it "continues processing accounts when one registration fails" do
