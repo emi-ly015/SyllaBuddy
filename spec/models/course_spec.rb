@@ -97,6 +97,15 @@ RSpec.describe Course, type: :model do
             expect(mine.reload.timings).to eq("Mon 10:00")
             expect(theirs.reload.timings).to eq("Wed 14:00")
         end
+
+        it "handles a double submit that slips past validation" do
+            allow_any_instance_of(Enrollment).to receive(:save).and_raise(ActiveRecord::RecordNotUnique)
+
+            enrollment = Course.enroll(user, course_attrs)
+
+            expect(enrollment).not_to be_persisted
+            expect(enrollment.errors[:course_id]).to include("You have already added this course.")
+        end
     end
 
     describe "#current?" do

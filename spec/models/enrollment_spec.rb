@@ -72,4 +72,11 @@ RSpec.describe Enrollment, type: :model do
     expect(enrollment).to be_persisted
     expect(enrollment.status).to eq("current")
   end
+
+  it "enforces one enrollment per student and course in the database" do
+    Enrollment.create!(user: alice, course: course)
+
+    expect { Enrollment.new(user: alice, course: course).save(validate: false) }
+        .to raise_error(ActiveRecord::RecordNotUnique)
+   end
 end
