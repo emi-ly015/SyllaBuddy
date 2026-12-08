@@ -1,150 +1,81 @@
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe 'GoogleCalendarConnection', type: :model do
-    include ActiveSupport::Testing::TimeHelpers
-    let(:described_class) { GoogleCalendarConnection }
+RSpec.describe GoogleCalendarConnection, type: :model do
+  include ActiveSupport::Testing::TimeHelpers
 
-    let(:user) do
-        User.create!(
-            email: "student@nyu.edu",
-            password: "password123"
-        )
+  let(:user) do
+    User.create!(email: "student@nyu.edu", password: "password123")
+  end
+
+  let(:connection) do
+    described_class.new(user: user, google_account_email: "student@gmail.com", access_token: "test_access_token",
+      refresh_token: "test_refresh_token", token_expires_at: 1.hour.from_now)
+  end
+
+  it "belongs to a user and is valid before synchronization" do
+    expect(connection).to be_valid
+
+    connection.save!
+
+    expect(connection.reload.user).to eq(user)
+    expect(connection.sync_token).to be_nil
+  end
+
+  it "requires all connection attributes" do
+    attributes = [ :user, :google_account_email, :access_token, :refresh_token, :token_expires_at ]
+
+    attributes.each do |attribute|
+      original_value = connection.public_send(attribute)
+      connection[attribute] = nil unless attribute == :user
+      connection.user = nil if attribute == :user
+
+      expect(connection).not_to be_valid
+      expect(connection.errors[attribute]).to be_present
+      connection.public_send("#{attribute}=", original_value)
     end
+  end
 
-    let(:valid_attributes) do
-        {
-            user: user,
-            google_account_email: "student@gmail.com",
-            access_token: "test_access_token",
-            refresh_token: "test_refresh_token",
-            token_expires_at: 1.hour.from_now
-        }
+  it "prevents duplicate connections for the same user" do
+    connection.save!
+
+    duplicate = connection.dup
+
+    expect(duplicate).not_to be_valid
+    expect(duplicate.errors[:user_id]).to be_present
+    expect do
+      duplicate.save!(validate: false)
+    end.to raise_error(ActiveRecord::RecordNotUnique)
+  end
+
+  it "encrypts credentials in the database" do
+    connection.channel_token = "test_channel_token"
+    connection.save!
+
+    stored = described_class.connection.select_one("SELECT access_token, refresh_token, channel_token " \
+      "FROM google_calendar_connections WHERE id = #{connection.id}")
+
+    expect(stored["access_token"]).to be_present
+    expect(stored["refresh_token"]).to be_present
+    expect(stored["channel_token"]).to be_present
+    expect(stored["access_token"]).not_to include("test_access_token")
+    expect(stored["refresh_token"]).not_to include("test_refresh_token")
+    expect(stored["channel_token"]).not_to include("test_channel_token")
+    connection.reload
+    expect(connection.access_token).to eq("test_access_token")
+    expect(connection.refresh_token).to eq("test_refresh_token")
+    expect(connection.channel_token).to eq("test_channel_token")
+  end
+
+  it "identifies expired access tokens" do
+    freeze_time do
+      connection.token_expires_at = 1.hour.from_now
+      expect(connection.expired?).to be false
+
+      connection.token_expires_at = 1.hour.ago
+      expect(connection.expired?).to be true
+
+      connection.token_expires_at = Time.current
+      expect(connection.expired?).to be true
     end
-
-    subject(:connection) do
-        described_class.new(valid_attributes)
-    end
-
-    describe "validations" do
-        it 'is valid with all required attributes' do
-            expect(connection).to be_valid
-        end
-
-        it 'requires a user' do
-            connection.user = nil
-
-            expect(connection).not_to be_valid
-            expect(connection.errors[:user]).to be_present
-        end
-
-        it 'requires a Google account email' do
-            connection.google_account_email = nil
-
-            expect(connection).not_to be_valid
-            expect(connection.errors[:google_account_email]).to be_present
-        end
-
-        it 'requires an access token' do
-            connection.access_token = nil
-
-            expect(connection).not_to be_valid
-            expect(connection.errors[:access_token]).to be_present
-        end
-
-        it 'requires a refresh token' do
-            connection.refresh_token = nil
-
-            expect(connection).not_to be_valid
-            expect(connection.errors[:refresh_token]).to be_present
-        end
-
-        it 'requires a token expiration time' do
-            connection.token_expires_at = nil
-
-            expect(connection).not_to be_valid
-            expect(connection.errors[:token_expires_at]).to be_present
-        end
-
-        it 'does not require a sync token before synchronization' do
-            connection.sync_token = nil
-
-            expect(connection).to be_valid
-        end
-
-        it 'prevents duplicate connections for the same user' do
-            connection.save!
-
-            duplicate = described_class.new(valid_attributes)
-
-            expect(duplicate).not_to be_valid
-            expect(duplicate.errors[:user_id]).to be_present
-        end
-    end
-
-    describe 'associations' do
-        it 'belongs to a user' do
-            connection.save!
-
-            expect(connection.reload.user).to eq(user)
-        end
-    end
-
-    describe 'database constraints' do
-        it 'enforces one connection per user at the database level' do
-            connection.save!
-
-            duplicate = described_class.new(valid_attributes)
-
-            expect {
-                duplicate.save!(validate: false)
-            }.to raise_error(ActiveRecord::RecordNotUnique)
-        end
-    end
-
-    describe 'credential encryption' do
-        it 'encrypts the access token in the database' do
-            connection.save!
-
-            stored_token = described_class.connection.select_value(
-                "SELECT access_token FROM google_calendar_connections WHERE id = #{connection.id}"
-            )
-            expect(stored_token).to be_present
-            expect(stored_token).not_to include('test_access_token')
-            expect(connection.reload.access_token).to eq('test_access_token')
-        end
-
-        it 'encrypts the refresh token in the database' do
-            connection.save!
-
-            stored_token = described_class.connection.select_value(
-                "SELECT refresh_token FROM google_calendar_connections WHERE id = #{connection.id}"
-            )
-
-            expect(stored_token).to be_present
-            expect(stored_token).not_to include('test_refresh_token')
-            expect(connection.reload.refresh_token).to eq('test_refresh_token')
-        end
-    end
-
-    describe '#expired?' do
-        it 'returns false when the access token has not expired' do
-            connection.token_expires_at = 1.hour.from_now
-
-            expect(connection.expired?).to be false
-        end
-
-        it 'returns true when the access token has expired' do
-            connection.token_expires_at = 1.hour.ago
-
-            expect(connection.expired?).to be true
-        end
-
-        it 'returns true when the access token expires at the current time' do
-            freeze_time do
-                connection.token_expires_at = Time.current
-
-                expect(connection.expired?).to be true
-            end
-        end
-    end
+  end
 end
