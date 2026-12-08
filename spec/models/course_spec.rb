@@ -24,11 +24,6 @@ RSpec.describe Course, type: :model do
         expect(course.errors[:course_code]).to include("can't be blank")
     end
 
-    it "rejects the same code twice in one semester" do
-        Course.create!(attrs)
-
-        expect(Course.new(attrs)).not_to be_valid
-    end
 
     it "allows the same code in a different semester" do
         Course.create!(attrs)

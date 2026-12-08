@@ -32,8 +32,7 @@ class CoursesController < ApplicationController
     def edit; end
 
     def update
-        if @course.update(course_params.except(:timings))
-            @enrollment.update(timings: course_params[:timings]) if course_params.key?(:timings)
+        if @enrollment.update(timings: course_params[:timings])
             redirect_to courses_path, notice: "Course was successfully updated."
         else
             render :edit, status: 422

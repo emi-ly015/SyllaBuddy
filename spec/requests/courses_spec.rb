@@ -155,16 +155,6 @@ RSpec.describe "Courses", type: :request do
                 expect(flash[:notice]).to eq("Course was successfully updated.")
             end
 
-            it "rejects a blank course code and keeps the old one" do
-                course = Course.enroll(alice, course_attrs).course
-
-                patch course_path(course), params: { course: { course_code: "" } }
-
-                expect(response).to have_http_status(422)
-                expect(response.body).to include("Course code can&#39;t be blank.")
-                expect(course.reload.course_code).to eq("CS-UY 4523")
-            end
-
             it "refuses a previous-semester course" do
                 patch course_path(past_course), params: { course: { timings: "Tue 9:00" } }
 

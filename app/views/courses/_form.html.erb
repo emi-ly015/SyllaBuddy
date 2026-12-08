@@ -7,9 +7,14 @@
         </div>
     <% end %>
 
-    <div><%= f.label :course_name, "Course name" %> <%= f.text_field :course_name %></div>
-    <div><%= f.label :course_code, "Course code" %> <%= f.text_field :course_code %></div>
-    <div><%= f.label :subject, "Subject" %> <%= f.text_field :subject %></div>
+    <% if course.persisted? %>
+        <p><strong><%= course.course_name %></strong> (<%= course.course_code %>), <%= course.subject %></p>
+    <% else %>
+        <div><%= f.label :course_name, "Course name" %> <%= f.text_field :course_name, disabled: course.persisted? %></div>
+        <div><%= f.label :course_code, "Course code" %> <%= f.text_field :course_code, disabled: course.persisted? %></div>
+        <div><%= f.label :subject, "Subject" %> <%= f.text_field :subject, disabled: course.persisted? %></div>
+    <% end %>
     <div><%= f.label :timings, "Timings" %> <%= text_field_tag "course[timings]", timings, id: "course_timings" %></div>
+
     <%= f.submit(course.persisted? ? "Update Course" : "Save Course") %>
 <% end %>
