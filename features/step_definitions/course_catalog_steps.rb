@@ -78,3 +78,11 @@ end
 Then("{string} should still be taking {string}") do |name, title|
   expect(member_named(name).courses.pluck(:course_name)).to include(title)
 end
+
+Then("I should not be able to edit {string}") do |field|
+  expect(page).not_to have_field(field)
+end
+
+Then("I should be able to edit {string}") do |field|
+  expect(page).to have_field(field)
+end

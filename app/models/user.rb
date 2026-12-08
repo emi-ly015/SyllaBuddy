@@ -100,6 +100,10 @@ class User < ApplicationRecord
         )
     end
 
+    def timings_by_course
+        enrollments.pluck(:course_id, :timings).to_h
+    end
+
     private_class_method :validate_oauth_identity!,
         :valid_oauth_identity?,
         :validate_oauth_email!,
@@ -110,6 +114,8 @@ class User < ApplicationRecord
     has_many :sent_requests, class_name: "Friend", foreign_key: :user_id, dependent: :destroy
     has_many :received_requests, class_name: "Friend", foreign_key: :friend_id, dependent: :destroy
     has_many :events, dependent: :destroy
+    has_many :enrollments, dependent: :destroy
+    has_many :courses, through: :enrollments
     has_one :google_calendar_connection, dependent: :destroy
     has_many :syllabi, dependent: :destroy
     has_many :received_invitations, class_name: "MeetingInvitation", foreign_key: :recipient_id, dependent: :destroy
@@ -176,6 +182,18 @@ class User < ApplicationRecord
 
     def can_view_timetable_of?(other_user)
         self == other_user || friends_with?(other_user)
+    end
+
+    def courses_in(semester, subject = nil)
+        courses.in_semester(semester).with_subject(subject).order(:course_name)
+    end
+
+    def semesters
+        ([ Course.current_semester ] + courses.distinct.pluck(:semester)).compact.uniq
+    end
+
+    def subjects
+        courses.where.not(subject: [ nil, "" ]).distinct.order(:subject).pluck(:subject)
     end
 
     def full_name
