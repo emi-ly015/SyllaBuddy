@@ -1,4 +1,3 @@
-@wip
 Feature: AI Academic & Career Assistant
   As a Pro student
   I want an assistant that recommends projects, maps what I have learned, and drafts networking emails

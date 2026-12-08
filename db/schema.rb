@@ -39,6 +39,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_171726) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "assistant_requests", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "kind", null: false
+    t.string "status", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_assistant_requests_on_user_id"
+  end
+
   create_table "chat_messages", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "sender"
@@ -140,6 +149,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_171726) do
     t.index ["sender_id"], name: "index_meeting_invitations_on_sender_id"
   end
 
+  create_table "mind_maps", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.json "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_mind_maps_on_user_id", unique: true
+  end
+
   create_table "notifications", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "notification_type", null: false
@@ -178,6 +195,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_171726) do
     t.index ["sender_id"], name: "index_private_messages_on_sender_id"
   end
 
+  create_table "saved_projects", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.string "skills"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_saved_projects_on_user_id"
+  end
+
   create_table "syllabi", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "course_id", null: false
@@ -212,6 +239,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_171726) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "assistant_requests", "users"
   add_foreign_key "chat_messages", "syllabi"
   add_foreign_key "chat_messages", "users"
   add_foreign_key "comments", "posts"
@@ -225,10 +253,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_171726) do
   add_foreign_key "meeting_invitations", "events"
   add_foreign_key "meeting_invitations", "users", column: "recipient_id"
   add_foreign_key "meeting_invitations", "users", column: "sender_id"
+  add_foreign_key "mind_maps", "users"
   add_foreign_key "notifications", "users"
   add_foreign_key "posts", "users"
   add_foreign_key "private_messages", "users", column: "recipient_id"
   add_foreign_key "private_messages", "users", column: "sender_id"
+  add_foreign_key "saved_projects", "users"
   add_foreign_key "syllabi", "courses"
   add_foreign_key "syllabi", "users"
 end

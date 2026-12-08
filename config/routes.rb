@@ -39,6 +39,13 @@ Rails.application.routes.draw do
   resources :courses
   resources :peer_connections, only: :index
 
+  resource :assistant, only: :show do
+    resources :recommendations, only: :create
+    resources :saved_projects, only: :create
+    resource :mind_map, only: %i[show create]
+    resources :cold_emails, only: %i[new create]
+  end
+
   resources :users do
     resource :timetable, only: :show
   end

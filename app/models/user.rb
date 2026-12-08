@@ -113,6 +113,11 @@ class User < ApplicationRecord
     has_one :google_calendar_connection, dependent: :destroy
     has_many :syllabi, dependent: :destroy
     has_many :received_invitations, class_name: "MeetingInvitation", foreign_key: :recipient_id, dependent: :destroy
+    has_many :saved_projects, dependent: :destroy
+    has_many :enrollments, dependent: :destroy
+    has_many :courses, through: :enrollments
+    has_one :mind_map, dependent: :destroy
+    has_many :assistant_requests, dependent: :destroy
     has_many :chat_messages, dependent: :destroy
     has_many :posts, dependent: :destroy
 
@@ -124,13 +129,23 @@ class User < ApplicationRecord
         syllabi.this_month.count < PLAN_LIMITS.fetch(tier.to_sym).fetch(:syllabus_uploads)
     end
 
+    def ai_messages_left
+        month = Time.current.all_month
+        used = chat_messages.where(sender: "student", status: "answered", created_at: month).count +
+            assistant_requests.where(status: "answered", created_at: month).count
+        PLAN_LIMITS.fetch(tier.to_sym).fetch(:ai_messages) - used
+    end
+
+    def can_send_ai_message?
+        ai_messages_left > 0
+    end
+
     def chatbot_messages_left
-        used = chat_messages.where(sender: "student", status: "answered", created_at: Time.current.all_month).count
-        PLAN_LIMITS.fetch(tier.to_sym).fetch(:chatbot_messages) - used
+        ai_messages_left
     end
 
     def can_send_chatbot_message?
-        chatbot_messages_left > 0
+        can_send_ai_message?
     end
 
     def limit_resets_on
