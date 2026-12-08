@@ -14,8 +14,10 @@ class RenewGoogleCalendarChannelsJob < ApplicationJob
   private
 
   def renew_channel(connection)
-    unless connection.channel_id.present? && connection.resource_id.present? && connection.channel_token.present? &&
-      connection.channel_expires_at.present? && connection.channel_expires_at > 1.hour.from_now
+    channel_valid = [ connection.channel_id, connection.resource_id, connection.channel_token ].all?(&:present?) &&
+    connection.channel_expires_at.present? && connection.channel_expires_at > 1.hour.from_now
+
+    unless channel_valid
       GoogleCalendarService.new(connection: connection).register_channel
     end
 
