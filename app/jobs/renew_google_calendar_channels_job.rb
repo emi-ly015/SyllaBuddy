@@ -17,18 +17,13 @@ class RenewGoogleCalendarChannelsJob < ApplicationJob
 
     def renew_channel(connection)
         if renewal_required?(connection)
-            watch_service = GoogleCalendarWatchService.new(
-                connection: connection
-            )
+            watch_service = GoogleCalendarWatchService.new(connection: connection)
 
             watch_service.register_channel
+            SyncGoogleCalendarChangesJob.perform_later(connection)
         end
-
-        SyncGoogleCalendarChangesJob.perform_later(connection)
     rescue GoogleCalendarWatchService::Error => error
-        Rails.logger.warn(
-            "Google Calendar channel registration failed for connection #{connection.id}: #{error.message}"
-        )
+        Rails.logger.warn("Google Calendar channel registration failed for connection #{connection.id}: #{error.message}")
     end
 
     def renewal_required?(connection)
