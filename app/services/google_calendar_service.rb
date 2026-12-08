@@ -1,100 +1,98 @@
+require "google/apis/calendar_v3"
+require "googleauth"
 require "digest"
+require "securerandom"
+require "uri"
 
-class GoogleCalendarService < GoogleCalendarBaseService
-    class Error < StandardError; end
+class GoogleCalendarService
+  class Error < StandardError; end
 
-    # syllabus events may not specify an end time
-    # this uses a one-hour duration for google calendar without modifying the local event
-    DEFAULT_EVENT_DURATION = 1.hour
+  def initialize(connection:, oauth_service: nil, calendar_client: nil, webhook_url: nil)
+    @connection = connection
+    @oauth_service = oauth_service || GoogleCalendarOauthService.new(client_id: ENV["GOOGLE_CLIENT_ID"],
+      client_secret: ENV["GOOGLE_CLIENT_SECRET"], redirect_uri: nil)
+    @calendar_client = calendar_client || Google::Apis::CalendarV3::CalendarService.new
+    @calendar_client.authorization ||= Signet::OAuth2::Client.new
+    @webhook_url = webhook_url || ENV["GOOGLE_CALENDAR_WEBHOOK_URL"]
+  end
 
-    def create_event(event)
-        validate_event_times!(event)
-        authorize_calendar_client
+  def create_event(event)
+    authorize_client
 
-        google_event = build_google_event(event)
-        remote_event = insert_or_retrieve_event(google_event)
+    google_event = Google::Apis::CalendarV3::Event.new(id: Digest::SHA256.hexdigest("syllabuddy:#{Rails.env}:#{event.user_id}:#{event.id}"),
+      summary: event.event_name, start: event_time(event.event_time), end: event_time(event.end_time || event.event_time + 1.hour), location: event.location)
 
-        if remote_event&.id.blank?
-            raise Error, "Google Calendar did not return an event ID"
-        end
+    remote_event = insert_event(google_event)
+    raise Error if remote_event&.id.blank?
 
-        remote_event.id
-    rescue *CALENDAR_API_ERRORS
-        raise Error, "Unable to synchronize event with Google Calendar"
+    remote_event.id
+  rescue StandardError
+    raise Error, "Unable to synchronize event with Google Calendar"
+  end
+
+  def fetch_changes
+    authorize_client
+    retrieve_changes(@connection.sync_token)
+  rescue StandardError
+    raise Error, "Unable to retrieve Google Calendar changes"
+  end
+
+  def register_channel
+    uri = URI.parse(@webhook_url.to_s)
+    raise Error unless uri.is_a?(URI::HTTPS) && uri.host.present?
+
+    authorize_client
+
+    channel = Google::Apis::CalendarV3::Channel.new(id: SecureRandom.uuid, type: "web_hook", address: @webhook_url, token: SecureRandom.hex(32), expiration: 1.day.from_now.to_i * 1000)
+    response = @calendar_client.watch_event("primary", channel)
+
+    raise Error unless response&.id == channel.id && response.resource_id.present? && response.expiration.to_f > Time.current.to_f * 1000
+
+    @connection.update!(channel_id: response.id, resource_id: response.resource_id,
+      channel_token: channel.token, channel_expires_at: Time.zone.at(response.expiration.to_f / 1000))
+  rescue StandardError
+    raise Error, "Unable to register Google Calendar notification channel"
+  end
+
+  private
+
+  def authorize_client
+    @calendar_client.authorization.access_token = @oauth_service.refresh_access_token(@connection)
+  end
+
+  def event_time(time)
+    Google::Apis::CalendarV3::EventDateTime.new(date_time: time.iso8601)
+  end
+
+  def insert_event(event)
+    @calendar_client.insert_event("primary", event)
+  rescue Google::Apis::ClientError => error
+    raise unless error.status_code == 409
+
+    existing_event = @calendar_client.get_event("primary", event.id)
+    raise Error unless existing_event&.id == event.id
+
+    existing_event
+  end
+
+  def retrieve_changes(sync_token)
+    events = []
+    options = { show_deleted: true }
+    options[:sync_token] = sync_token if sync_token.present?
+
+    loop do
+      response = @calendar_client.list_events("primary", **options)
+      events.concat(response.items || [])
+
+      if response.next_page_token.blank?
+        return { events: events, next_sync_token: response.next_sync_token }
+      end
+
+      options[:page_token] = response.next_page_token
     end
+  rescue Google::Apis::ClientError => error
+    raise unless error.status_code == 410 && sync_token.present?
 
-    def fetch_changes
-        authorize_calendar_client
-        retrieve_changes(@connection.sync_token)
-    rescue *CALENDAR_API_ERRORS
-        raise Error, "Unable to retrieve Google Calendar changes"
-    end
-
-    private
-
-    def retrieve_changes(sync_token)
-        events = []
-        options = { show_deleted: true }
-        options[:sync_token] = sync_token if sync_token.present?
-
-        loop do
-            response = @calendar_client.list_events(CALENDAR_ID, **options)
-            events.concat(response.items || [])
-
-            if response.next_page_token.blank?
-                return {
-                    events: events,
-                    next_sync_token: response.next_sync_token
-                }
-            end
-
-            options[:page_token] = response.next_page_token
-        end
-    rescue Google::Apis::ClientError => error
-        raise unless error.status_code == 410 && sync_token.present?
-
-        retrieve_changes(nil)
-    end
-
-    def google_event_identifier(event)
-        # generating a deterministic identifier means that retrying synchronization for the same local event produces the same remote identifier
-        # SHA-256 will produce a 64 character hexadecimal string compatible with google's event identifier character restrictions
-        Digest::SHA256.hexdigest("syllabuddy:#{Rails.env}:#{event.user_id}:#{event.id}")
-    end
-
-    def build_google_event(event)
-        end_time = event.end_time || event.event_time + DEFAULT_EVENT_DURATION
-
-        Google::Apis::CalendarV3::Event.new(
-            id: google_event_identifier(event),
-            summary: event.event_name,
-            start: Google::Apis::CalendarV3::EventDateTime.new(date_time: event.event_time.iso8601),
-            end: Google::Apis::CalendarV3::EventDateTime.new(date_time: end_time.iso8601),
-            location: event.location
-        )
-    end
-
-    def validate_event_times!(event)
-        if event.event_time.blank?
-            raise Error, "Event start time is required"
-        end
-
-        if event.end_time.present? && event.end_time <= event.event_time
-            raise Error, "Event end time must be after its start time"
-        end
-    end
-
-    def insert_or_retrieve_event(google_event)
-        @calendar_client.insert_event(CALENDAR_ID, google_event)
-    rescue Google::Apis::ClientError => error
-        raise unless error.status_code == 409
-
-        existing_event = @calendar_client.get_event(CALENDAR_ID, google_event.id)
-
-        unless existing_event&.id == google_event.id
-            raise Error, "Unable to verify existing Google Calendar event"
-        end
-
-        existing_event
-    end
+    retrieve_changes(nil)
+  end
 end
