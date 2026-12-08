@@ -88,6 +88,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_022754) do
     t.datetime "updated_at", null: false
     t.string "timings"
     t.index ["course_id"], name: "index_enrollments_on_course_id"
+    t.index ["user_id", "course_id"], name: "index_enrollments_on_user_id_and_course_id", unique: true
     t.index ["user_id"], name: "index_enrollments_on_user_id"
   end
 

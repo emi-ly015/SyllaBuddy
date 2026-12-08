@@ -20,9 +20,13 @@ class Course < ApplicationRecord
 
       enrollment = Enrollment.new(user: user, course: course, timings: attrs[:timings])
       return enrollment unless course.save
-
-      enrollment.save
-      enrollment
+      
+      begin
+        enrollment.save
+      rescue ActiveRecord::RecordNotUnique
+        enrollment.errors.add(:course_id, "You have already added this course.")
+      end
+        enrollment
     end
 
     def current?
