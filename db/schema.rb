@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_022754) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -74,11 +74,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_180000) do
   create_table "enrollments", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "course_id", null: false
+    t.string "status", default: "current"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "timings"
     t.index ["course_id"], name: "index_enrollments_on_course_id"
-    t.index ["user_id", "course_id"], name: "index_enrollments_on_user_id_and_course_id", unique: true
     t.index ["user_id"], name: "index_enrollments_on_user_id"
   end
 
@@ -91,13 +91,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_180000) do
     t.string "notification_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "status", default: "active", null: false
     t.integer "user_id", null: false
+    t.string "status", default: "active", null: false
+    t.string "google_calendar_event_id"
     t.datetime "end_time"
     t.integer "syllabus_id"
     t.integer "course_id"
     t.boolean "confirmed", default: false, null: false
-    t.string "google_calendar_event_id"
     t.index ["course_id"], name: "index_events_on_course_id"
     t.index ["syllabus_id"], name: "index_events_on_syllabus_id"
     t.index ["user_id", "google_calendar_event_id"], name: "index_events_on_user_id_and_google_calendar_event_id", unique: true

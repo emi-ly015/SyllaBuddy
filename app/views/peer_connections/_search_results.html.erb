@@ -1,0 +1,12 @@
+<div id="peer_search_results">
+  <% if @course.nil? %>
+    <p>Course not found</p>
+    <%= link_to "Create New Course", new_course_path %>
+  <% elsif @peers.empty? %>
+    <p>No peers found</p>
+  <% else %>
+    <% @peers.each do |peer| %>
+      <%= render "peer", peer: peer %>
+    <% end %>
+  <% end %>
+</div>

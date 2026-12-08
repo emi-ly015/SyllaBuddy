@@ -1,6 +1,9 @@
 class Enrollment < ApplicationRecord
-    belongs_to :user
-    belongs_to :course
+  STATUSES = %w[current completed].freeze
 
-    validates :course_id, uniqueness: { scope: :user_id, message: "You have already added this course." }
+  belongs_to :user
+  belongs_to :course
+
+  validates :status, inclusion: { in: STATUSES }
+  validates :course_id, uniqueness: { scope: :user_id, message: "You have already added this course." }
 end
