@@ -78,15 +78,12 @@ RSpec.describe 'RenewGoogleCalendarChannelsJob', type: :job do
             RenewGoogleCalendarChannelsJob.perform_now
         end
 
-        it 'does not renew channels that remain valid' do
-            connection.update!(
-                channel_id: 'valid_channel',
-                resource_id: 'test_resource',
-                channel_token: 'test_token',
-                channel_expires_at: 1.day.from_now
-            )
+        it 'does not renew or synchronize channels that remain valid' do
+            connection.update!(channel_id: 'valid_channel', resource_id: 'test_resource',
+                channel_token: 'test_token', channel_expires_at: 1.day.from_now)
 
             expect(GoogleCalendarWatchService).not_to receive(:new)
+            expect(SyncGoogleCalendarChangesJob).not_to receive(:perform_later)
 
             RenewGoogleCalendarChannelsJob.perform_now
         end
