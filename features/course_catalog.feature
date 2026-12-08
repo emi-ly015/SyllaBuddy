@@ -49,15 +49,16 @@ Feature: Course Catalog & Filtering
     And I click on "Update Course"
     Then the courses page should say "Course was successfully updated."
 
-  Scenario: Cannot save an update with a blank course code
+  Scenario: Shared course details cannot be edited
     Given "User 1" has these courses:
       | course_name        | course_code | subject          | semester  |
       | Intro to Databases | CS-UY 4523  | Computer Science | Fall 2026 |
     And I am on my courses page
     When I click on "Edit" for the course "Intro to Databases"
-    And I enter "" as the "Course code"
-    And I click on "Update Course"
-    Then the courses page should say "Course code can't be blank."
+    Then I should not be able to edit "Course name"
+    And I should not be able to edit "Course code"
+    And I should not be able to edit "Subject"
+    But I should be able to edit "Timings"
 
   Scenario: Removing a course does not remove it for classmates
     Given "User 1" has these courses:

@@ -123,6 +123,8 @@ RSpec.describe "Courses", type: :request do
 
                 expect(response).to have_http_status(:ok)
                 expect(response.body).to include("Update Course")
+                expect(response.body).to include("course_timings")
+                expect(response.body).not_to include('name="course[course_code]"')
             end
 
             it "refuses a course that is not on my list" do
@@ -177,6 +179,30 @@ RSpec.describe "Courses", type: :request do
                 patch course_path(course), params: { course: { timings: "Fri 8:00" } }
 
                 expect(bob.enrollments.find_by(course: course).timings).to eq("Wed 14:00")
+            end
+
+            it "ignores attempts to change shared course details" do
+                course = Course.enroll(alice, course_attrs).course
+
+                patch course_path(course), params: { course: {
+                    course_name: "Hacked", course_code: "XX-1", subject: "Art", timings: "Fri 8:00"
+                } }
+
+                course.reload
+                expect(course.course_name).to eq("Intro to Databases")
+                expect(course.course_code).to eq("CS-UY 4523")
+                expect(course.subject).to eq("Computer Science")
+                expect(alice.enrollments.find_by(course: course).timings).to eq("Fri 8:00")
+                expect(flash[:notice]).to eq("Course was successfully updated.")
+            end
+
+            it "does not change a classmate's view of the course" do
+                course = Course.enroll(alice, course_attrs).course
+                Course.enroll(bob, course_attrs)
+
+                patch course_path(course), params: { course: { course_name: "Hacked" } }
+
+                expect(bob.courses.first.course_name).to eq("Intro to Databases")
             end
         end
 
