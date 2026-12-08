@@ -50,6 +50,10 @@ class CoursesController < ApplicationController
         params.require(:course).permit(:course_name, :course_code, :subject, :timings)
     end
 
+    def timings_params
+        params.require(:course).permit(:timings)
+    end
+
     def set_course
         @enrollment = current_user.enrollments.find_by(course_id: params[:id])
         return redirect_to courses_path, alert: "Course not found." if @enrollment.nil?
