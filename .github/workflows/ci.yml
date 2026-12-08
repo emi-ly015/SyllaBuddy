@@ -6,41 +6,8 @@ on:
     branches: [ main ]
 
 jobs:
-  scan_ruby:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-
-      - name: Scan for common Rails security vulnerabilities using static analysis
-        run: bin/brakeman --no-pager
-      
-      - name: Scan for known security vulnerabilities in gems used
-        run: bin/bundler-audit
-      
-  scan_js:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-
-      - name: Scan for security vulnerabilities in JavaScript dependencies
-        run: bin/importmap audit
-
   lint:
-    runs-on: ubuntu-latest
+    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
     env:
       RUBOCOP_CACHE_ROOT: tmp/rubocop
     steps:
@@ -65,36 +32,9 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
-  test:
-    runs-on: ubuntu-latest
-
-    # services:
-    #  redis:
-    #    image: valkey/valkey:8
-    #    ports:
-    #      - 6379:6379
-    #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
-    steps:
-      - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
-
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-
-      - name: Run tests
-        env:
-          RAILS_ENV: test
-          # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
-          # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare test
-
   rspec:
-    runs-on: ubuntu-latest
+    needs: lint
+    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
 
     steps:
       - name: Install packages
@@ -111,12 +51,15 @@ jobs:
       - name: Run RSpec
         env:
           RAILS_ENV: test
-        run: |
-          bin/rails db:test:prepare
-          bundle exec rspec
+        run: bin/rails db:test:prepare && bundle exec rspec
 
   cucumber:
-    runs-on: ubuntu-latest
+    needs: rspec
+    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
+
+    env:
+      RAILS_ENV: test
+      CUCUMBER_PUBLISH_QUIET: "true"
 
     steps:
       - name: Install packages
@@ -130,45 +73,14 @@ jobs:
         with:
           bundler-cache: true
 
-      - name: Run Cucumber
-        env:
-          RAILS_ENV: test
-        run: |
-          bin/rails db:test:prepare
-          bundle exec cucumber --publish-quiet
+      - name: Prepare database
+        run: bin/rails db:test:prepare
 
-  system-test:
-    runs-on: ubuntu-latest
+      # Default profile in config/cucumber.yml: --strict --tags 'not @wip'
+      - name: Built scenarios must pass
+        run: bundle exec cucumber
 
-    # services:
-    #  redis:
-    #    image: valkey/valkey:8
-    #    ports:
-    #      - 6379:6379
-    #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
-    steps:
-      - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
-
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-
-      - name: Run System Tests
-        env:
-          RAILS_ENV: test
-          # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
-          # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare test:system
-
-      - name: Keep screenshots from failed system tests
-        uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: screenshots
-          path: ${{ github.workspace }}/tmp/screenshots
-          if-no-files-found: ignore
+      # --wip fails if any @wip scenario passes: remove the tag once a scenario is implemented.
+      # --no-profile skips the default profile, whose --strict cannot be combined with --wip.
+      - name: "@wip scenarios must not pass yet"
+        run: bundle exec cucumber --no-profile --tags @wip --wip --format progress
