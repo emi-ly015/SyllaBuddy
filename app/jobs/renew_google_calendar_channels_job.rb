@@ -14,10 +14,11 @@ class RenewGoogleCalendarChannelsJob < ApplicationJob
   private
 
   def renew_channel(connection)
-    return if connection.channel_id.present? && connection.resource_id.present? && connection.channel_token.present? &&
+    unless connection.channel_id.present? && connection.resource_id.present? && connection.channel_token.present? &&
       connection.channel_expires_at.present? && connection.channel_expires_at > 1.hour.from_now
+      GoogleCalendarService.new(connection: connection).register_channel
+    end
 
-    GoogleCalendarService.new(connection: connection).register_channel
     SyncGoogleCalendarChangesJob.perform_later(connection)
   rescue GoogleCalendarService::Error => error
     Rails.logger.warn("Google Calendar channel registration failed: #{error.message}")
