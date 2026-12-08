@@ -1,0 +1,11 @@
+<div class="mind-map-course">
+  <h2><%= course["course"] %></h2>
+  <ul>
+    <% course["concepts"].each do |concept| %>
+      <li><%= concept %></li>
+    <% end %>
+  </ul>
+  <% unless course["has_syllabus"] %>
+    <p>Upload a syllabus for <%= course["course"] %> to see more detailed concepts.</p>
+  <% end %>
+</div>

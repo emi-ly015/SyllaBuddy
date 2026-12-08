@@ -1,7 +1,3 @@
-Before do
-  @fake_google_calendar = FakeGoogleCalendarClient.new
-end
-
 Given('I have (already )connected my Google Calendar account to SyllaBuddy') do
   @calendar_connection = GoogleCalendarConnection.create!(user: @user, google_account_email: @user.email,
     access_token: "fake_access_token", refresh_token: "fake_refresh_token", token_expires_at: 1.hour.from_now)

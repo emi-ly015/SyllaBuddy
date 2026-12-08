@@ -1,0 +1,22 @@
+<h1>Course Mind Map</h1>
+
+<% if @courses.empty? %>
+  <p>Add courses to your course list first.</p>
+<% else %>
+  <% if @mind_map %>
+    <section id="mind-map">
+      <%= render partial: "mind_maps/course", collection: @mind_map.courses, as: :course %>
+
+      <% if @mind_map.links.any? %>
+        <h2>Connections</h2>
+        <ul>
+          <% @mind_map.links.each do |link| %>
+            <%= tag.li "#{link['from']} connects to #{link['to']}", class: "mind-map-link", data: { from: link["from"], to: link["to"] } %>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
+
+  <%= button_to @mind_map ? "Regenerate Mind Map" : "Build Mind Map", assistant_mind_map_path %>
+<% end %>
